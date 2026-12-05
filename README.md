@@ -2,7 +2,7 @@
 
 Decision intelligence for operations. HNTR AI turns operational data into an optimization model and solves it: what to produce on which line, how many trucks to send on each lane, what to buy and when. When conditions change (a line breaks down, demand spikes, supply drops) the plan is re-solved in milliseconds.
 
-Live site: https://hunterhassan09.github.io/hntr-ai-/
+Live site: https://hunterhassan09.github.io/HNTR-AI-/
 
 ## What's in this repo
 
