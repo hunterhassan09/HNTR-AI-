@@ -1,7 +1,7 @@
 <body>
 <nav><div class="wrap">
   <a class="logo" href="#top" aria-label="HNTR AI home"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="none" stroke="#e6f5c8" stroke-width="2.5"/><circle cx="16" cy="16" r="3.5" fill="#ff6f59"/><path d="M16 1v8M16 23v8M1 16h8M23 16h8" stroke="#e6f5c8" stroke-width="2.5"/></svg>HNTR AI</a>
-  <div class="links"><a href="#why">Why optimization</a><a href="#how">How it works</a><a href="#decisions">Decisions</a><a href="#integrations">Integrations</a></div>
+  <div class="links"><a href="#app" id="nav-ai">Ask HNTR AI</a><a href="#why">Why optimization</a><a href="#how">How it works</a><a href="#decisions">Decisions</a><a href="#integrations">Integrations</a></div>
   <a class="btn" href="#app">Open command center</a>
 </div></nav>
 
@@ -76,6 +76,7 @@
   </div>
   <div class="tabs" role="tablist">
     <button role="tab" data-t="ov" aria-selected="true">Overview</button>
+    <button role="tab" data-t="ai" aria-selected="false">Ask HNTR AI</button>
     <button role="tab" data-t="pr" aria-selected="false">Production</button>
     <button role="tab" data-t="di" aria-selected="false">Distribution</button>
     <button role="tab" data-t="pu" aria-selected="false">Purchasing</button>
@@ -90,6 +91,32 @@
       <div class="stack2">
         <div class="card"><h3>Where the money is stuck</h3><p class="mute" style="font-size:14px;margin-bottom:12px">Saving from one more unit of each resource across the horizon, found by re-solving.</p><div class="bars" id="mv"></div></div>
         <div class="card"><h3>Line load, regular hours</h3><div class="heat" id="o-heat"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pane" id="p-ai">
+    <div class="grid2" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)">
+      <div class="card aichat">
+        <div class="aihead"><h3 style="margin:0">Ask HNTR AI</h3><span class="tag" id="ai-mode">Optimizer assistant</span></div>
+        <div id="ai-log" class="ailog" aria-live="polite"></div>
+        <div class="toggle" id="ai-sugg" style="margin:10px 0">
+          <button class="chip">What if Line B breaks down in weeks 3 and 4?</button>
+          <button class="chip">Demand up 25% in weeks 5 and 6</button>
+          <button class="chip">Where is the bottleneck?</button>
+          <button class="chip" dir="rtl">لو توريد اللبن الخام قل 20% يحصل إيه؟</button>
+        </div>
+        <form id="ai-form" class="aiform"><label for="ai-q" class="sr">Question</label><input id="ai-q" autocomplete="off" placeholder="Ask about production, trucks, purchasing… (English or عربي)"><button class="btn solid" id="ai-send">Ask</button></form>
+      </div>
+      <div class="card ctrl">
+        <h3>How the answers are made</h3>
+        <p class="mute" style="font-size:15px">Your question becomes a scenario for the optimization model. The solver computes the plan, so every number is exact and checkable. A language model only reads the question and writes the explanation.</p>
+        <h3 style="margin-top:6px">Open-source language model</h3>
+        <p class="mute" style="font-size:15px">Run Qwen3.5 (Apache 2.0) privately inside this browser with WebGPU. No data leaves the device. First load downloads the model once.</p>
+        <label for="ai-size">Model<select id="ai-size"><option value="fast">Qwen3.5 2B · about 1.5 GB, faster</option><option value="strong">Qwen3.5 4B · about 2.5 GB, smarter</option></select></label>
+        <button class="btn solid" id="ai-load">Load language model</button>
+        <div class="prog"><i id="ai-bar"></i></div>
+        <p class="status" id="ai-llm">Not loaded. The optimizer assistant works without it.</p>
       </div>
     </div>
   </div>

@@ -13,6 +13,8 @@ Live site: https://hunterhassan09.github.io/HNTR-AI-/
 | `src/models.js` | Decision models and sample dataset: multi-week production planning (LP), truck-integer distribution (MIP), EOQ / safety-stock purchasing |
 | `src/ui.js` | Command center UI: KPIs, decision queue, bottleneck values, scenarios, data editors |
 | `src/head.html`, `src/body.html` | Page styles and markup |
+| `src/assistant.js` | "Ask HNTR AI": English/Arabic question → scenario → solver → explained answer; optional open-source LLM (Qwen3.5 via WebLLM, in-browser) |
+| `worker/` | Optional Cloudflare Worker serving gpt-oss-120b for the assistant (no keys in the browser) |
 | `build.py` | Rebuilds `index.html` from `src/` |
 | `tests/` | Solver checks against SciPy/HiGHS and model smoke tests |
 

@@ -1,0 +1,6 @@
+name = "hntr-ai-assistant"
+main = "index.js"
+compatibility_date = "2026-11-01"
+
+[ai]
+binding = "AI"

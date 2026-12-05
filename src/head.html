@@ -150,6 +150,17 @@ textarea{width:100%;min-height:130px;font:14px/1.5 ui-monospace,monospace}
 .conn b{display:block}
 .note{font-size:13px;color:var(--mute);margin-top:10px}
 .closing{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:center}
+.aihead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.ailog{height:min(52vh,460px);overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:4px 2px}
+.msg{max-width:92%;padding:10px 14px;border-radius:12px;font-size:15px;line-height:1.5}
+.msg p{margin:0 0 6px}.msg ul{margin:4px 0 6px;padding-inline-start:18px}.msg li{margin:2px 0}
+.msg.me{align-self:flex-end;background:var(--g);color:#fff}
+.msg.ai{align-self:flex-start;background:var(--bg);border:1px solid var(--line)}
+.msg .meta{font-size:12px;color:var(--mute);margin-top:4px}
+.msg details{font-size:14px;margin-top:6px}.msg .apply{margin-top:8px}
+.aiform{display:flex;gap:8px}.aiform input{flex:1;font:16px Inter,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--g2);transition:width .3s}
 footer{background:#00332b;color:#b9d4cb;font-size:14px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between}
 @media(max-width:900px){.fam{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-top,.closing{grid-template-columns:minmax(0,1fr)}}

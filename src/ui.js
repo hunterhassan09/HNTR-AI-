@@ -155,6 +155,16 @@ $('s-run').addEventListener('click', () => { const sc = {}; const dm = +$('s-dem
   const ln = $('s-line').value; if (ln) { const w = +$('s-wk').value; sc.avail = { [ln]: D.weeks.map((x, t) => t >= 2 && t < 2 + w ? 0 : 1) }; }
   if ($('s-plant').value) sc.srcAvail = { [$('s-plant').value]: 0 };
   apply(sc, 'Custom scenario'); });
+function planChanges(R, b) {
+  const ch = [];
+  if (R.prod.ok && b.prod.ok) { D.weeks.forEach((w, t) => D.lines.forEach(l => { D.products.forEach(p => { const a = b.prod.hours[t][l.id][p.id] || 0, z = R.prod.hours[t][l.id][p.id] || 0; if (Math.abs(z - a) > 3) ch.push({ m: Math.abs(z - a), tag: z > a ? 'More' : 'Less', cls: z > a ? '' : 't-risk', txt: `${w} ${l.name.split(' · ')[0]}: ${p.name} ${a.toFixed(0)} h → ${z.toFixed(0)} h` }); }); }));
+    D.weeks.forEach((w, t) => D.lines.forEach(l => { const a = b.prod.ot[t][l.id], z = R.prod.ot[t][l.id]; if (Math.abs(z - a) > 1) ch.push({ m: 100 + Math.abs(z - a), tag: 'Overtime', cls: 't-buy', txt: `${w} ${l.name.split(' · ')[0]}: overtime ${a.toFixed(0)} h → ${z.toFixed(0)} h` }); })); }
+  if (R.dist.ok && b.dist.ok) { const key = f => f.s + f.k, bm = Object.fromEntries(b.dist.flows.map(f => [key(f), f.y])), sm = Object.fromEntries(R.dist.flows.map(f => [key(f), f.y]));
+    new Set([...Object.keys(bm), ...Object.keys(sm)]).forEach(kk => { const a = bm[kk] || 0, z = sm[kk] || 0; if (a !== z) { const f = (R.dist.flows.find(x => key(x) === kk) || b.dist.flows.find(x => key(x) === kk)); ch.push({ m: 50 + Math.abs(z - a) * 5, tag: 'Trucks', cls: 't-ship', txt: `${D.sources.find(s => s.id === f.s).name.replace(' plant', '')} → ${D.dcs.find(x => x.id === f.k).name}: ${a} → ${z} trucks` }); } }); }
+  R.inv.forEach((s, i) => { if (s.reorder !== b.inv[i].reorder) ch.push({ m: 40, tag: 'Buy', cls: 't-buy', txt: `${s.name}: ${s.reorder ? 'now needs a purchase order' : 'no longer needs an order'}` }); });
+  ch.sort((x, y) => y.m - x.m);
+  return ch;
+}
 function renderCompare(R) {
   $('cmp-t').textContent = SCNAME === 'Baseline' ? 'Pick a scenario to compare with the baseline' : `${SCNAME} against baseline`;
   const b = BASE, M = [
@@ -165,13 +175,7 @@ function renderCompare(R) {
     const mx = Math.max(bv, sv, 1e-9) * 1.1, mn = name === 'Demand served' ? Math.min(bv, sv) * 0.95 : 0, X = v => (v - mn) / (mx - mn) * 100;
     const worse = lower ? sv > bv + 1e-9 : sv < bv - 1e-9, same = Math.abs(sv - bv) < 1e-6 * Math.max(1, bv), col = same ? 'var(--mute)' : worse ? 'var(--coral)' : 'var(--g2)';
     return `<div class="r"><span>${name}</span><span class="trk"><span class="seg" style="left:${Math.min(X(bv), X(sv))}%;width:${Math.abs(X(sv) - X(bv))}%"></span><span class="p" style="left:${X(bv)}%;background:var(--mute)"></span><span class="p" style="left:${X(sv)}%;background:${col}"></span></span><span style="text-align:right;white-space:nowrap"><b>${fm(sv)}</b></span></div>`; }).join('');
-  const ch = [];
-  if (R.prod.ok && b.prod.ok) { D.weeks.forEach((w, t) => D.lines.forEach(l => { D.products.forEach(p => { const a = b.prod.hours[t][l.id][p.id] || 0, z = R.prod.hours[t][l.id][p.id] || 0; if (Math.abs(z - a) > 3) ch.push({ m: Math.abs(z - a), tag: z > a ? 'More' : 'Less', cls: z > a ? '' : 't-risk', txt: `${w} ${l.name.split(' · ')[0]}: ${p.name} ${a.toFixed(0)} h → ${z.toFixed(0)} h` }); }); }));
-    D.weeks.forEach((w, t) => D.lines.forEach(l => { const a = b.prod.ot[t][l.id], z = R.prod.ot[t][l.id]; if (Math.abs(z - a) > 1) ch.push({ m: 100 + Math.abs(z - a), tag: 'Overtime', cls: 't-buy', txt: `${w} ${l.name.split(' · ')[0]}: overtime ${a.toFixed(0)} h → ${z.toFixed(0)} h` }); })); }
-  if (R.dist.ok && b.dist.ok) { const key = f => f.s + f.k, bm = Object.fromEntries(b.dist.flows.map(f => [key(f), f.y])), sm = Object.fromEntries(R.dist.flows.map(f => [key(f), f.y]));
-    new Set([...Object.keys(bm), ...Object.keys(sm)]).forEach(kk => { const a = bm[kk] || 0, z = sm[kk] || 0; if (a !== z) { const f = (R.dist.flows.find(x => key(x) === kk) || b.dist.flows.find(x => key(x) === kk)); ch.push({ m: 50 + Math.abs(z - a) * 5, tag: 'Trucks', cls: 't-ship', txt: `${D.sources.find(s => s.id === f.s).name.replace(' plant', '')} → ${D.dcs.find(x => x.id === f.k).name}: ${a} → ${z} trucks` }); } }); }
-  R.inv.forEach((s, i) => { if (s.reorder !== b.inv[i].reorder) ch.push({ m: 40, tag: 'Buy', cls: 't-buy', txt: `${s.name}: ${s.reorder ? 'now needs a purchase order' : 'no longer needs an order'}` }); });
-  ch.sort((x, y) => y.m - x.m);
+  const ch = planChanges(R, b);
   $('chg').innerHTML = SCNAME === 'Baseline' ? '<li><span></span><span class="mute">The baseline is the reference plan.</span></li>' : ch.length ? ch.slice(0, 12).map(c => `<li><span class="tag ${c.cls}">${esc(c.tag)}</span><span>${esc(c.txt)}</span></li>`).join('') + (ch.length > 12 ? `<li><span></span><span class="mute">and ${ch.length - 12} smaller changes</span></li>` : '') : '<li><span></span><span class="mute">The optimal plan did not need to change.</span></li>';
 }
 // ---------- data editors ----------
