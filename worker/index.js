@@ -10,9 +10,9 @@ function pickText(out) {
   if (!out) return '';
   if (typeof out === 'string') return out;
   if (typeof out.response === 'string') return out.response;
-  if (typeof out.output_text === 'string') return out.output_text;
   if (Array.isArray(out.choices)) return out.choices.map(c => c.message?.content || c.text || '').join('');
-  if (Array.isArray(out.output)) return out.output.filter(o => o.type === 'message' || o.content).flatMap(o => o.content || []).map(c => c.text || '').join('');
+  if (Array.isArray(out.output)) { const msg = out.output.filter(o => o.type === 'message'); return (msg.length ? msg : out.output.slice(-1)).flatMap(o => o.content || []).filter(c => !c.type || c.type === 'output_text' || c.type === 'text').map(c => c.text || '').join(''); }
+  if (typeof out.output_text === 'string') return out.output_text;
   return '';
 }
 export default {
