@@ -12,7 +12,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b5d4b'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23ffffff' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23ff7a63'/%3E%3Cpath d='M16 3v7M16 22v7M3 16h7M22 16h7' stroke='%23ffffff' stroke-width='2.5'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Noto+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* HNTR AI. A planner's working surface, not a landing page.
    Neutral paper and ink, one deep-green accent for "solved/better", coral only for risk.
@@ -86,7 +86,7 @@ h2.mt{margin-top:22px}
 
 /* kpis */
 .kpis{display:flex;flex-wrap:wrap;overflow:hidden;border-top:1px solid var(--line);margin-bottom:22px}
-.kpis>div{flex:1 1 9.5em;padding:14px 16px;margin-left:-1px;border-left:1px solid var(--line);border-bottom:1px solid var(--line)}
+.kpis>div{flex:1 1 9.5em;padding:14px 16px;margin-inline-start:-1px;border-inline-start:1px solid var(--line);border-bottom:1px solid var(--line)}
 .kpis .n{font:500 clamp(19px,1.9vw,24px) "Geist Mono",ui-monospace,monospace;letter-spacing:-.03em;white-space:nowrap}
 .kpis .l{font-size:12.5px;color:var(--mute);margin-top:2px}
 .delta{font-size:12.5px;font-weight:500;white-space:nowrap;margin-top:2px}
@@ -107,7 +107,7 @@ h2.mt{margin-top:22px}
 .bar .t{position:relative;height:18px;background:var(--sub);border-radius:3px;display:flex;overflow:hidden}
 .bar .t i{display:block;height:100%}
 .bar .dm{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink)}
-.bar .v{text-align:right;white-space:nowrap;font-family:"Geist Mono",monospace;font-size:12.5px}
+.bar .v{text-align:end;white-space:nowrap;font-family:"Geist Mono",monospace;font-size:12.5px}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--mute);margin-top:10px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 
@@ -122,12 +122,12 @@ h2.mt{margin-top:22px}
 /* tables */
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:13.5px}
-th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-th:first-child,td:first-child{text-align:left;padding-left:0}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:end;white-space:nowrap}
+th:first-child,td:first-child{text-align:start;padding-inline-start:0}
 th{font-weight:500;color:var(--mute);font-size:12.5px}
 td.bad{color:var(--risk);font-weight:600}
 .ok{color:var(--acc);font-weight:600}
-table.vs td,table.vs th{white-space:normal;text-align:left;vertical-align:top}
+table.vs td,table.vs th{white-space:normal;text-align:start;vertical-align:top}
 table.vs td:last-child{color:var(--acc);font-weight:500}
 
 /* forms */
@@ -137,7 +137,7 @@ table.vs td:last-child{color:var(--acc);font-weight:500}
 .ctrl .row b{font:500 13px "Geist Mono",monospace}
 input[type=range]{width:100%;accent-color:var(--acc);height:24px}
 input[type=number],select,textarea,.txt,.su input[type=text]{font:15px Geist,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line2);border-radius:var(--r);padding:6px 8px}
-input[type=number]{width:7.5em;text-align:right;font-family:"Geist Mono",monospace;font-size:14px}
+input[type=number]{width:7.5em;text-align:end;font-family:"Geist Mono",monospace;font-size:14px}
 textarea{width:100%;min-height:120px;font:13px/1.5 "Geist Mono",monospace}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:12px;margin-bottom:8px}
 .txt{min-width:10em}
@@ -157,7 +157,7 @@ details .btn{margin-top:8px}
 
 /* what-if */
 .presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));border-top:1px solid var(--line);margin-bottom:8px}
-.preset{text-align:left;background:none;border:0;border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:12px 14px;cursor:pointer;min-height:44px}
+.preset{text-align:start;background:none;border:0;border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:12px 14px;cursor:pointer;min-height:44px}
 .preset b{display:block;font-size:14px;font-weight:600}
 .preset span{font-size:12.5px;color:var(--mute)}
 .preset:hover b{color:var(--acc)}
@@ -195,7 +195,7 @@ svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;fill:var(--ink);fo
 .fam em{font-style:normal;font-size:12px;font-weight:600;color:var(--acc);margin-left:4px}
 
 /* ask panel */
-.ask{position:sticky;top:var(--top);height:calc(100dvh - var(--top));display:flex;flex-direction:column;border-left:1px solid var(--line);background:var(--sub);overflow:hidden}
+.ask{position:sticky;top:var(--top);height:calc(100dvh - var(--top));display:flex;flex-direction:column;border-inline-start:1px solid var(--line);background:var(--sub);overflow:hidden}
 body.ai-closed .ask{display:none}
 .ask-h{display:flex;align-items:baseline;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
 .ask-h h2{margin:0;font-size:15px}
@@ -217,6 +217,18 @@ body.chatted .sugg{display:none}
 body.asking #ai-send{opacity:.55}
 body.busy,body.busy *{cursor:progress!important}
 
+.foot-l{display:flex;gap:16px;flex-wrap:wrap;align-items:center}.foot .lnk{color:var(--mute);font-weight:400}
+dialog{border:1px solid var(--line2);border-radius:var(--r);padding:22px;max-width:min(480px,94vw);width:100%;background:var(--bg);color:var(--ink);box-shadow:0 24px 48px -24px rgb(0 0 0 / .35)}
+dialog::backdrop{background:rgb(10 14 12 / .45)}
+dialog h2{font-size:18px;margin-bottom:6px}
+.dlg-x{float:inline-end;margin:-8px -6px 0 0}
+.fields.one{grid-template-columns:minmax(0,1fr);margin-top:14px}
+.fields.one textarea{min-height:110px;font:14.5px/1.45 Geist,sans-serif}
+dialog .seg-ctl{margin-top:14px;display:inline-flex}
+.btn.warn{background:var(--risk);border-color:var(--risk);color:#fff}
+.danger{margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}.danger summary{color:var(--risk)}
+.prose p{margin:0 0 12px;max-width:68ch;font-size:14.5px}.prose h2.mt{margin-top:18px}
+#acct-btn{max-width:12em;overflow:hidden;text-overflow:ellipsis}
 .foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px clamp(16px,3vw,40px);border-top:1px solid var(--line);font-size:12.5px;color:var(--mute)}
 
 @media(max-width:1180px){
@@ -228,10 +240,14 @@ body.busy,body.busy *{cursor:progress!important}
 @media(max-width:820px){
   .cols,.cols.wide-l,.cols.narrow-l{grid-template-columns:minmax(0,1fr)}
   .fam{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .top{gap:10px;padding:0 12px}.free{display:none}.logo span{display:none}
+  .top{gap:10px;padding:0 12px}.free{display:none}
   :root{--top:96px}
   .top{height:auto;flex-wrap:wrap;padding-top:8px;row-gap:4px}
-  .tabs{order:3;width:calc(100% + 24px);margin:0 -12px;padding:0 4px;height:44px;border-top:1px solid var(--line)}
+  .tabs{order:3;width:calc(100% + 24px);margin:0 -12px;padding:0 4px;height:auto;flex-wrap:wrap;border-top:1px solid var(--line)}
+  .tabs button{padding:10px 9px;font-size:14px;border-bottom-width:2px}
+  .sticky-acts{position:static}
+  .su .scroll::after,.blk>.scroll::after{content:'Swipe sideways to see all columns';display:block;font-size:12px;color:var(--mute);padding-top:4px}
+  :root{--top:128px}
   .kpis>div{flex-basis:40%}
   .dq li{grid-template-columns:minmax(0,1fr)}.dq small{grid-column:1}
 }
@@ -244,6 +260,12 @@ body.busy,body.busy *{cursor:progress!important}
   .find{font-size:21px}
 }
 @media(prefers-reduced-motion:reduce){.heat .c{transition:none}}
+[dir=rtl] body{font-family:Geist,'Noto Sans Arabic',Tahoma,system-ui,sans-serif}
+[dir=rtl] .find,[dir=rtl] h2{letter-spacing:0}
+[dir=rtl] .kpis .n,[dir=rtl] .bar .v,[dir=rtl] .cmp b,[dir=rtl] .heat .c b,[dir=rtl] input[type=number]{direction:ltr;unicode-bidi:isolate}
+[dir=rtl] .kpis .n{text-align:end}
+[dir=rtl] .ask{box-shadow:none}
+@media(max-width:1180px){[dir=rtl] .ask{right:auto;left:0}}
 </style>
 </head>
 <body>
@@ -258,13 +280,13 @@ body.busy,body.busy *{cursor:progress!important}
     <button role="tab" data-t="da" aria-selected="false">Your data</button>
     <button role="tab" data-t="ab" aria-selected="false">How it works</button>
   </nav>
-  <div class="top-r"><span class="free">Free to use</span><button class="btn" id="nav-ai" data-ask>Ask HNTR</button></div>
+  <div class="top-r"><span class="free">Free to use</span><button class="btn quiet" id="lang-btn" lang="ar">عربي</button><button class="btn quiet" id="acct-btn">Sign in</button><button class="btn" id="nav-ai" data-ask>Ask HNTR</button></div>
 </header>
 
 <div class="shell">
 <main id="app">
   <div class="intro" id="intro">
-    <p><b>HNTR AI plans production, trucks and purchasing for factories, using mathematical optimization.</b> You are looking at a sample dairy company. Put in your own products, lines and depots under <button class="lnk" data-go="da">Your data</button>, or ask HNTR to do it for you. Free, no sign-up, and your data stays in this browser.</p>
+    <p><b>HNTR AI plans production, trucks and purchasing for factories, using mathematical optimization.</b> You are looking at a sample dairy company. Put in your own products, lines and depots under <button class="lnk" data-go="da">Your data</button>, or ask HNTR to do it for you. Free, no sign-up, and your data stays in this browser unless you create a free account.</p>
     <button class="x" id="intro-x" aria-label="Hide this note">Hide</button>
   </div>
 
@@ -340,6 +362,11 @@ body.busy,body.busy *{cursor:progress!important}
   <section class="pane" id="p-da" aria-label="Your data">
     <h1 class="find">Your company</h1>
     <p class="lede">Describe your own operation: products, lines, plants, depots and what you buy. Press Apply and every plan is re-solved. Saved in this browser only; export the company file to move it or keep a backup.</p>
+    <div class="blk up">
+      <h2>Bring your data from Excel</h2>
+      <p class="note big">Download the workbook, fill in your own products, demand, lines, plants, depots and materials (one sheet each), then upload it. The current company is already filled in as an example.</p>
+      <div class="acts"><button class="btn" id="x-xlsx">Download Excel workbook</button><label class="btn quiet" for="i-co">Upload Excel, CSV or company file</label><input type="file" id="i-co" accept=".xlsx,.csv,.json,application/json,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden><button class="btn quiet" id="x-csvt">CSV version</button><span class="status" id="up-msg" role="status"></span></div>
+    </div>
     <div class="blk" id="setup">
       <div class="fields">
         <label for="co-name">Company name<input id="co-name" class="txt"></label>
@@ -353,8 +380,8 @@ body.busy,body.busy *{cursor:progress!important}
     <div class="blk"><h2>Weekly demand (units)</h2><div class="scroll"><table id="dem-ed"></table></div>
       <details><summary>Paste demand from Excel</summary><p class="note">One row per product in the order above, six weekly numbers each, separated by commas or tabs.</p><textarea id="csv"></textarea><button class="btn" id="csv-go">Load demand</button> <span class="status" id="csv-msg"></span></details>
     </div>
-    <div class="blk"><h2>Lines</h2><div class="scroll"><table id="line-ed"></table></div></div>
-    <div class="acts sticky-acts"><button class="btn" id="apply">Apply and re-optimize</button><button class="btn quiet" id="reset">Reset sample data</button><button class="btn quiet" id="x-co">Export company file</button><label class="btn quiet" for="i-co">Import company file</label><input type="file" id="i-co" accept=".json,application/json" hidden><span class="status" id="apply-msg" role="status"></span></div>
+    <div hidden><table id="line-ed"></table></div>
+    <div class="acts sticky-acts"><button class="btn" id="apply">Apply and re-optimize</button><button class="btn quiet" id="reset">Reset sample data</button><button class="btn quiet" id="x-co">Backup file (.json)</button><span class="status" id="apply-msg" role="status"></span></div>
   </section>
 
   <section class="pane" id="p-ab" aria-label="How it works">
@@ -407,12 +434,33 @@ body.busy,body.busy *{cursor:progress!important}
         <div><dt>Network design</dt><dd>Where to add a line, a depot or a truck, and what it pays back. <em>Next</em></dd></div>
       </dl>
     </div>
-    <p class="note big">HNTR AI is free. It runs in your browser: your company data is saved on this device and is never uploaded, except the text of what you ask Ask HNTR.</p>
+    <p class="note big">HNTR AI is free. Your company data is saved in this browser, and in your account if you create one. Ask HNTR sends your question and the plan figures it needs to our server. Details: <button class="lnk" data-go="lg">Privacy, security and terms</button>.</p>
+  </section>
+  <section class="pane" id="p-lg" aria-label="Privacy, security and terms">
+    <h1 class="find">Privacy, security and terms</h1>
+    <p class="lede">Plain answers to what happens to your data. Last updated 5 December 2026.</p>
+    <div class="cols">
+      <div class="blk prose"><h2>What we store, and where</h2>
+        <p><b>Without an account</b>, your company data (products, demand, lines, plants, depots, materials) is saved only in this browser on this device. Nothing about it is sent to us.</p>
+        <p><b>With an account</b>, the same company data is also saved to our database so you can open it on any device. It is stored on Cloudflare (database region: Eastern Europe) and linked to your email address. You can delete the account and everything in it at any time from the account window.</p>
+        <p><b>When you use Ask HNTR</b>, your question and the plan figures it needs (your product, line, plant and depot names and the solved numbers) are sent to our server on Cloudflare, where the open-weight model gpt-oss-120b runs on Cloudflare Workers AI. We do not store your questions, and we do not use your data to train any model.</p>
+        <p><b>When you send a message</b> through Contact, we keep the message and the reply address you give so we can answer.</p>
+        <p>We show no ads and set no tracking or advertising cookies. The page loads its fonts from Google Fonts, which receives your IP address like any web request.</p>
+      </div>
+      <div class="blk prose"><h2>Security</h2>
+        <p>All traffic uses HTTPS. Passwords are never stored: we keep a salted PBKDF2-SHA256 hash (100,000 rounds). Sign-in creates a random session key that lasts 30 days; we store only its hash. Repeated wrong passwords are slowed down.</p>
+        <p>We can't reset a forgotten password yet, because we don't send email. Keep a backup with Download Excel workbook or Backup file.</p>
+        <h2 class="mt">Terms of use</h2>
+        <p>HNTR AI is free to use. Plans are decision support: they are exactly optimal for the data you enter, but they are only as good as that data. Check them before you act. The service is provided as is, without warranty, and we are not liable for decisions made with it. Don't use it for anything unlawful or to attack the service.</p>
+        <h2 class="mt">Questions or deletion requests</h2>
+        <p>Use <button class="lnk" data-contact>Contact</button>. Account holders can delete their own data instantly from the account window.</p>
+      </div>
+    </div>
   </section>
 </main>
 
 <aside class="ask" id="p-ai" aria-label="Ask HNTR">
-  <div class="ask-h"><h2>Ask HNTR</h2><span class="status" id="ai-mode">Connecting…</span><button class="x" id="ai-x" aria-label="Close Ask HNTR">Close</button></div>
+  <div class="ask-h"><h2>Ask HNTR</h2><span class="status" id="ai-mode">Ready</span><button class="x" id="ai-x" aria-label="Close Ask HNTR">Close</button></div>
   <div id="ai-log" class="ailog" aria-live="polite"></div>
   <div class="sugg" id="ai-sugg">
     <button>What if Line B breaks down in weeks 3 and 4?</button>
@@ -423,7 +471,42 @@ body.busy,body.busy *{cursor:progress!important}
   <form id="ai-form" class="aiform"><label for="ai-q" class="sr">Message</label><textarea id="ai-q" rows="2" autocomplete="off" placeholder="Ask or tell HNTR what to change. English or عربي."></textarea><button class="btn" id="ai-send">Send</button></form>
 </aside>
 </div>
-<footer class="foot"><span>HNTR AI · free planning for factories</span><span>© 2026 HNTR AI</span></footer>
+<footer class="foot"><span>HNTR AI · free planning for factories</span><span class="foot-l"><button class="lnk" data-contact>Contact</button><button class="lnk" data-go="lg">Privacy, security and terms</button><span>© 2026 HNTR AI</span></span></footer>
+
+<dialog id="acct" aria-labelledby="acct-h">
+  <form method="dialog" class="dlg-x"><button class="x" aria-label="Close">Close</button></form>
+  <div id="acct-out">
+    <h2 id="acct-h">Your HNTR account</h2>
+    <p class="note big">Free. Save your company to the cloud and open it on any device. Without an account, your data stays in this browser only.</p>
+    <div class="seg-ctl" role="group" aria-label="Account action"><button type="button" id="acct-m-in" aria-pressed="true">Sign in</button><button type="button" id="acct-m-up" aria-pressed="false">Create account</button></div>
+    <form id="acct-form" class="fields one">
+      <label for="acct-email">Email<input id="acct-email" type="email" class="txt" autocomplete="email" required></label>
+      <label for="acct-pw">Password <span class="mute" id="acct-pw-hint">(at least 8 characters)</span><input id="acct-pw" type="password" class="txt" autocomplete="current-password" minlength="8" required></label>
+      <button class="btn" id="acct-go">Sign in</button>
+    </form>
+  </div>
+  <div id="acct-in" hidden>
+    <h2>Signed in</h2>
+    <p class="co" id="acct-who"></p>
+    <p class="note big" id="acct-saved"></p>
+    <div class="acts"><button class="btn" id="acct-save">Save now</button><button class="btn quiet" id="acct-load">Load from account</button><button class="btn quiet" id="acct-out-btn">Sign out</button></div>
+    <details class="danger"><summary>Delete my account</summary><p class="note">This deletes your account and the company saved in it. Data in this browser stays.</p><div class="acts"><input type="password" id="acct-del-pw" class="txt" placeholder="Your password" aria-label="Password to confirm deletion"><button class="btn warn" id="acct-del">Delete account</button></div></details>
+  </div>
+  <p class="status" id="acct-msg" role="status"></p>
+</dialog>
+
+<dialog id="contact" aria-labelledby="ct-h">
+  <form method="dialog" class="dlg-x"><button class="x" aria-label="Close">Close</button></form>
+  <h2 id="ct-h">Contact HNTR AI</h2>
+  <p class="note big">Questions, help setting up your company, or a feature you need. We reply to the email or phone number you give.</p>
+  <form id="ct-form" class="fields one">
+    <label for="ct-name">Your name and company<input id="ct-name" class="txt" maxlength="120"></label>
+    <label for="ct-reply">Email or WhatsApp number<input id="ct-reply" class="txt" maxlength="200" required></label>
+    <label for="ct-msg">Message<textarea id="ct-msg" maxlength="4000" required></textarea></label>
+    <button class="btn" id="ct-send">Send</button>
+  </form>
+  <p class="status" id="ct-out" role="status"></p>
+</dialog>
 <script>
 // ===== HNTR solver: two-phase simplex + branch & bound =====
 const HNTR = (() => {
@@ -670,6 +753,156 @@ function solveInventory(D, sc) {
 }
 
 
+// ---------- company file I/O: validation, Excel (.xlsx) read/write without libraries, CSV ----------
+const IO = (() => {
+  const num = (v, lo = 0, hi = 1e12, def = 0) => { const x = typeof v === 'number' ? v : parseFloat(String(v ?? '').replace(/[,\s٬]/g, '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))); return isFinite(x) ? Math.min(hi, Math.max(lo, x)) : def; };
+  const str = (v, n = 80) => String(v ?? '').replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, n);
+  const COLORS = ['#0b5d4b', '#3f8f6f', '#9cc97a', '#c9a86a', '#2f6f8f', '#b5654a', '#7a6fb0', '#5b8c2a', '#a0526b', '#4a7f9e'];
+  const idOk = s => /^[A-Za-z0-9_-]{1,24}$/.test(s);
+
+  // Normalises any company object (saved, imported, cloud) into a safe, complete structure. Throws on unusable input.
+  function normCo(d) {
+    if (!d || typeof d !== 'object') throw new Error('not a company file');
+    const weeks = Array.isArray(d.weeks) && d.weeks.length >= 1 && d.weeks.length <= 26 ? d.weeks.map((w, i) => str(w, 12) || 'W' + (i + 1)) : ['W1', 'W2', 'W3', 'W4', 'W5', 'W6'];
+    const W = weeks.length, used = new Set(), mkId = (raw, p) => { let id = idOk(String(raw || '')) ? String(raw) : p + (used.size + 1); while (used.has(id)) id += 'x'; used.add(id); return id; };
+    const products = (Array.isArray(d.products) ? d.products : []).slice(0, 60).map((p, i) => ({ id: mkId(p.id, 'p'), name: str(p.name) || 'Product ' + (i + 1), liters: num(p.liters, 0, 1e6, 1), hold: num(p.hold, 0, 1e6, 0.3), margin: num(p.margin, 0, 1e7, 10), cover: num(p.cover, 0, 52, 1), color: /^#[0-9a-f]{6}$/i.test(p.color) ? p.color : COLORS[i % COLORS.length] }));
+    if (!products.length) throw new Error('no products');
+    const pid = new Set(products.map(p => p.id));
+    const lines = (Array.isArray(d.lines) ? d.lines : []).slice(0, 40).map((l, i) => { const rate = {}; Object.entries(l.rate || {}).forEach(([k, v]) => { if (pid.has(k) && num(v) > 0) rate[k] = num(v); });
+      return { id: mkId(l.id, 'L'), name: str(l.name) || 'Line ' + (i + 1), hours: num(l.hours, 0, 168, 80), ot: num(l.ot, 0, 168, 16), cost: num(l.cost, 0, 1e7, 1200), rate }; });
+    if (!lines.length) throw new Error('no production lines');
+    if (!lines.some(l => Object.keys(l.rate).length)) throw new Error('no line has a production rate');
+    const arr = (a, def) => Array.from({ length: W }, (_, t) => num(Array.isArray(a) ? a[t] : a, 0, 1e9, def));
+    const demand = {}, init = {}; products.forEach(p => { demand[p.id] = arr(d.demand?.[p.id], 0); init[p.id] = num(d.init?.[p.id], 0, 1e9, 0); });
+    const sources = (Array.isArray(d.sources) ? d.sources : []).slice(0, 30).map((s, i) => ({ id: mkId(s.id, 's'), name: str(s.name) || 'Plant ' + (i + 1), cap: num(s.cap, 0, 1e9, 50000) }));
+    const dcs = (Array.isArray(d.dcs) ? d.dcs : []).slice(0, 80).map((k, i) => ({ id: mkId(k.id, 'd'), name: str(k.name) || 'Depot ' + (i + 1), dem: num(k.dem, 0, 1e9, 10000) }));
+    if (!sources.length) sources.push({ id: mkId('s1', 's'), name: 'Plant 1', cap: 100000 });
+    if (!dcs.length) dcs.push({ id: mkId('d1', 'd'), name: 'Depot 1', dem: 50000 });
+    const km = {}; sources.forEach(s => { km[s.id] = dcs.map((k, j) => num(d.km?.[s.id]?.[j], 0, 1e5, 100)); });
+    const t = d.truck || {}, truck = { cap: num(t.cap, 1, 1e8, 9000), fixed: num(t.fixed, 0, 1e8, 1500), perKm: num(t.perKm, 0, 1e6, 28), handling: num(t.handling, 0, 1e4, 0.12) };
+    const skus = (Array.isArray(d.skus) ? d.skus : []).slice(0, 200).map((s, i) => ({ id: mkId(s.id, 'm'), name: str(s.name) || 'Material ' + (i + 1), annual: num(s.annual, 0, 1e12, 0), cost: num(s.cost, 0, 1e9, 1), order: num(s.order, 0, 1e9, 1000), lead: num(s.lead, 0, 52, 2), sd: num(s.sd, 0, 1, 0.2), stock: num(s.stock, 0, 1e12, 0), uses: (Array.isArray(s.uses) ? s.uses : []).filter(x => pid.has(x)).slice(0, 10) }));
+    return { company: str(d.company) || 'My company', weeks, products, lines, demand, init, milkSupply: arr(d.milkSupply, 1e6), storage: num(d.storage, 0, 1e12, 100000), sources, dcs, km, truck, skus };
+  }
+
+  // ---- workbook <-> company ----
+  const SHEETS = ['Company', 'Products', 'Demand', 'Lines', 'Plants', 'Depots', 'Materials'];
+  function toSheets(D) {
+    const W = D.weeks;
+    return {
+      Company: [['Setting', 'Value'], ['Company name', D.company || ''], ['Raw material per week', D.milkSupply[0]], ['Finished-goods storage (units)', D.storage], ['Truck capacity (units)', D.truck.cap], ['Truck fixed cost per trip', D.truck.fixed], ['Truck cost per km', D.truck.perKm], ['Handling cost per unit', D.truck.handling]],
+      Products: [['Product', 'Raw material per unit', 'Holding cost per unit-week', 'Margin per unit', 'Max stock (weeks of next demand)', 'Opening stock']].concat(D.products.map(p => [p.name, p.liters, p.hold, p.margin, p.cover, D.init[p.id] || 0])),
+      Demand: [['Product', ...W]].concat(D.products.map(p => [p.name, ...D.demand[p.id].map(Math.round)])),
+      Lines: [['Line', 'Hours per week', 'Max overtime per week', 'Cost per hour', ...D.products.map(p => p.name + ' per hour')]].concat(D.lines.map(l => [l.name, l.hours, l.ot, l.cost, ...D.products.map(p => l.rate[p.id] || 0)])),
+      Plants: [['Plant or warehouse', 'Weekly capacity (units)', ...D.dcs.map(k => 'km to ' + k.name)]].concat(D.sources.map(s => [s.name, s.cap, ...D.km[s.id]])),
+      Depots: [['Depot or customer', 'Weekly demand (units)']].concat(D.dcs.map(k => [k.name, k.dem])),
+      Materials: [['Material', 'Yearly use', 'Unit cost', 'Cost per order', 'Lead time (weeks)', 'Demand variability (0 to 1)', 'On hand', 'Used by product']].concat(D.skus.map(s => [s.name, s.annual, s.cost, s.order, s.lead, s.sd, s.stock, (s.uses || []).map(id => (D.products.find(p => p.id === id) || {}).name || '').join('; ')]))
+    };
+  }
+  const norm = s => String(s ?? '').toLowerCase().replace(/[^a-z0-9؀-ۿ]+/g, ' ').trim();
+  function fromSheets(sh) {
+    const get = n => { const k = Object.keys(sh).find(x => norm(x) === norm(n)); return k ? sh[k].filter(r => r.some(c => String(c ?? '').trim() !== '')) : null; };
+    const P = get('Products'), Dm = get('Demand'), L = get('Lines');
+    if (!P || P.length < 2) throw new Error('the Products sheet is missing or empty');
+    if (!L || L.length < 2) throw new Error('the Lines sheet is missing or empty');
+    const d = { products: [], lines: [], demand: {}, init: {}, sources: [], dcs: [], km: {}, skus: [] }, byName = {};
+    P.slice(1).forEach((r, i) => { const id = 'p' + (i + 1); byName[norm(r[0])] = id; d.products.push({ id, name: r[0], liters: r[1], hold: r[2], margin: r[3], cover: r[4] }); d.init[id] = r[5]; });
+    if (Dm && Dm.length > 1) { d.weeks = Dm[0].slice(1).filter(x => String(x ?? '').trim() !== '').map(String); Dm.slice(1).forEach(r => { const id = byName[norm(r[0])]; if (id) d.demand[id] = r.slice(1, 1 + d.weeks.length); }); }
+    const lh = L[0].slice(4).map(h => byName[norm(String(h).replace(/per hour$/i, ''))]);
+    L.slice(1).forEach((r, i) => { const rate = {}; lh.forEach((id, j) => { if (id) rate[id] = r[4 + j]; }); d.lines.push({ id: 'L' + (i + 1), name: r[0], hours: r[1], ot: r[2], cost: r[3], rate }); });
+    const C = get('Company'); if (C) { const v = k => (C.find(r => norm(r[0]).startsWith(norm(k))) || [])[1];
+      d.company = v('Company name'); const m = v('Raw material'); if (m != null) d.milkSupply = m; d.storage = v('Finished'); d.truck = { cap: v('Truck capacity'), fixed: v('Truck fixed'), perKm: v('Truck cost per km'), handling: v('Handling') }; }
+    const Dp = get('Depots'); if (Dp) Dp.slice(1).forEach((r, i) => d.dcs.push({ id: 'd' + (i + 1), name: r[0], dem: r[1] }));
+    const Pl = get('Plants'); if (Pl) { const kh = Pl[0].slice(2).map(h => norm(String(h).replace(/^km to /i, '')));
+      Pl.slice(1).forEach((r, i) => { const id = 's' + (i + 1); d.sources.push({ id, name: r[0], cap: r[1] }); d.km[id] = d.dcs.map(k => { const j = kh.indexOf(norm(k.name)); return j >= 0 ? r[2 + j] : 100; }); }); }
+    const M = get('Materials'); if (M) M.slice(1).forEach((r, i) => d.skus.push({ id: 'm' + (i + 1), name: r[0], annual: r[1], cost: r[2], order: r[3], lead: r[4], sd: r[5], stock: r[6], uses: String(r[7] ?? '').split(/[;,،]/).map(x => byName[norm(x)]).filter(Boolean) }));
+    return normCo(d);
+  }
+
+  // ---- CSV: one file, sections separated by a line "#Sheet name" (what Download template (CSV) writes) ----
+  function parseCSV(text) {
+    const rows = []; let row = [], cell = '', q = false; text = text.replace(/^﻿/, '');
+    const sep = (text.split('\n')[0].match(/;/g) || []).length > (text.split('\n')[0].match(/,/g) || []).length ? ';' : (text.includes('\t') && !text.includes(',') ? '\t' : ',');
+    for (let i = 0; i < text.length; i++) { const c = text[i];
+      if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+      else if (c === '"') q = true; else if (c === sep) { row.push(cell); cell = ''; } else if (c === '\n') { row.push(cell.replace(/\r$/, '')); rows.push(row); row = []; cell = ''; } else cell += c; }
+    if (cell || row.length) { row.push(cell); rows.push(row); }
+    return rows;
+  }
+  function csvToSheets(text) {
+    const rows = parseCSV(text), sh = {}; let cur = null;
+    rows.forEach(r => { const m = String(r[0] || '').match(/^#\s*(.+)/); if (m) { cur = m[1].trim(); sh[cur] = []; } else if (cur) sh[cur].push(r); });
+    if (!Object.keys(sh).length) throw new Error('no "#Products" style sections found; use the template');
+    return sh;
+  }
+  function sheetsToCSV(sh) { const cell = v => { const s = String(v ?? ''); return /[",\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    return '﻿' + Object.entries(sh).map(([n, rows]) => ['#' + n, ...rows.map(r => r.map(cell).join(','))].join('\r\n')).join('\r\n\r\n'); }
+
+  // ---- minimal ZIP + XLSX ----
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = b => { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  function zip(files) { // stored (no compression); files: [{name, data:Uint8Array}]
+    const te = new TextEncoder(), parts = [], cen = []; let off = 0;
+    files.forEach(f => { const nm = te.encode(f.name), c = crc32(f.data), h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint32(14, c, true); h.setUint32(18, f.data.length, true); h.setUint32(22, f.data.length, true); h.setUint16(26, nm.length, true);
+      parts.push(new Uint8Array(h.buffer), nm, f.data);
+      const e = new DataView(new ArrayBuffer(46)); e.setUint32(0, 0x02014b50, true); e.setUint16(4, 20, true); e.setUint16(6, 20, true); e.setUint32(16, c, true); e.setUint32(20, f.data.length, true); e.setUint32(24, f.data.length, true); e.setUint16(28, nm.length, true); e.setUint32(42, off, true);
+      cen.push(new Uint8Array(e.buffer), nm); off += 30 + nm.length + f.data.length; });
+    const cs = cen.reduce((s, x) => s + x.length, 0), end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, cs, true); end.setUint32(16, off, true);
+    return new Blob([...parts, ...cen, new Uint8Array(end.buffer)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
+  async function unzip(buf) {
+    const u = new Uint8Array(buf), dv = new DataView(buf), out = {}; let e = u.length - 22;
+    while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--; if (e < 0) throw new Error('not an Excel file');
+    let p = dv.getUint32(e + 16, true); const n = dv.getUint16(e + 10, true);
+    for (let i = 0; i < n; i++) { const method = dv.getUint16(p + 10, true), csz = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
+      const name = new TextDecoder().decode(u.subarray(p + 46, p + 46 + nl)); p += 46 + nl + xl + cl;
+      if (!/^xl\/(workbook\.xml|sharedStrings\.xml|worksheets\/sheet\d+\.xml|_rels\/workbook\.xml\.rels)$/.test(name)) continue;
+      const ds = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true), raw = u.subarray(ds, ds + csz);
+      if (csz > 30e6) throw new Error('file too large');
+      out[name] = method === 0 ? new TextDecoder().decode(raw) : await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text(); }
+    return out;
+  }
+  const xesc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const colName = i => { let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = (i - m - 1) / 26; } return s; };
+  function writeXlsx(sh) {
+    const te = new TextEncoder(), names = Object.keys(sh), f = [];
+    const sheetXml = rows => `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="1" width="32" customWidth="1"/><col min="2" max="40" width="16" customWidth="1"/></cols><sheetData>${rows.map((r, i) => `<row r="${i + 1}">${r.map((v, j) => { const ref = colName(j) + (i + 1), st = i === 0 ? ' s="1"' : ''; return typeof v === 'number' && isFinite(v) ? `<c r="${ref}"${st}><v>${v}</v></c>` : `<c r="${ref}" t="inlineStr"${st}><is><t xml:space="preserve">${xesc(v ?? '')}</t></is></c>`; }).join('')}</row>`).join('')}</sheetData></worksheet>`;
+    f.push({ name: '[Content_Types].xml', x: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${names.map((n, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>` });
+    f.push({ name: '_rels/.rels', x: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>` });
+    f.push({ name: 'xl/workbook.xml', x: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${names.map((n, i) => `<sheet name="${xesc(n)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>` });
+    f.push({ name: 'xl/_rels/workbook.xml.rels', x: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${names.map((n, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${names.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` });
+    f.push({ name: 'xl/styles.xml', x: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf/><xf fontId="1" applyFont="1"/></cellXfs></styleSheet>` });
+    names.forEach((n, i) => f.push({ name: `xl/worksheets/sheet${i + 1}.xml`, x: sheetXml(sh[n]) }));
+    return zip(f.map(x => ({ name: x.name, data: te.encode(x.x) })));
+  }
+  async function readXlsx(buf) {
+    const z = await unzip(buf), P = s => new DOMParser().parseFromString(s, 'application/xml');
+    if (!z['xl/workbook.xml']) throw new Error('not an Excel workbook');
+    const ss = z['xl/sharedStrings.xml'] ? [...P(z['xl/sharedStrings.xml']).getElementsByTagName('si')].map(si => [...si.getElementsByTagName('t')].map(t => t.textContent).join('')) : [];
+    const rels = {}; if (z['xl/_rels/workbook.xml.rels']) [...P(z['xl/_rels/workbook.xml.rels']).getElementsByTagName('Relationship')].forEach(r => rels[r.getAttribute('Id')] = r.getAttribute('Target').replace(/^\/?(xl\/)?/, 'xl/'));
+    const out = {};
+    [...P(z['xl/workbook.xml']).getElementsByTagName('sheet')].forEach((s, i) => {
+      const rid = s.getAttribute('r:id') || s.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id'), path = rels[rid] || `xl/worksheets/sheet${i + 1}.xml`;
+      if (!z[path]) return; const rows = [];
+      [...P(z[path]).getElementsByTagName('row')].forEach(r => { const ri = (+r.getAttribute('r') || rows.length + 1) - 1, row = rows[ri] = [];
+        [...r.getElementsByTagName('c')].forEach((c, k) => { const ref = c.getAttribute('r') || '', col = ref ? ref.replace(/\d+/g, '').split('').reduce((a, ch) => a * 26 + ch.charCodeAt(0) - 64, 0) - 1 : k, t = c.getAttribute('t'), v = c.getElementsByTagName('v')[0]?.textContent;
+          row[col] = t === 's' ? ss[+v] : t === 'inlineStr' ? [...c.getElementsByTagName('t')].map(x => x.textContent).join('') : t === 'str' || t === 'b' ? v : v != null && v !== '' ? +v : ''; }); });
+      out[s.getAttribute('name')] = Array.from(rows, r => Array.from(r || [], x => x ?? ''));
+    });
+    return out;
+  }
+  async function readFile(file) {
+    if (file.size > 20e6) throw new Error('file is larger than 20 MB');
+    if (/\.json$/i.test(file.name)) return normCo(JSON.parse(await file.text()));
+    if (/\.xlsx$/i.test(file.name)) return fromSheets(await readXlsx(await file.arrayBuffer()));
+    if (/\.(csv|txt)$/i.test(file.name)) return fromSheets(csvToSheets(await file.text()));
+    if (/\.xls$/i.test(file.name)) throw new Error('old .xls files are not supported; in Excel use Save As, Excel Workbook (.xlsx)');
+    throw new Error('use an .xlsx, .csv or .json file');
+  }
+  return { normCo, toSheets, fromSheets, writeXlsx, readXlsx, readFile, sheetsToCSV, csvToSheets };
+})();
+
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -677,11 +910,11 @@ const nf = new Intl.NumberFormat('en-US');
 const n0 = v => nf.format(Math.round(v));
 const k = v => Math.abs(v) >= 1e6 ? (v/1e6).toFixed(2).replace(/\.?0+$/,'') + 'M' : Math.abs(v) >= 1e4 ? Math.round(v/1e3) + 'k' : n0(v);
 const egp = v => 'EGP ' + k(v);
-const pct = v => (v*100).toFixed(1) + '%';
+const pct = v => (v < 1 && v > 0.9995 ? '99.9' : (v*100).toFixed(1)) + '%';
 const STORE = 'hntr-ai-company-v1';
 let D = clone(DATA0), BASE = null, CUR = null, SC = {}, SCNAME = 'Baseline', EDITED = false;
-try { const saved = JSON.parse(localStorage.getItem(STORE) || 'null'); if (saved && saved.products && saved.lines && saved.demand) { D = saved; EDITED = true; } } catch (e) {}
-function save() { try { localStorage.setItem(STORE, JSON.stringify(D)); } catch (e) {} }
+try { const saved = JSON.parse(localStorage.getItem(STORE) || 'null'); if (saved) { D = IO.normCo(saved); EDITED = true; } } catch (e) {}
+function save(cloud = true) { try { localStorage.setItem(STORE, JSON.stringify(D)); } catch (e) {} if (cloud && window.cloudSave) window.cloudSave(); }
 function busy(fn) { const st = $('stat'); st.textContent = 'Solving…'; document.body.classList.add('busy'); document.querySelectorAll('#resolve,#s-run,#apply').forEach(b => b.disabled = true);
   setTimeout(() => { try { fn(); } finally { document.body.classList.remove('busy'); document.querySelectorAll('#resolve,#s-run,#apply').forEach(b => b.disabled = false); } }, 30); }
 
@@ -765,12 +998,13 @@ function kpis(R) {
     + row('Cash in stock', cash, bcash, egp, true);
 }
 function ovTitle(R) {
-  const p = R.prod, d = R.dist, n = decisions(R).filter(x => x.tag !== 'Schedule' && x.tag !== 'Dispatch').length;
+  const p = R.prod, d = R.dist, n = decisions(R).length;
   if (!p.ok) return 'No plan fits these inputs. Check demand, line hours and raw material under Your data.';
-  const short = d.ok && d.shortU > 0.5 ? `, but depots are ${n0(d.shortU)} units short` : '';
-  const head = p.fill > 0.9995 ? `Every order is covered for the next ${D.weeks.length} weeks${short}. Production and trucking cost ${egp(p.opCost + (d.ok ? d.cost * D.weeks.length : 0))} in total.`
-    : `${pct(p.fill)} of demand can be met; ${n0(D.weeks.reduce((s, w, t) => s + D.products.reduce((a, x) => a + (p.unmet[t][x.id] || 0), 0), 0))} units are out of reach${short}.`;
-  return head + (n ? ` ${n} decision${n > 1 ? 's' : ''} need${n > 1 ? '' : 's'} you.` : '');
+  const short = d.ok && d.shortU > 0.5 ? ` Depots are ${n0(d.shortU)} units a week short.` : '';
+  const lost = D.weeks.reduce((s, w, t) => s + D.products.reduce((a, x) => a + (p.unmet[t][x.id] || 0), 0), 0);
+  const head = lost < 0.5 ? `Every order is covered for the next ${D.weeks.length} weeks at an operating cost of ${egp(p.opCost)}.`
+    : `${pct(p.fill)} of demand can be met over ${D.weeks.length} weeks; ${n0(lost)} units are out of reach.`;
+  return head + short + (n ? ` ${n} decision${n > 1 ? 's' : ''} below.` : '');
 }
 function renderOverview(R) {
   $('ov-title').textContent = ovTitle(R);
@@ -992,10 +1226,12 @@ $('x-plan').addEventListener('click', () => { const R = CUR, p = R.prod, rows = 
 $('x-po').addEventListener('click', () => { download(`hntr-purchase-orders-${stamp()}.csv`, csv(poRows(CUR)), 'text/csv;charset=utf-8'); $('x-msg').textContent = 'Purchase orders downloaded.'; });
 $('x-disp').addEventListener('click', () => { download(`hntr-dispatch-${stamp()}.csv`, csv(dispRows(CUR)), 'text/csv;charset=utf-8'); $('x-msg').textContent = 'Dispatch list downloaded.'; });
 $('x-co').addEventListener('click', () => { download(`hntr-company-${stamp()}.json`, JSON.stringify(D, null, 1), 'application/json'); $('apply-msg').textContent = 'Company file downloaded. Import it on any device to continue.'; });
-$('i-co').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return;
-  try { const d = JSON.parse(await f.text()); if (!d.products || !d.lines || !d.demand || !d.sources || !d.dcs || !d.skus) throw new Error('missing sections');
-    D = d; EDITED = true; save(); renderEditors(); renderSetup(); coLine(); renderSourceOptions(); $('apply-msg').textContent = 'Company file loaded and saved on this device.'; busy(rebase);
-  } catch (err) { $('apply-msg').textContent = 'That file is not an HNTR company file (' + err.message + ').'; } e.target.value = ''; });
+function loadCompany(d, msg) { D = d; EDITED = true; save(); renderEditors(); renderSetup(); coLine(); renderSourceOptions(); SC = BASE_SC; SCNAME = 'Baseline'; busy(rebase); if (msg) { $('up-msg').textContent = msg; $('apply-msg').textContent = msg; } }
+$('i-co').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; $('up-msg').textContent = 'Reading ' + f.name + '…';
+  try { const d = await IO.readFile(f); loadCompany(d, `Loaded ${d.company}: ${d.products.length} products, ${d.lines.length} lines, ${d.sources.length} plants, ${d.dcs.length} depots. Plan re-solved.`); }
+  catch (err) { $('up-msg').textContent = 'Could not read that file: ' + err.message + '.'; } e.target.value = ''; });
+$('x-xlsx').addEventListener('click', () => { const b = IO.writeXlsx(IO.toSheets(D)), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `hntr-company-${stamp()}.xlsx`; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); $('up-msg').textContent = 'Workbook downloaded. Edit it in Excel, then upload it here.'; });
+$('x-csvt').addEventListener('click', () => { download(`hntr-company-${stamp()}.csv`, IO.sheetsToCSV(IO.toSheets(D)), 'text/csv;charset=utf-8'); $('up-msg').textContent = 'CSV downloaded. Keep the #Sheet lines when you edit it.'; });
 // ---------- orchestration ----------
 function renderAll() {
   renderOverview(CUR); renderProduction(CUR); renderDist(CUR); renderPurch(CUR); renderPresets(); renderCompare(CUR);
@@ -1005,7 +1241,14 @@ function apply(sc, name) { SC = sc; SCNAME = name; CUR = sc === BASE_SC ? BASE :
 function rebase() { BASE = runAll(BASE_SC); apply(SC, SCNAME); }
 $('resolve').addEventListener('click', () => busy(rebase));
 $('scen-back').addEventListener('click', () => busy(() => apply(BASE_SC, 'Baseline')));
-document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) { const b = document.querySelector(`.tabs [data-t="${g.dataset.go}"]`); if (b) b.click(); } });
+function showPane(t) { const b = document.querySelector(`.tabs [data-t="${t}"]`); if (b) { b.click(); return; }
+  document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', 'false')); document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 'p-' + t)); window.scrollTo({ top: 0 }); }
+document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); showPane(g.dataset.go); } });
+// screen-reader labels for every table input: "<row name>, <column header>"
+function labelTables(root) { root.querySelectorAll('table').forEach(tb => { const hs = [...tb.querySelectorAll('thead th, tr:first-child th')].map(th => th.textContent.trim());
+  tb.querySelectorAll('tbody tr, tr').forEach(tr => { const cells = [...tr.children], first = cells[0], rn = first ? (first.querySelector('input')?.value || first.textContent).trim() : '';
+    cells.forEach((td, i) => td.querySelectorAll('input,select').forEach(el => { if (!el.getAttribute('aria-label') || el.dataset.auto) { el.setAttribute('aria-label', i === 0 ? (hs[0] || 'Name') : `${rn}, ${hs[i] || ''}`.trim()); el.dataset.auto = '1'; } })); }); }); }
+new MutationObserver(() => { clearTimeout(window.__lt); window.__lt = setTimeout(() => labelTables(document.getElementById('p-da')), 50); }).observe(document.getElementById('p-da'), { childList: true, subtree: true });
 try { if (localStorage.getItem('hntr-intro-off')) $('intro').hidden = true; } catch (e) {}
 $('intro-x').addEventListener('click', () => { $('intro').hidden = true; try { localStorage.setItem('hntr-intro-off', '1'); } catch (e) {} });
 document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
@@ -1088,6 +1331,7 @@ const AR_WORDS = [['Fresh milk 1L', 'لبن طازج 1 لتر'], ['Yogurt 4-pack
   ['downloaded purchase orders', 'نزّلت أوامر الشراء'], ['downloaded dispatch', 'نزّلت خطة الشحن'], ['downloaded company', 'نزّلت ملف الشركة'], ['downloaded plan', 'نزّلت الخطة'],
   ['added product', 'أضفت منتج'], ['added line', 'أضفت خط'], ['added depot', 'أضفت مخزن'], ['added plant', 'أضفت مصنع'], ['removed', 'حذفت'], ['updated raw material supply', 'حدّثت توريد الخامات'],
   ['updated', 'حدّثت'], ['opened', 'فتحت'], ['restored the sample data', 'رجّعت البيانات التجريبية'], ['started a blank company', 'بدأت شركة فارغة'], ['renamed company to', 'غيّرت اسم الشركة إلى'], [' demand', ' الطلب'], ['set ', 'ضبطت '],
+  [' · bottling', ' · تعبئة'], [' · cups', ' · أكواب'], [' · flexible', ' · مرن'], ['Sahel Foods (sample)', 'ساحل فودز (تجريبي)'], ['Raw milk', 'لبن خام'], ['Sadat', 'السادات'],
   ['Litre of raw milk', 'لتر لبن خام'], ['Cold-room slot', 'مكان في الثلاجة'], ['all products', 'كل المنتجات']];
 function trAr(x) {
   let s = x;
@@ -1116,7 +1360,10 @@ function factsFor(intent, R, isAr) {
   if (R !== b && Bp.ok) Object.assign(f, { baseline: { operating_cost_egp: Math.round(Bp.opCost), lost_margin_egp: Math.round(Bp.lostVal), demand_served_pct: +(Bp.fill * 100).toFixed(1), overtime_hours: Math.round(Bp.otH), trucks_per_week: b.dist.trucks, distribution_cost_egp: Math.round(b.dist.cost) } });
   if (R.dist.ok) Object.assign(f, { trucks_per_week: R.dist.trucks, distribution_cost_egp: Math.round(R.dist.cost), depots_short: R.dist.short.map(s => D.dcs.find(d => d.id === s.k).name + ' ' + Math.round(s.u)) });
   f.plan_changes = R === b ? [] : planChanges(R, b).slice(0, 8).map(c => c.txt);
-  f.top_actions = decisions(R).slice(0, 6).map(d => d.txt + (d.why ? ' (' + d.why + ')' : ''));
+  f.recommended_actions = decisions(R).filter(d => d.tag !== 'Schedule').slice(0, 6).map(d => (isAr ? trAr(d.txt) : d.txt) + (d.why ? ' (' + d.why + ')' : ''));
+  f.products = D.products.map(p => ({ name: isAr ? trAr(p.name) : p.name, margin_per_unit_egp: p.margin, demand_next_week: Math.round(D.demand[p.id][0]) }));
+  f.plants = D.sources.map(x => isAr ? trAr(x.name) : x.name); f.depots = D.dcs.map(x => isAr ? trAr(x.name) : x.name); f.lines = D.lines.map(l => isAr ? trAr(l.name) : l.name);
+  if (P.ok) f.demand_served_pct = P.fill < 1 && P.fill > 0.9995 ? 99.9 : f.demand_served_pct;
   if (f.baseline && P.ok) f.change_vs_baseline = diffs(R, b);
   if (intent.topic === 'bottleneck' || intent.kind === 'info') f.value_of_one_more_unit_egp = marginals(intent.sc, P).map(m => m.name + ': ' + m.v.toFixed(2));
   return f;
@@ -1127,6 +1374,8 @@ function templateAnswer(intent, R, f, isAr) {
   const dl = (v, bv, fm, lower) => { if (bv == null || fm(Math.abs(v - bv)).replace(/[^1-9]/g, '') === '') return T(' (بدون تغيير)', ' (no change)', isAr); const x = v - bv; return ` (${x > 0 ? '+' : '−'}${fm(Math.abs(x))} ${T('عن الأساس', 'vs baseline', isAr)})`; };
   if (intent.kind === 'info' && intent.topic === 'setup') return [T('لإضافة منتجاتك وخطوطك ومصانعك استخدم تبويب «البيانات»: عدّل الطلب والخطوط أو الصق بياناتك من Excel، ثم اضغط «تطبيق وإعادة التحسين». تُحفظ بياناتك على هذا الجهاز.', 'To model your own operation, open the Data tab: edit demand and lines or paste them from Excel, then press "Apply and re-optimize". Your data is saved on this device.', isAr)];
   if (intent.kind === 'info' && intent.topic === 'unknown') return [T('أجيب على أسئلة «ماذا لو» عن الطلب والخطوط وتوريد اللبن والسولار والمصانع والموردين، وعن الاختناقات والإجراءات المقترحة. جرّب مثلًا: «طلب الزبادي يزيد 40% في رمضان» أو «خط ب عطلان الأسبوع 3».', 'I answer what-if questions about demand, production lines, raw milk supply, diesel, plants and suppliers, plus bottlenecks and recommended actions. Try "yogurt demand +40% in Ramadan" or "Line B down in week 3".', isAr)];
+  if (intent.topic === 'margin') { lines.push(T('هامش الربح لكل وحدة (من بياناتك):', 'Profit margin per unit, from Your data:', isAr)); D.products.forEach(p => lines.push(`• ${isAr ? trAr(p.name) : p.name}: EGP ${p.margin}`));
+    if (P.ok) lines.push(T(`الهامش الضائع في الخطة الحالية: ${egp(P.lostVal)}.`, `Margin lost in the current plan: ${egp(P.lostVal)}.`, isAr)); lines.push(T('غيّر الهامش من «بياناتك».', 'Change margins under Your data.', isAr)); return lines; }
   if (intent.kind === 'scenario') lines.push(T(`أعدت حساب الخطة لسيناريو: ${intent.label}.`, `I re-solved the plan for: ${intent.label}.`, isAr));
   if (!P.ok) { lines.push(T('لا توجد خطة إنتاج ممكنة بهذه المدخلات.', 'There is no feasible production plan for these inputs.', isAr)); return lines; }
   const isSc = R !== b;
@@ -1185,7 +1434,7 @@ Available actions (use ids from COMPANY):
 {"do":"open","view":"overview|production|distribution|purchasing|scenarios|data|setup|about"}
 {"do":"answer"}  only explain / answer from the current plan
 Rules: "Ramadan" means demand +30% in weeks 4-6 unless numbers are given. Only change company data when the user clearly asks to change, add, remove or set something; questions like "what if" are scenarios. Use [] when nothing applies.`;
-const EXPLAIN_SYS = `You are HNTR AI, a free operations-planning assistant. Every number you give must come from FACTS, which were computed by a mathematical optimizer; never invent figures and never do arithmetic yourself: for differences quote only the precomputed change fields (change_vs_baseline, change_caused_by_this_edit). If a change field is missing, do not claim anything is unchanged. Answer in the user's language (Egyptian Arabic or English) in at most 7 short lines: lead with the answer, then the 2-4 numbers that matter (with change vs baseline if given), then concrete next actions. Mention what you changed in the app (DONE list) in one line. Currency EGP. No markdown headings, no tables.`;
+const EXPLAIN_SYS = `You are HNTR AI, a free operations-planning assistant. Every number you give must come from FACTS, which were computed by a mathematical optimizer; never invent figures, names or actions, and never do arithmetic yourself. Copy plant, depot, line and product names exactly as written in FACTS; never translate or guess a place name. Recommended actions must be taken from FACTS.recommended_actions only. If demand_served_pct is 100, do not talk about lost sales. Do not write field names, keys, labels like DONE or NEXT, or anything in CAPS_WITH_UNDERSCORES. Do not repeat what was changed (the app shows it). For differences quote only the precomputed change fields (change_vs_baseline, change_caused_by_this_edit). If a change field is missing, do not claim anything is unchanged. Answer only in the language given as LANGUAGE (Arabic means simple Egyptian Arabic) in at most 7 short lines: lead with the answer, then the 2-4 numbers that matter (with change vs baseline if given), then concrete next actions. Mention what you changed in the app (DONE list) in one line. Currency EGP. No markdown headings, no tables.`;
 function scFromArgs(a) {
   const sc = {}, wk = (a.weeks || []).map(w => +w - 1).filter(t => t >= 0 && t < D.weeks.length), bits = [];
   if (a.line_down && D.lines.find(l => l.id === a.line_down)) { const w = wk.length ? wk : [2, 3]; sc.avail = { [a.line_down]: D.weeks.map((x, t) => w.includes(t) ? 0 : 1) }; bits.push(`${D.lines.find(l => l.id === a.line_down).name.split(' · ')[0]} down in ${w.map(t => D.weeks[t]).join(', ')}`); }
@@ -1203,7 +1452,7 @@ function openView(v) { const t = VIEWS[v] || v; const b = document.querySelector
 function dataChanged() { EDITED = true; save(); renderEditors(); renderSetup(); coLine(); renderSourceOptions(); }
 // Executes actions; returns { R, label, done[], scenario }
 function execute(actions, isAr) {
-  const done = []; let scen = null, dataEdit = false, R = null;
+  const done = [], rejected = []; let scen = null, dataEdit = false, R = null;
   const find = (arr, id) => { const q = String(id || '').toLowerCase().trim(); if (!q) return null;
     return arr.find(x => x.id === id) || arr.find(x => String(x.id).toLowerCase() === q) || arr.find(x => String(x.name).toLowerCase() === q)
       || arr.find(x => String(x.name).toLowerCase().startsWith(q)) || arr.find(x => String(x.name).toLowerCase().split(' · ')[0] === q.replace(/^خط\s*/, 'line '))
@@ -1215,6 +1464,8 @@ function execute(actions, isAr) {
         case 'scenario': { const s = scFromArgs(a); if (s.label) { scen = s; } break; }
         case 'baseline': apply(BASE_SC, 'Baseline'); done.push('back to the normal plan'); break;
         case 'set_demand': { const p = find(D.products, a.product); if (!p) break; const wk = (a.weeks || []).map(w => +w - 1).filter(t => t >= 0 && t < D.weeks.length), all = !wk.length;
+          if ((a.value != null && !(+a.value >= 0)) || (a.pct != null && +a.pct < -100)) { rejected.push(T(`لم أغيّر طلب ${trAr(p.name)}: لا يمكن أن يكون الطلب سالبًا.`, `I did not change ${p.name} demand: demand can't be negative.`, isAr)); break; }
+          if (a.value == null && !+a.pct) break;
           D.demand[p.id] = D.demand[p.id].map((v, t) => all || wk.includes(t) ? (posNum(a.value) ?? Math.max(0, v * (1 + (+a.pct || 0) / 100))) : v).map(v => Math.min(v, 5e6));
           dataEdit = true; done.push(`set ${p.name} demand`); break; }
         case 'set_line': { const l = find(D.lines, a.line); if (!l) break; if (posNum(a.hours) != null) l.hours = Math.min(168, posNum(a.hours)); if (posNum(a.overtime) != null) l.ot = Math.min(80, posNum(a.overtime)); if (posNum(a.cost) != null) l.cost = posNum(a.cost);
@@ -1236,13 +1487,13 @@ function execute(actions, isAr) {
       }
     } catch (e) { console.warn('action failed', a, e); }
   }
-  let prev = null; if (dataEdit) { prev = BASE; dataChanged(); BASE = runAll(BASE_SC); if (!scen) apply(BASE_SC, 'Baseline'); }
+  let prev = null; if (dataEdit) { prev = BASE; dataChanged(); BASE = runAll(BASE_SC); if (!scen) apply(SC, SCNAME); }
   if (scen) { R = runAll(scen.sc); SC = scen.sc; SCNAME = 'Ask HNTR: ' + scen.label; CUR = R; renderAll(); done.push('showing the scenario in the plan'); }
-  return { R: R || CUR, scen, done, prev };
+  return { R: R || CUR, scen, done, prev, rejected };
 }
 function rulePlan(q) {
   const t = arDigits(q.toLowerCase()).replace(/[٬,](?=\d{3})/g, ''), acts = [];
-  const num = x => +String(x).replace(/k$/, '000');
+  const num = x => { const s = String(x); return /k$/.test(s) ? parseFloat(s) * 1000 : +s; };
   const ex = t.match(/(export|download|excel|csv|تحميل|نزل|نزّل|اكسل|إكسل)/) ? (/(purchase|po\b|order|شراء)/.test(t) ? 'purchase_orders' : /(dispatch|truck|شاحن|توزيع)/.test(t) ? 'dispatch' : /(company|file|ملف الشركة)/.test(t) ? 'company' : 'plan') : null;
   if (ex) acts.push({ do: 'export', what: ex });
   const sl = t.match(/service level\D{0,12}(\d{2}(?:\.\d)?)|مستوى الخدمة\D{0,12}(\d{2}(?:\.\d)?)/); if (sl) acts.push({ do: 'set_service_level', pct: +(sl[1] || sl[2]) });
@@ -1256,7 +1507,10 @@ function rulePlan(q) {
   const rn = t.match(/(?:rename|call) (?:the |my )?company (?:to )?(.+)$/); if (rn) acts.push({ do: 'rename_company', name: q.trim().slice(t.indexOf(rn[1])).trim() });
   const op = t.match(/^(?:open|show|go to|افتح|وريني)\s+(?:the\s+)?(overview|production|distribution|purchasing|scenarios|what-if|data|setup|about|الإنتاج|التوزيع|المشتريات|البيانات)/);
   if (op) acts.push({ do: 'open', view: { 'what-if': 'scenarios', 'الإنتاج': 'production', 'التوزيع': 'distribution', 'المشتريات': 'purchasing', 'البيانات': 'data' }[op[1]] || op[1] });
+ const sd = t.match(/(?:set|change|make)\s+(?:the\s+)?(.+?)\s+demand\s+(?:to|=|at)\s*(-?[\d.]+k?)/) || t.match(/طلب\s+(.+?)\s+(?:يبقى|خليه|إلى|الى|=)\s*(-?[\d.]+)/);
+  if (sd) { const p = D.products.find(x => x.name.toLowerCase().includes(sd[1].trim()) || sd[1].includes(x.name.toLowerCase()) || trAr(x.name).includes(sd[1].trim())); if (p) acts.push({ do: 'set_demand', product: p.id, value: num(sd[2]) }); }
   if (/(baseline|normal plan|الخطة العادية|الأساس)/.test(t) && !acts.length) acts.push({ do: 'baseline' });
+  if (!acts.length && /(margin|profit|هامش|ربح|مكسب)/.test(t)) return { acts, intent: { kind: 'info', sc: {}, label: '', topic: 'margin' } };
   const it = acts.some(a => /^(add_|blank|rename|reset)/.test(a.do)) ? { kind: 'info', sc: {}, label: '', topic: 'summary' } : parseIntent(q);
   return { acts, intent: it };
 }
@@ -1266,33 +1520,48 @@ function bubble(who, html) { const d = document.createElement('div'); d.classNam
 const linesHTML = ls => ls.map(l => l.startsWith('• ') ? `<li>${esc(l.slice(2))}</li>` : `<p>${esc(l)}</p>`).join('').replace(/(<li>.*?<\/li>)+/g, m => `<ul>${m}</ul>`);
 const textHTML = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').split(/\n+/).map(l => /^\s*[-•*]\s+/.test(l) ? `<li>${l.replace(/^\s*[-•*]\s+/, '')}</li>` : `<p>${l}</p>`).join('').replace(/(<li>.*?<\/li>)+/g, m => `<ul>${m}</ul>`);
 const HIST = [];
+const clean = t => String(t || '').replace(/^\s*(DONE|NEXT|RESULT|ACTIONS?|ANSWER|SUMMARY|النتيجة)\s*:\s*/gim, '').replace(/\b([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)\b\s*[=:]?\s*/g, (m, w) => w.toLowerCase().replace(/_/g, ' ').replace(/ egp$/, '') + ': ').replace(/^.*\b(DONE|done)\b.*$/gm, '').replace(/\n{3,}/g, '\n\n').trim();
 async function ask(q) {
   q = q.trim(); if (!q || llmBusy) return;
   llmBusy = true; $('ai-send').disabled = true; document.body.classList.add('asking');
   const isAr = AR(q);
   bubble('me', esc(q)).dir = 'auto';
-  const out = bubble('ai', `<p class="mute">${T('أفكر وأشغّل المُحسِّن…', 'Working on it…', isAr)}</p>`); out.dir = isAr ? 'rtl' : 'ltr';
+  const out = bubble('ai', `<p class="mute">${T('أشغّل المُحسِّن…', 'Working on it…', isAr)}</p>`); out.dir = isAr ? 'rtl' : 'ltr'; out.lang = isAr ? 'ar' : 'en';
   try {
-    let actions = null, viaModel = false;
-    const planTxt = await llmChat([{ role: 'system', content: PLAN_SYS }, ...HIST.slice(-4), { role: 'user', content: `COMPANY:\n${JSON.stringify(companyBrief())}\n\nUSER: ${q}` }]);
-    if (planTxt) { try { const j = JSON.parse(planTxt.slice(planTxt.indexOf('{'), planTxt.lastIndexOf('}') + 1)); if (Array.isArray(j.actions)) { actions = j.actions; viaModel = true; } } catch (e) {} }
-    let intent = parseIntent(q);
-    if (!actions) { const rp = rulePlan(q); actions = rp.acts; intent = rp.intent; if (intent.kind === 'scenario') { scenFromIntent = intent; } }
-    await new Promise(r => setTimeout(r, 20));
+    // 1) rules first: instant for what-ifs and common commands; the model is only asked to plan when rules find nothing.
+    const rp = rulePlan(q); let intent = rp.intent, actions = rp.acts, viaModel = false;
+    const ruleHit = actions.length || intent.kind === 'scenario' || (intent.topic !== 'unknown' && intent.topic !== 'setup');
+    if (!ruleHit && llmOK) {
+      const planTxt = await llmChat([{ role: 'system', content: PLAN_SYS }, ...HIST.slice(-4), { role: 'user', content: `COMPANY:\n${JSON.stringify(companyBrief())}\n\nUSER: ${q}` }]);
+      if (planTxt) { try { const j = JSON.parse(planTxt.slice(planTxt.indexOf('{'), planTxt.lastIndexOf('}') + 1)); if (Array.isArray(j.actions)) { actions = j.actions; viaModel = true; } } catch (e) {} }
+    }
+    await new Promise(r => setTimeout(r, 10));
     const t0 = performance.now();
     let res;
-    if (!viaModel && intent.kind === 'scenario') { res = execute(actions, isAr); const R = runAll(intent.sc); SC = intent.sc; SCNAME = 'Ask HNTR: ' + intent.label; CUR = R; renderAll(); res = { R, scen: { sc: intent.sc, label: intent.label }, done: [...res.done, 'showing the scenario in the plan'] }; }
+    if (!viaModel && intent.kind === 'scenario') { res = execute(actions, isAr); const R = runAll(intent.sc); SC = intent.sc; SCNAME = 'Ask HNTR: ' + intent.label; CUR = R; renderAll(); res = { ...res, R, scen: { sc: intent.sc, label: intent.label }, done: [...res.done, 'showing the scenario in the plan'] }; }
     else res = execute(actions, isAr);
     const ms = performance.now() - t0;
+    const answered = false;
     const it2 = res.scen ? { kind: 'scenario', sc: res.scen.sc, label: res.scen.label, topic: intent.topic === 'unknown' ? 'summary' : intent.topic } : (viaModel ? { kind: 'info', sc: {}, label: '', topic: intent.topic === 'unknown' ? 'summary' : intent.topic } : intent);
     const f = factsFor(it2, res.R, isAr); f.done = res.done; if (res.prev && !res.scen) f.change_caused_by_this_edit = diffs(BASE, res.prev);
-    const meta = `<div class="meta">${res.scen ? T(`حُلّ في ${ms.toFixed(0)} م.ث · `, `Solved in ${ms.toFixed(0)} ms · `, isAr) : ''}${T('الأرقام من المُحسِّن', 'Numbers from the optimizer', isAr)}${viaModel ? ' · gpt-oss-120b' : ''}</div>`;
+    const doneLine = res.done.length ? T('نفّذت: ', 'Done: ', isAr) + (isAr ? res.done.map(trAr).join('، ') : res.done.join(', ')) + '.' : '';
+    const B0 = BASE; if (res.prev && !res.scen) BASE = res.prev;
     let base = templateAnswer(it2, res.R, f, isAr);
     if (res.done.length && !res.scen && it2.kind !== 'scenario' && it2.topic === 'summary') base = base.slice(0, 4);
-    if (res.done.length && !(it2.kind === 'info' && (it2.topic === 'unknown' || it2.topic === 'setup'))) base.unshift(T('نفّذت: ', 'Done: ', isAr) + (isAr ? res.done.map(trAr).join('، ') : res.done.join(', ')) + '.');
-    else if (res.done.length) base = [T('نفّذت: ', 'Done: ', isAr) + (isAr ? res.done.map(trAr).join('، ') : res.done.join(', ')) + '.'];
-    let txt = viaModel ? await llmChat([{ role: 'system', content: EXPLAIN_SYS }, { role: 'user', content: `FACTS:\n${JSON.stringify(f)}\n\nUSER: ${q}` }]) : null;
-    out.innerHTML = (txt ? textHTML(txt) + `<details><summary>${T('أرقام المُحسِّن', 'Optimizer figures', isAr)}</summary>${linesHTML(base)}</details>` : linesHTML(base)) + meta;
+    if ((res.done.length || res.rejected.length) && it2.kind === 'info' && (it2.topic === 'unknown' || it2.topic === 'setup')) base = res.done.some(d => /^(set|added|removed|updated|renamed|started|restored)/.test(d)) ? templateAnswer({ ...it2, topic: 'summary' }, res.R, f, isAr).slice(0, 4) : [];
+    BASE = B0;
+    const head = [...res.rejected, ...(doneLine ? [doneLine] : [])];
+    const meta = extra => `<div class="meta">${res.scen ? T(`حُلّ في ${ms.toFixed(0)} م.ث · `, `Solved in ${ms.toFixed(0)} ms · `, isAr) : ''}${T('الأرقام من المُحسِّن', 'Numbers from the optimizer', isAr)}${extra || ''}</div>`;
+    // 2) show the solver's answer immediately
+    const quick = linesHTML([...head, ...base]);
+    out.innerHTML = quick + meta(llmOK && !answered ? T(' · أكتب الشرح…', ' · writing a short explanation…', isAr) : '');
+    chat.scrollTop = chat.scrollHeight;
+    // 3) then a short explanation from the model, if available
+    let txt = null;
+    if (!txt && llmOK && (it2.kind === 'scenario' || !['unknown', 'setup'].includes(it2.topic))) txt = await llmChat([{ role: 'system', content: EXPLAIN_SYS }, { role: 'user', content: `LANGUAGE: ${isAr ? 'Arabic' : 'English'}\nFACTS:\n${JSON.stringify(f)}\n\nUSER: ${q}` }], 25000);
+    txt = clean(txt);
+    if (txt && isAr !== AR(txt.replace(/EGP|W\d|[A-Z][a-z]+ ?\d*\w*/g, ''))) txt = null; // wrong language: keep the solver answer
+    out.innerHTML = (txt ? linesHTML(head) + textHTML(txt) + `<details><summary>${T('أرقام المُحسِّن', 'Optimizer figures', isAr)}</summary>${linesHTML(base)}</details>` : quick) + meta(txt ? ' · gpt-oss-120b' : '');
     HIST.push({ role: 'user', content: q }, { role: 'assistant', content: (txt || base.join('\n')).slice(0, 600) });
   } catch (e) { out.innerHTML = `<p>${T('حدث خطأ، جرّب صياغة أخرى.', 'Something went wrong; try rephrasing.', isAr)}</p>`; console.error(e); }
   llmBusy = false; $('ai-send').disabled = false; document.body.classList.remove('asking'); chat.scrollTop = chat.scrollHeight;
@@ -1310,6 +1579,124 @@ $('nav-ai').addEventListener('click', () => { const b = document.body;
   else { b.classList.remove('ai-closed'); b.classList.toggle('ai-open'); }
   if (!b.classList.contains('ai-closed') && (wide() || b.classList.contains('ai-open'))) $('ai-q').focus(); });
 $('ai-x').addEventListener('click', () => { const b = document.body; if (wide()) { b.classList.add('ai-closed'); try { localStorage.setItem('hntr-ask-closed', '1'); } catch (e) {} } else b.classList.remove('ai-open'); });
+
+// ---------- accounts, cloud saving, contact ----------
+const API = HNTR_AI_ENDPOINT, TOK = 'hntr-ai-session-v1';
+let session = null; try { session = JSON.parse(localStorage.getItem(TOK) || 'null'); } catch (e) {}
+const amsg = t => { $('acct-msg').textContent = t || ''; };
+async function api(path, opt = {}) {
+  const r = await fetch(API + path, { ...opt, headers: { 'content-type': 'application/json', ...(session ? { authorization: 'Bearer ' + session.token } : {}), ...(opt.headers || {}) } });
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  if (r.status === 401 && session && !/^\/auth\//.test(path)) { setSession(null); }
+  if (!r.ok) throw new Error(j.error || 'Could not reach the server. Check your connection.');
+  return j;
+}
+const when = ts => ts ? new Date(ts).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '';
+function setSession(s) { session = s; try { s ? localStorage.setItem(TOK, JSON.stringify(s)) : localStorage.removeItem(TOK); } catch (e) {} renderAcct(); }
+function renderAcct() {
+  $('acct-btn').textContent = session ? session.email.split('@')[0].slice(0, 18) : 'Sign in';
+  $('acct-btn').title = session ? 'Signed in as ' + session.email : 'Sign in or create a free account';
+  $('acct-out').hidden = !!session; $('acct-in').hidden = !session;
+  if (session) { $('acct-who').textContent = session.email; $('acct-saved').textContent = session.saved_at ? `Your company is saved to your account. Last saved ${when(session.saved_at)}. Changes save automatically.` : 'Nothing saved to your account yet. Changes save automatically from now on.'; }
+}
+let mode = 'in';
+function setMode(m) { mode = m; $('acct-m-in').setAttribute('aria-pressed', m === 'in'); $('acct-m-up').setAttribute('aria-pressed', m === 'up'); $('acct-go').textContent = m === 'in' ? 'Sign in' : 'Create free account'; $('acct-pw').autocomplete = m === 'in' ? 'current-password' : 'new-password'; amsg(''); }
+$('acct-m-in').addEventListener('click', () => setMode('in')); $('acct-m-up').addEventListener('click', () => setMode('up'));
+$('acct-btn').addEventListener('click', () => { renderAcct(); amsg(''); $('acct').showModal(); });
+let saveT = null, saving = false;
+async function pushCompany(manual) {
+  if (!session) return; saving = true;
+  try { const j = await api('/company', { method: 'PUT', body: JSON.stringify({ data: D }) }); session.saved_at = j.saved_at; setSession(session); if (manual) amsg('Saved to your account.'); }
+  catch (e) { if (manual) amsg(e.message); else console.warn('cloud save failed', e); } saving = false;
+}
+window.cloudSave = () => { if (!session) return; clearTimeout(saveT); saveT = setTimeout(() => pushCompany(false), 1500); };
+async function pullCompany(confirmReplace) {
+  const j = await api('/company');
+  if (!j.data) return false;
+  if (confirmReplace && EDITED && !confirm(`Replace the company in this browser with "${j.data.company || 'your saved company'}" from your account (saved ${when(j.saved_at)})?`)) return true;
+  const d = IO.normCo(j.data); session.saved_at = j.saved_at; setSession(session);
+  D = d; EDITED = true; save(false); renderEditors(); renderSetup(); coLine(); renderSourceOptions(); SC = BASE_SC; SCNAME = 'Baseline'; busy(rebase);
+  return true;
+}
+$('acct-form').addEventListener('submit', async e => { e.preventDefault();
+  const email = $('acct-email').value.trim(), password = $('acct-pw').value; $('acct-go').disabled = true; amsg(mode === 'in' ? 'Signing in…' : 'Creating your account…');
+  try {
+    const j = await api(mode === 'in' ? '/auth/login' : '/auth/signup', { method: 'POST', body: JSON.stringify({ email, password }) });
+    setSession({ token: j.token, email: j.email, saved_at: null }); $('acct-pw').value = '';
+    const me = await api('/me'); session.saved_at = me.saved_at; setSession(session);
+    if (me.saved_at) { await pullCompany(true); amsg(`Signed in. Loaded ${D.company} from your account.`); }
+    else { await pushCompany(false); amsg(mode === 'in' ? 'Signed in. This browser\u2019s company is now saved to your account.' : 'Account created. Your company is saved to it and will save automatically.'); }
+  } catch (err) { amsg(err.message); }
+  $('acct-go').disabled = false; });
+$('acct-save').addEventListener('click', () => pushCompany(true));
+$('acct-load').addEventListener('click', async () => { try { amsg('Loading…'); const ok = await pullCompany(true); amsg(ok ? 'Loaded from your account.' : 'Nothing saved in your account yet.'); } catch (e) { amsg(e.message); } });
+$('acct-out-btn').addEventListener('click', async () => { try { await api('/auth/logout', { method: 'POST' }); } catch (e) {} setSession(null); amsg('Signed out. The company stays in this browser.'); });
+$('acct-del').addEventListener('click', async () => { const pw = $('acct-del-pw').value; if (!pw) { amsg('Type your password to confirm.'); return; }
+  if (!confirm('Delete your HNTR account and the company saved in it? This cannot be undone.')) return;
+  try { await api('/account/delete', { method: 'POST', body: JSON.stringify({ password: pw }) }); setSession(null); amsg('Your account and its saved company were deleted.'); } catch (e) { amsg(e.message); } });
+// refresh session state on load
+if (session) api('/me').then(me => { session.saved_at = me.saved_at; setSession(session); }).catch(() => {});
+renderAcct();
+// contact
+document.addEventListener('click', e => { if (e.target.closest('[data-contact]')) { $('ct-out').textContent = ''; $('contact').showModal(); } });
+$('ct-form').addEventListener('submit', async e => { e.preventDefault(); $('ct-send').disabled = true; $('ct-out').textContent = 'Sending…';
+  try { await api('/contact', { method: 'POST', body: JSON.stringify({ name: $('ct-name').value, reply_to: $('ct-reply').value, message: $('ct-msg').value }) }); $('ct-out').textContent = 'Sent. We will reply to ' + $('ct-reply').value.trim() + '.'; $('ct-msg').value = ''; }
+  catch (err) { $('ct-out').textContent = err.message; } $('ct-send').disabled = false; });
+
+// ---------- Arabic interface ----------
+const I18N = {"Line": "الخط", "HNTR AI": "HNTR AI", "Plan": "الخطة", "Production": "الإنتاج", "Distribution": "التوزيع", "Purchasing": "المشتريات", "What-if": "ماذا لو", "Your data": "بياناتك", "How it works": "كيف يعمل", "Free to use": "مجاني", "Sign in": "تسجيل الدخول", "Ask HNTR": "اسأل HNTR", "HNTR AI plans production, trucks and purchasing for factories, using mathematical optimization.": "HNTR AI يخطط الإنتاج والشاحنات والمشتريات للمصانع باستخدام التحسين الرياضي.", "You are looking at a sample dairy company. Put in your own products, lines and depots under": "أنت ترى شركة ألبان تجريبية. أدخل منتجاتك وخطوطك ومخازنك من", ", or ask HNTR to do it for you. Free, no sign-up, and your data stays in this browser unless you create a free account.": "، أو اطلب من HNTR أن يفعل ذلك. مجاني وبدون تسجيل، وبياناتك تبقى في هذا المتصفح إلا إذا أنشأت حسابًا مجانيًا.", "Hide": "إخفاء", "Back to normal plan": "رجوع للخطة العادية", "Re-optimize": "إعادة الحل", "Operating cost, 6 weeks": "تكلفة التشغيل، 6 أسابيع", "Demand served": "الطلب الملبّى", "Lost margin": "هامش ضائع", "Overtime hours": "ساعات إضافية", "Trucks per week": "شاحنات أسبوعيًا", "Distribution cost per week": "تكلفة التوزيع أسبوعيًا", "Cash in stock": "نقدية في المخزون", "Units short at depots": "وحدات ناقصة في المخازن", "Decisions for this week": "قرارات هذا الأسبوع", "Buy": "شراء", "Pre-build": "إنتاج مسبق", "Schedule": "جدولة", "Dispatch": "شحن", "Risk": "خطر", "Overtime": "ساعات إضافية", "Where the money is stuck": "أين تتعطل الأموال", "What one more unit of each resource would save over the horizon, found by re-solving.": "ما توفره وحدة إضافية من كل مورد على مدى الخطة، محسوبة بإعادة الحل.", "not binding": "غير مقيِّد", "Cold-room slot": "مكان في الثلاجة", "Litre of raw milk": "لتر لبن خام", "Line load, regular hours": "تحميل الخطوط، الساعات العادية", "Download for Excel": "تنزيل لـ Excel", "Full plan": "الخطة كاملة", "Purchase orders": "أوامر الشراء", "Dispatch list": "قائمة الشحن", "Production plan": "خطة الإنتاج", "Output by week against demand": "الإنتاج الأسبوعي مقابل الطلب", "Demand": "الطلب", "Line hours including overtime": "ساعات الخطوط مع الإضافي", "Coral cells run into overtime. Grey means the line is down.": "الخلايا المرجانية فيها ساعات إضافية. الرمادي يعني أن الخط متوقف.", "Schedule (units)": "الجدول (وحدات)", "Line and product": "الخط والمنتج", "Total": "الإجمالي", "Raw milk used (L)": "اللبن الخام المستخدم (لتر)", "Closing stock and unmet demand": "المخزون الختامي والطلب غير الملبّى", "Product": "المنتج", "Lanes": "المسارات", "Lane": "المسار", "Units": "الوحدات", "Trucks": "الشاحنات", "Fill": "الامتلاء", "Cost": "التكلفة", "Purchasing and stock": "المشتريات والمخزون", "Policy": "السياسة", "Service level": "مستوى الخدمة", "Holding cost per year": "تكلفة الاحتفاظ سنويًا", "Supplier lead time": "مدة توريد المورد", "Average cash held in packaging and ingredients": "متوسط النقدية المحجوزة في مواد التعبئة والخامات", "Reorder plan": "خطة إعادة الطلب", "Item": "الصنف", "On hand": "المتاح", "Reorder at": "نقطة إعادة الطلب", "Safety stock": "مخزون الأمان", "Order size": "كمية الطلب", "Action": "الإجراء", "Order now": "اطلب الآن", "Order size from the economic order quantity; safety stock from service level, demand swings and lead time.": "كمية الطلب من نموذج الكمية الاقتصادية؛ مخزون الأمان من مستوى الخدمة وتذبذب الطلب ومدة التوريد.", "What if something changes?": "ماذا لو تغيّر شيء؟", "Pick a disruption or build your own. The whole plan is re-solved and compared with your normal plan.": "اختر اضطرابًا أو ابنِ سيناريو خاصًا. تُعاد حلّ الخطة كلها وتُقارن بخطتك العادية.", "Normal plan": "الخطة العادية", "Your plan with nothing changed": "خطتك", "Line B breakdown": "عطل خط B", "Cup line out in weeks 3 and 4": "خط الأكواب متوقف في الأسبوعين 3 و4", "Ramadan peak": "ذروة رمضان", "Demand +30% in weeks 4 to 6": "الطلب +30% في الأسابيع 4 إلى 6", "Milk shortage": "نقص اللبن", "Raw milk supply −15%": "توريد اللبن الخام −15%", "Diesel up 40%": "السولار +40%", "Trucking cost per km +40%": "تكلفة الشحن لكل كم +40%", "Borg El Arab offline": "برج العرب متوقف", "Second plant stops shipping": "المصنع الثاني يتوقف عن الشحن", "Supplier delays": "تأخر الموردين", "Packaging lead times ×1.6": "مدة توريد التعبئة ×1.6", "Build your own": "ابنِ سيناريو", "Demand, weeks 4 to 6": "الطلب، الأسابيع 4 إلى 6", "Raw material supply": "توريد الخامات", "Line down": "خط متوقف", "None": "لا شيء", "Down in weeks": "متوقف في الأسابيع", "Diesel and trucking rate": "السولار وسعر الشحن", "Plant offline": "مصنع متوقف", "Run scenario": "شغّل السيناريو", "Pick a scenario to compare with your normal plan": "اختر سيناريو لمقارنته بخطتك العادية", "Operating cost": "تكلفة التشغيل", "Distribution per week": "التوزيع أسبوعيًا", "Worse": "أسوأ", "Better": "أفضل", "What the solver changed": "ما غيّره المُحسِّن", "Pick a scenario above, build your own, or ask HNTR a what-if.": "اختر سيناريو بالأعلى أو ابنِ سيناريو خاصًا أو اسأل HNTR «ماذا لو».", "Your company": "شركتك", "Describe your own operation: products, lines, plants, depots and what you buy. Press Apply and every plan is re-solved. Saved in this browser only; export the company file to move it or keep a backup.": "صف عملياتك: المنتجات والخطوط والمصانع والمخازن وما تشتريه. اضغط «تطبيق» فتُحل كل الخطط من جديد. تُحفظ في هذا المتصفح، وفي حسابك إن سجّلت الدخول.", "Bring your data from Excel": "أحضر بياناتك من Excel", "Download the workbook, fill in your own products, demand, lines, plants, depots and materials (one sheet each), then upload it. The current company is already filled in as an example.": "نزّل ملف Excel، واملأ منتجاتك وطلبك وخطوطك ومصانعك ومخازنك وخاماتك (ورقة لكل منها)، ثم ارفعه. بيانات الشركة الحالية موجودة فيه كمثال.", "Download Excel workbook": "تنزيل ملف Excel", "Upload Excel, CSV or company file": "رفع ملف Excel أو CSV أو ملف الشركة", "CSV version": "نسخة CSV", "Company name": "اسم الشركة", "Main raw material per week (litres or kg)": "الخامة الرئيسية أسبوعيًا (لتر أو كجم)", "Finished-goods storage (units)": "سعة تخزين المنتج التام (وحدات)", "Truck capacity (units)": "سعة الشاحنة (وحدات)", "Products": "المنتجات", "Name": "الاسم", "Raw material per unit": "الخامة لكل وحدة", "Holding cost per unit-week": "تكلفة التخزين لكل وحدة أسبوعيًا", "Margin per unit": "الهامش لكل وحدة", "Max stock (weeks of next demand)": "أقصى مخزون (أسابيع من الطلب التالي)", "Add product": "إضافة منتج", "Production lines": "خطوط الإنتاج", "Hours per week": "ساعات أسبوعيًا", "Max overtime": "أقصى إضافي", "Cost per hour": "التكلفة للساعة", "Add line": "إضافة خط", "Plants and warehouses that ship": "المصانع والمستودعات التي تشحن", "Weekly capacity (units)": "السعة الأسبوعية (وحدات)", "Add plant": "إضافة مصنع", "Depots and customers": "المخازن والعملاء", "Weekly demand share (units)": "نصيب الطلب الأسبوعي (وحدات)", "Add depot": "إضافة مخزن", "Purchased materials": "المواد المشتراة", "Yearly use": "الاستهلاك السنوي", "Unit cost": "تكلفة الوحدة", "Cost per order": "تكلفة الطلبية", "Lead time (weeks)": "مدة التوريد (أسابيع)", "Demand variability (0 to 1)": "تذبذب الطلب (0 إلى 1)", "Used by": "يستخدمه", "Not linked": "غير مرتبط", "Add material": "إضافة مادة", "Apply company setup": "تطبيق إعداد الشركة", "Start a blank company": "ابدأ شركة فارغة", "Weekly demand (units)": "الطلب الأسبوعي (وحدات)", "Paste demand from Excel": "الصق الطلب من Excel", "One row per product in the order above, six weekly numbers each, separated by commas or tabs.": "صف لكل منتج بنفس الترتيب، ستة أرقام أسبوعية مفصولة بفواصل أو Tab.", "Load demand": "تحميل الطلب", "Apply and re-optimize": "تطبيق وإعادة الحل", "Reset sample data": "استرجاع البيانات التجريبية", "Backup file (.json)": "ملف نسخة احتياطية (.json)", "Swipe sideways to see all columns": "اسحب جانبيًا لرؤية كل الأعمدة", "The best plan your constraints allow, re-solved the moment anything changes.": "أفضل خطة تسمح بها قيودك، يُعاد حلها لحظة تغيّر أي شيء.", "Most AI tools guess from patterns. A production plan either fits your lines, your raw material and your cold room, or it does not. HNTR AI writes your operation as a mathematical model and solves it, so every plan respects every limit and comes with its cost, its bottlenecks and its alternatives.": "معظم أدوات الذكاء الاصطناعي تخمّن من الأنماط. خطة الإنتاج إما أن تناسب خطوطك وخاماتك وثلاجتك أو لا. HNTR AI يكتب عملياتك كنموذج رياضي ويحله، فكل خطة تحترم كل قيد ومعها تكلفتها واختناقاتها وبدائلها.", "6-week operating cost": "تكلفة التشغيل لـ 6 أسابيع", "Normal": "عادي", "Line B down, weeks 3 and 4": "خط B متوقف، الأسبوعين 3 و4", "Ramadan +30%": "رمضان +30%", "Line hours used against capacity, solved live in your browser on sample dairy plant data.": "ساعات الخطوط المستخدمة مقابل السعة، محلولة مباشرة في متصفحك على بيانات مصنع ألبان تجريبي.", "How a plan is made": "كيف تُصنع الخطة", "Your data.": "بياناتك.", "Products, demand, line rates, plants, depots and suppliers. Type it, paste it from Excel, or tell Ask HNTR.": "المنتجات والطلب ومعدلات الخطوط والمصانع والمخازن والموردون. اكتبها أو الصقها من Excel أو اطلبها من HNTR.", "The model.": "النموذج.", "Every rule becomes a constraint: hours, overtime caps, raw material, storage, truck sizes, lead times.": "كل قاعدة تصبح قيدًا: الساعات، حدود الإضافي، الخامات، التخزين، أحجام الشاحنات، مدد التوريد.", "The solver.": "المُحسِّن.", "Linear and integer programming find the lowest-cost plan that breaks no constraint, in well under a second.": "البرمجة الخطية والصحيحة تجد أقل خطة تكلفة لا تكسر أي قيد، في أقل من ثانية.", "The decisions.": "القرارات.", "What to make on which line, how many trucks on each lane, what to order and when. Export to Excel.": "ماذا تنتج على أي خط، وكم شاحنة على كل مسار، وماذا تطلب ومتى. صدّرها إلى Excel.", "Re-plan.": "إعادة التخطيط.", "A line fails or demand jumps: ask what-if and the whole plan is solved again.": "تعطل خط أو قفز الطلب: اسأل «ماذا لو» فتُحل الخطة كلها من جديد.", "Optimization, not prediction": "تحسين، لا تنبؤ", "Typical predictive AI": "الذكاء الاصطناعي التنبؤي المعتاد", "Same data twice": "نفس البيانات مرتين", "Different answers": "إجابات مختلفة", "Same plan": "نفس الخطة", "Capacity limits": "حدود السعة", "Checked after, if at all": "تُراجع بعدها إن رُوجعت", "Enforced in the model": "مفروضة في النموذج", "Is it the best?": "هل هي الأفضل؟", "No proof": "بدون إثبات", "Optimal, or within a stated gap": "مثلى، أو ضمن فجوة معلنة", "Why?": "لماذا؟", "Hard to explain": "صعب الشرح", "Shows the constraint that costs money": "يوضح القيد الذي يكلفك المال", "The assistant runs gpt-oss-120b, an open-weight model, to understand your request in English or Arabic. It can change your data, run what-ifs, open pages and download plans. Every number it gives comes from the solver, not from the language model.": "المساعد يستخدم gpt-oss-120b، نموذج مفتوح الأوزان، لفهم طلبك بالعربية أو الإنجليزية. يغيّر بياناتك ويشغّل «ماذا لو» ويفتح الصفحات وينزّل الخطط. كل رقم يأتي من المُحسِّن، لا من النموذج اللغوي.", "Planning areas": "مجالات التخطيط", "What to make, on which line, in which week, with how much overtime.": "ماذا تنتج، وعلى أي خط، وفي أي أسبوع، وبكم ساعة إضافية.", "Live": "متاح", "Which plant serves which depot and how many trucks on each lane.": "أي مصنع يخدم أي مخزن، وكم شاحنة على كل مسار.", "Order sizes, safety stock and reorder points by service level.": "كميات الطلب ومخزون الأمان ونقاط إعادة الطلب حسب مستوى الخدمة.", "Scheduling": "الجدولة", "Run order on each line to cut changeovers and cleaning time.": "ترتيب التشغيل على كل خط لتقليل التبديل والتنظيف.", "Next": "قريبًا", "Workforce": "العمالة", "Shift patterns and crews matched to the plan.": "أنماط الورديات والفرق حسب الخطة.", "Network design": "تصميم الشبكة", "Where to add a line, a depot or a truck, and what it pays back.": "أين تضيف خطًا أو مخزنًا أو شاحنة، وما عائدها.", "HNTR AI is free. Your company data is saved in this browser, and in your account if you create one. Ask HNTR sends your question and the plan figures it needs to our server. Details:": "HNTR AI مجاني. بيانات شركتك تُحفظ في هذا المتصفح، وفي حسابك إن أنشأته. «اسأل HNTR» يرسل سؤالك وأرقام الخطة اللازمة إلى خادمنا. التفاصيل:", "Privacy, security and terms": "الخصوصية والأمان والشروط", "Plain answers to what happens to your data. Last updated 5 December 2026.": "إجابات واضحة عمّا يحدث لبياناتك. آخر تحديث 5 ديسمبر 2026.", "What we store, and where": "ماذا نخزن وأين", "Without an account": "بدون حساب", ", your company data (products, demand, lines, plants, depots, materials) is saved only in this browser on this device. Nothing about it is sent to us.": "، تُحفظ بيانات شركتك (المنتجات والطلب والخطوط والمصانع والمخازن والمواد) في هذا المتصفح على هذا الجهاز فقط. لا يُرسل لنا شيء منها.", "With an account": "مع حساب", ", the same company data is also saved to our database so you can open it on any device. It is stored on Cloudflare (database region: Eastern Europe) and linked to your email address. You can delete the account and everything in it at any time from the account window.": "، تُحفظ نفس البيانات أيضًا في قاعدة بياناتنا لتفتحها من أي جهاز. تُخزن على Cloudflare (منطقة قاعدة البيانات: شرق أوروبا) ومرتبطة ببريدك. يمكنك حذف الحساب وكل ما فيه في أي وقت من نافذة الحساب.", "When you use Ask HNTR": "عند استخدام «اسأل HNTR»", ", your question and the plan figures it needs (your product, line, plant and depot names and the solved numbers) are sent to our server on Cloudflare, where the open-weight model gpt-oss-120b runs on Cloudflare Workers AI. We do not store your questions, and we do not use your data to train any model.": "، يُرسل سؤالك وأرقام الخطة اللازمة (أسماء منتجاتك وخطوطك ومصانعك ومخازنك والأرقام المحلولة) إلى خادمنا على Cloudflare حيث يعمل النموذج مفتوح الأوزان gpt-oss-120b على Cloudflare Workers AI. لا نخزن أسئلتك ولا نستخدم بياناتك لتدريب أي نموذج.", "When you send a message": "عند إرسال رسالة", "through Contact, we keep the message and the reply address you give so we can answer.": "عبر «تواصل معنا»، نحتفظ بالرسالة وعنوان الرد الذي تعطيه لنرد عليك.", "We show no ads and set no tracking or advertising cookies. The page loads its fonts from Google Fonts, which receives your IP address like any web request.": "لا نعرض إعلانات ولا نضع ملفات تتبع أو إعلانات. تُحمّل الخطوط من Google Fonts التي تتلقى عنوان IP الخاص بك مثل أي طلب على الإنترنت.", "Security": "الأمان", "All traffic uses HTTPS. Passwords are never stored: we keep a salted PBKDF2-SHA256 hash (100,000 rounds). Sign-in creates a random session key that lasts 30 days; we store only its hash. Repeated wrong passwords are slowed down.": "كل الاتصالات عبر HTTPS. لا نخزن كلمات المرور: نحتفظ ببصمة PBKDF2-SHA256 مملحة (100,000 دورة). تسجيل الدخول ينشئ مفتاح جلسة عشوائيًا صالحًا 30 يومًا ونخزن بصمته فقط. المحاولات الخاطئة المتكررة تُبطّأ.", "We can't reset a forgotten password yet, because we don't send email. Keep a backup with Download Excel workbook or Backup file.": "لا يمكننا استرجاع كلمة مرور منسية بعد لأننا لا نرسل بريدًا. احتفظ بنسخة عبر «تنزيل ملف Excel» أو «ملف نسخة احتياطية».", "Terms of use": "شروط الاستخدام", "HNTR AI is free to use. Plans are decision support: they are exactly optimal for the data you enter, but they are only as good as that data. Check them before you act. The service is provided as is, without warranty, and we are not liable for decisions made with it. Don't use it for anything unlawful or to attack the service.": "HNTR AI مجاني. الخطط دعم للقرار: هي مثلى تمامًا للبيانات التي تدخلها لكنها بجودة تلك البيانات فقط. راجعها قبل التنفيذ. الخدمة مقدمة كما هي بدون ضمان، ولسنا مسؤولين عن قرارات اتُخذت بها. لا تستخدمها في أي شيء مخالف للقانون أو للهجوم على الخدمة.", "Questions or deletion requests": "أسئلة أو طلبات حذف", "Use": "استخدم", "Contact": "تواصل معنا", ". Account holders can delete their own data instantly from the account window.": ". أصحاب الحسابات يمكنهم حذف بياناتهم فورًا من نافذة الحساب.", "Solver only": "المُحسِّن فقط", "Ready": "جاهز", "Close": "إغلاق", "What if Line B breaks down in weeks 3 and 4?": "لو خط B عطل في الأسبوعين 3 و4؟", "Add a product called Cheese 250g with 20,000 a week": "ضيف منتج جبنة 250 جم بطلب 20000 في الأسبوع", "Where is the bottleneck?": "فين عنق الزجاجة؟", "Message": "الرسالة", "Send": "إرسال", "HNTR AI · free planning for factories": "HNTR AI · تخطيط مجاني للمصانع", "© 2026 HNTR AI": "© 2026 HNTR AI", "Your HNTR account": "حسابك في HNTR", "Free. Save your company to the cloud and open it on any device. Without an account, your data stays in this browser only.": "مجاني. احفظ شركتك على السحابة وافتحها من أي جهاز. بدون حساب تبقى بياناتك في هذا المتصفح فقط.", "Create account": "إنشاء حساب", "Create free account": "إنشاء حساب مجاني", "Email": "البريد الإلكتروني", "Password": "كلمة المرور", "(at least 8 characters)": "(8 أحرف على الأقل)", "Signed in": "تم تسجيل الدخول", "Save now": "احفظ الآن", "Load from account": "تحميل من الحساب", "Sign out": "تسجيل الخروج", "Delete my account": "حذف حسابي", "This deletes your account and the company saved in it. Data in this browser stays.": "يحذف هذا حسابك والشركة المحفوظة فيه. بيانات هذا المتصفح تبقى.", "Delete account": "حذف الحساب", "Contact HNTR AI": "تواصل مع HNTR AI", "Questions, help setting up your company, or a feature you need. We reply to the email or phone number you give.": "أسئلة أو مساعدة في إعداد شركتك أو ميزة تحتاجها. نرد على البريد أو الرقم الذي تعطيه.", "Your name and company": "اسمك وشركتك", "Email or WhatsApp number": "البريد أو رقم واتساب", "Views": "الصفحات", "Ask or tell HNTR what to change. English or عربي.": "اسأل HNTR أو قل له ماذا يغيّر. عربي أو English.", "Hide this note": "إخفاء هذه الملاحظة", "Close Ask HNTR": "إغلاق «اسأل HNTR»", "Remove": "حذف", "Disruption": "الاضطراب", "Nothing to act on.": "لا شيء يحتاج إجراء."};
+const I18P = [
+  [/^(.*?)(?:, a sample dairy producer)?: (\d+) lines, (\d+) products, (\d+) sources, (\d+) depots, (\d+)-week horizon\.$/, (m, a, l, p, s, d, w) => `${a === 'Sahel Foods' ? 'ساحل فودز، شركة ألبان تجريبية' : a}: ${l} خطوط، ${p} منتجات، ${s} مصادر، ${d} مخازن، أفق ${w} أسابيع.`],
+  [/^(.+?) · (\d+) decision variables · solved in (\d+) ms$/, (m, a, v, t) => `${trUI(a)} · ${v} متغير قرار · حُلّت في ${t} م.ث`],
+  [/^Ask HNTR: (.+)$/, (m, a) => 'اسأل HNTR: ' + trAr(a)],
+  [/^Every order is covered for the next (\d+) weeks at an operating cost of (EGP [\d.,kM]+)\.(.*)$/, (m, w, c, r) => `كل الطلبات مغطاة خلال الـ ${w} أسابيع القادمة بتكلفة تشغيل ${c.replace("EGP ", "")} جنيه.` + trUI(r.trim() ? ' ' + r.trim() : '')],
+  [/^([\d.]+%) of demand can be met over (\d+) weeks; ([\d,]+) units are out of reach\.(.*)$/, (m, p, w, u, r) => `يمكن تلبية ${p} من الطلب خلال ${w} أسابيع؛ ${u} وحدة خارج القدرة.` + trUI(r.trim() ? ' ' + r.trim() : '')],
+  [/^Depots are ([\d,]+) units a week short\.(.*)$/, (m, u, r) => `المخازن ناقصة ${u} وحدة أسبوعيًا.` + trUI(r.trim() ? ' ' + r.trim() : '')],
+  [/^(\d+) decisions? below\.$/, (m, n) => `${n} قرارات بالأسفل.`],
+  [/^ ?(\d+) decisions? below\.$/, (m, n) => ` ${n} قرارات بالأسفل.`],
+  [/^No plan fits these inputs\..*$/, () => 'لا توجد خطة تناسب هذه المدخلات. راجع الطلب وساعات الخطوط والخامات في «بياناتك».'],
+  [/^Stock ([\d,.]+) is below reorder point ([\d,.]+)$/, (m, a, b) => `المخزون ${a} أقل من نقطة إعادة الطلب ${b}`],
+  [/^Holding cost (EGP [\d.,kM]+) for one week$/, (m, a) => `تكلفة تخزين ${a} لأسبوع`],
+  [/^([\d,]+) units, trucks (\d+)% full$/, (m, a, b) => `${a} وحدة، الشاحنات ممتلئة ${b}%`],
+  [/^Costs (EGP [\d.,kM]+); cheaper than losing sales$/, (m, a) => `تكلف ${a}؛ أرخص من خسارة المبيعات`],
+  [/^Short on (.+); lost margin (EGP [\d.,kM]+)$/, (m, a, b) => `نقص في ${a.replace('line hours and ', 'ساعات الخطوط و').replace('raw material', 'الخامات')}؛ هامش ضائع ${b}`],
+  [/^Not enough source capacity$/, () => 'سعة المصادر غير كافية'],
+  [/^(\d+) trucks a week, (EGP [\d.,kM]+)$/, (m, a, b) => `${a} شاحنة أسبوعيًا، ${b}`],
+  [/^([\d.]+) wks cover$/, (m, a) => `تغطية ${a} أسبوع`],
+  [/^(\d+)% of value$/, (m, a) => `${a}% من القيمة`],
+  [/^km to (.+)$/, (m, a) => 'كم إلى ' + trAr(a)],
+  [/^(.+) per hour$/, (m, a) => trAr(a) + ' في الساعة'],
+  [/^(\w+) per h$/, (m, a) => trAr(a) + ' / ساعة'],
+  [/^(W\d+) to (W\d+)$/, (m, a, b) => `${a} إلى ${b}`],
+  [/^(.*) against normal plan$/, (m, a) => trUI(a) + ' مقابل الخطة العادية'],
+  [/^([+−][^ ]+(?: [^ ]+)?) vs normal$/, (m, a) => a + ' عن العادي'],
+  [/^Mixed-integer model: whole refrigerated trucks of ([\d,]+) units, (\d+) variables, (\d+) constraints, (\d+) branch-and-bound nodes in (\d+) ms\. (.*)$/, (m, a, b, c, d, e, r) => `نموذج صحيح مختلط: شاحنات مبردة كاملة سعة ${a} وحدة، ${b} متغير، ${c} قيد، ${d} عقدة تفرع في ${e} م.ث. ` + r.replace(/Within ([\d.]+)% of the proven lower bound\./, 'ضمن $1% من الحد الأدنى المثبت.').replace('Proven optimal.', 'مثلى بإثبات.')],
+  [/^(\d+) h$/, (m, a) => a + ' س'],
+  [/^(\d+) h incl\. OT$/, (m, a) => a + ' س مع الإضافي'],
+  [/^(.+) → (.+)$/, (m, a, b) => trAr(a) + ' ← ' + trAr(b)],
+];
+function trUI(s) {
+  if (!s || !/[A-Za-z]/.test(s)) return s;
+  const t = s.trim(); if (I18N[t] != null) return s.replace(t, I18N[t]);
+  for (const [re, f] of I18P) { if (re.test(t)) return s.replace(t, t.replace(re, f)); }
+  const a = trAr(t); return a !== t ? s.replace(t, a) : s;
+}
+const UI_AR = (() => { try { return localStorage.getItem('hntr-lang') === 'ar'; } catch (e) { return false; } })();
+function trTree(root) {
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; const todo = [];
+  while ((n = w.nextNode())) { const p = n.parentElement; if (!p || p.closest('script,style,textarea,#ai-log,.notr')) continue; todo.push(n); }
+  todo.forEach(n => { const v = trUI(n.textContent); if (v !== n.textContent) n.textContent = v; });
+  (root.querySelectorAll ? root : document).querySelectorAll('[placeholder],[aria-label],[title]').forEach(e => ['placeholder', 'aria-label', 'title'].forEach(a => { const v = e.getAttribute(a); if (v && /[A-Za-z]/.test(v)) { const t = trUI(v); if (t !== v) e.setAttribute(a, t); } }));
+}
+if (UI_AR) {
+  document.documentElement.lang = 'ar'; document.documentElement.dir = 'rtl'; document.title = 'HNTR AI · تخطيط مجاني للإنتاج والتوزيع والمشتريات';
+  trTree(document.body);
+  const w0 = document.querySelector('#ai-log .msg.ai'); if (w0) { w0.dir = 'rtl'; w0.innerHTML = '<p>قل لي ماذا تحتاج بالعربي أو الإنجليزي. أقدر أشغّل «ماذا لو»، وأغيّر بياناتك، وأضيف منتجات وخطوط ومصانع ومخازن، وأضبط مستوى الخدمة، وأفتح أي صفحة، وأنزّل الخطط. كل رقم يأتي من المُحسِّن.</p>'; }
+  let busyTr = false;
+  new MutationObserver(ms => { if (busyTr) return; busyTr = true; try { ms.forEach(m => { if (m.type === 'characterData') { const p = m.target.parentElement; if (p && !p.closest('#ai-log,script,style,textarea,.notr')) { const v = trUI(m.target.textContent); if (v !== m.target.textContent) m.target.textContent = v; } } else m.addedNodes.forEach(x => { if (x.nodeType === 1) { if (!x.closest('#ai-log')) trTree(x); } else if (x.nodeType === 3 && x.parentElement && !x.parentElement.closest('#ai-log,script,style,textarea,.notr')) { const v = trUI(x.textContent); if (v !== x.textContent) x.textContent = v; } }); }); } finally { busyTr = false; } }).observe(document.body, { childList: true, subtree: true, characterData: true });
+}
+$('lang-btn').textContent = UI_AR ? 'English' : 'عربي';
+$('lang-btn').addEventListener('click', () => { try { localStorage.setItem('hntr-lang', UI_AR ? 'en' : 'ar'); } catch (e) {} location.reload(); });
 
 }
 </script>

@@ -12,7 +12,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b5d4b'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23ffffff' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23ff7a63'/%3E%3Cpath d='M16 3v7M16 22v7M3 16h7M22 16h7' stroke='%23ffffff' stroke-width='2.5'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Noto+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* HNTR AI. A planner's working surface, not a landing page.
    Neutral paper and ink, one deep-green accent for "solved/better", coral only for risk.
@@ -86,7 +86,7 @@ h2.mt{margin-top:22px}
 
 /* kpis */
 .kpis{display:flex;flex-wrap:wrap;overflow:hidden;border-top:1px solid var(--line);margin-bottom:22px}
-.kpis>div{flex:1 1 9.5em;padding:14px 16px;margin-left:-1px;border-left:1px solid var(--line);border-bottom:1px solid var(--line)}
+.kpis>div{flex:1 1 9.5em;padding:14px 16px;margin-inline-start:-1px;border-inline-start:1px solid var(--line);border-bottom:1px solid var(--line)}
 .kpis .n{font:500 clamp(19px,1.9vw,24px) "Geist Mono",ui-monospace,monospace;letter-spacing:-.03em;white-space:nowrap}
 .kpis .l{font-size:12.5px;color:var(--mute);margin-top:2px}
 .delta{font-size:12.5px;font-weight:500;white-space:nowrap;margin-top:2px}
@@ -107,7 +107,7 @@ h2.mt{margin-top:22px}
 .bar .t{position:relative;height:18px;background:var(--sub);border-radius:3px;display:flex;overflow:hidden}
 .bar .t i{display:block;height:100%}
 .bar .dm{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink)}
-.bar .v{text-align:right;white-space:nowrap;font-family:"Geist Mono",monospace;font-size:12.5px}
+.bar .v{text-align:end;white-space:nowrap;font-family:"Geist Mono",monospace;font-size:12.5px}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--mute);margin-top:10px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 
@@ -122,12 +122,12 @@ h2.mt{margin-top:22px}
 /* tables */
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:13.5px}
-th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-th:first-child,td:first-child{text-align:left;padding-left:0}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:end;white-space:nowrap}
+th:first-child,td:first-child{text-align:start;padding-inline-start:0}
 th{font-weight:500;color:var(--mute);font-size:12.5px}
 td.bad{color:var(--risk);font-weight:600}
 .ok{color:var(--acc);font-weight:600}
-table.vs td,table.vs th{white-space:normal;text-align:left;vertical-align:top}
+table.vs td,table.vs th{white-space:normal;text-align:start;vertical-align:top}
 table.vs td:last-child{color:var(--acc);font-weight:500}
 
 /* forms */
@@ -137,7 +137,7 @@ table.vs td:last-child{color:var(--acc);font-weight:500}
 .ctrl .row b{font:500 13px "Geist Mono",monospace}
 input[type=range]{width:100%;accent-color:var(--acc);height:24px}
 input[type=number],select,textarea,.txt,.su input[type=text]{font:15px Geist,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line2);border-radius:var(--r);padding:6px 8px}
-input[type=number]{width:7.5em;text-align:right;font-family:"Geist Mono",monospace;font-size:14px}
+input[type=number]{width:7.5em;text-align:end;font-family:"Geist Mono",monospace;font-size:14px}
 textarea{width:100%;min-height:120px;font:13px/1.5 "Geist Mono",monospace}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:12px;margin-bottom:8px}
 .txt{min-width:10em}
@@ -157,7 +157,7 @@ details .btn{margin-top:8px}
 
 /* what-if */
 .presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));border-top:1px solid var(--line);margin-bottom:8px}
-.preset{text-align:left;background:none;border:0;border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:12px 14px;cursor:pointer;min-height:44px}
+.preset{text-align:start;background:none;border:0;border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:12px 14px;cursor:pointer;min-height:44px}
 .preset b{display:block;font-size:14px;font-weight:600}
 .preset span{font-size:12.5px;color:var(--mute)}
 .preset:hover b{color:var(--acc)}
@@ -195,7 +195,7 @@ svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;fill:var(--ink);fo
 .fam em{font-style:normal;font-size:12px;font-weight:600;color:var(--acc);margin-left:4px}
 
 /* ask panel */
-.ask{position:sticky;top:var(--top);height:calc(100dvh - var(--top));display:flex;flex-direction:column;border-left:1px solid var(--line);background:var(--sub);overflow:hidden}
+.ask{position:sticky;top:var(--top);height:calc(100dvh - var(--top));display:flex;flex-direction:column;border-inline-start:1px solid var(--line);background:var(--sub);overflow:hidden}
 body.ai-closed .ask{display:none}
 .ask-h{display:flex;align-items:baseline;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
 .ask-h h2{margin:0;font-size:15px}
@@ -217,6 +217,18 @@ body.chatted .sugg{display:none}
 body.asking #ai-send{opacity:.55}
 body.busy,body.busy *{cursor:progress!important}
 
+.foot-l{display:flex;gap:16px;flex-wrap:wrap;align-items:center}.foot .lnk{color:var(--mute);font-weight:400}
+dialog{border:1px solid var(--line2);border-radius:var(--r);padding:22px;max-width:min(480px,94vw);width:100%;background:var(--bg);color:var(--ink);box-shadow:0 24px 48px -24px rgb(0 0 0 / .35)}
+dialog::backdrop{background:rgb(10 14 12 / .45)}
+dialog h2{font-size:18px;margin-bottom:6px}
+.dlg-x{float:inline-end;margin:-8px -6px 0 0}
+.fields.one{grid-template-columns:minmax(0,1fr);margin-top:14px}
+.fields.one textarea{min-height:110px;font:14.5px/1.45 Geist,sans-serif}
+dialog .seg-ctl{margin-top:14px;display:inline-flex}
+.btn.warn{background:var(--risk);border-color:var(--risk);color:#fff}
+.danger{margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}.danger summary{color:var(--risk)}
+.prose p{margin:0 0 12px;max-width:68ch;font-size:14.5px}.prose h2.mt{margin-top:18px}
+#acct-btn{max-width:12em;overflow:hidden;text-overflow:ellipsis}
 .foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px clamp(16px,3vw,40px);border-top:1px solid var(--line);font-size:12.5px;color:var(--mute)}
 
 @media(max-width:1180px){
@@ -228,10 +240,14 @@ body.busy,body.busy *{cursor:progress!important}
 @media(max-width:820px){
   .cols,.cols.wide-l,.cols.narrow-l{grid-template-columns:minmax(0,1fr)}
   .fam{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .top{gap:10px;padding:0 12px}.free{display:none}.logo span{display:none}
+  .top{gap:10px;padding:0 12px}.free{display:none}
   :root{--top:96px}
   .top{height:auto;flex-wrap:wrap;padding-top:8px;row-gap:4px}
-  .tabs{order:3;width:calc(100% + 24px);margin:0 -12px;padding:0 4px;height:44px;border-top:1px solid var(--line)}
+  .tabs{order:3;width:calc(100% + 24px);margin:0 -12px;padding:0 4px;height:auto;flex-wrap:wrap;border-top:1px solid var(--line)}
+  .tabs button{padding:10px 9px;font-size:14px;border-bottom-width:2px}
+  .sticky-acts{position:static}
+  .su .scroll::after,.blk>.scroll::after{content:'Swipe sideways to see all columns';display:block;font-size:12px;color:var(--mute);padding-top:4px}
+  :root{--top:128px}
   .kpis>div{flex-basis:40%}
   .dq li{grid-template-columns:minmax(0,1fr)}.dq small{grid-column:1}
 }
@@ -244,5 +260,11 @@ body.busy,body.busy *{cursor:progress!important}
   .find{font-size:21px}
 }
 @media(prefers-reduced-motion:reduce){.heat .c{transition:none}}
+[dir=rtl] body{font-family:Geist,'Noto Sans Arabic',Tahoma,system-ui,sans-serif}
+[dir=rtl] .find,[dir=rtl] h2{letter-spacing:0}
+[dir=rtl] .kpis .n,[dir=rtl] .bar .v,[dir=rtl] .cmp b,[dir=rtl] .heat .c b,[dir=rtl] input[type=number]{direction:ltr;unicode-bidi:isolate}
+[dir=rtl] .kpis .n{text-align:end}
+[dir=rtl] .ask{box-shadow:none}
+@media(max-width:1180px){[dir=rtl] .ask{right:auto;left:0}}
 </style>
 </head>

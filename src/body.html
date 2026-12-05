@@ -10,13 +10,13 @@
     <button role="tab" data-t="da" aria-selected="false">Your data</button>
     <button role="tab" data-t="ab" aria-selected="false">How it works</button>
   </nav>
-  <div class="top-r"><span class="free">Free to use</span><button class="btn" id="nav-ai" data-ask>Ask HNTR</button></div>
+  <div class="top-r"><span class="free">Free to use</span><button class="btn quiet" id="lang-btn" lang="ar">عربي</button><button class="btn quiet" id="acct-btn">Sign in</button><button class="btn" id="nav-ai" data-ask>Ask HNTR</button></div>
 </header>
 
 <div class="shell">
 <main id="app">
   <div class="intro" id="intro">
-    <p><b>HNTR AI plans production, trucks and purchasing for factories, using mathematical optimization.</b> You are looking at a sample dairy company. Put in your own products, lines and depots under <button class="lnk" data-go="da">Your data</button>, or ask HNTR to do it for you. Free, no sign-up, and your data stays in this browser.</p>
+    <p><b>HNTR AI plans production, trucks and purchasing for factories, using mathematical optimization.</b> You are looking at a sample dairy company. Put in your own products, lines and depots under <button class="lnk" data-go="da">Your data</button>, or ask HNTR to do it for you. Free, no sign-up, and your data stays in this browser unless you create a free account.</p>
     <button class="x" id="intro-x" aria-label="Hide this note">Hide</button>
   </div>
 
@@ -92,6 +92,11 @@
   <section class="pane" id="p-da" aria-label="Your data">
     <h1 class="find">Your company</h1>
     <p class="lede">Describe your own operation: products, lines, plants, depots and what you buy. Press Apply and every plan is re-solved. Saved in this browser only; export the company file to move it or keep a backup.</p>
+    <div class="blk up">
+      <h2>Bring your data from Excel</h2>
+      <p class="note big">Download the workbook, fill in your own products, demand, lines, plants, depots and materials (one sheet each), then upload it. The current company is already filled in as an example.</p>
+      <div class="acts"><button class="btn" id="x-xlsx">Download Excel workbook</button><label class="btn quiet" for="i-co">Upload Excel, CSV or company file</label><input type="file" id="i-co" accept=".xlsx,.csv,.json,application/json,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden><button class="btn quiet" id="x-csvt">CSV version</button><span class="status" id="up-msg" role="status"></span></div>
+    </div>
     <div class="blk" id="setup">
       <div class="fields">
         <label for="co-name">Company name<input id="co-name" class="txt"></label>
@@ -105,8 +110,8 @@
     <div class="blk"><h2>Weekly demand (units)</h2><div class="scroll"><table id="dem-ed"></table></div>
       <details><summary>Paste demand from Excel</summary><p class="note">One row per product in the order above, six weekly numbers each, separated by commas or tabs.</p><textarea id="csv"></textarea><button class="btn" id="csv-go">Load demand</button> <span class="status" id="csv-msg"></span></details>
     </div>
-    <div class="blk"><h2>Lines</h2><div class="scroll"><table id="line-ed"></table></div></div>
-    <div class="acts sticky-acts"><button class="btn" id="apply">Apply and re-optimize</button><button class="btn quiet" id="reset">Reset sample data</button><button class="btn quiet" id="x-co">Export company file</button><label class="btn quiet" for="i-co">Import company file</label><input type="file" id="i-co" accept=".json,application/json" hidden><span class="status" id="apply-msg" role="status"></span></div>
+    <div hidden><table id="line-ed"></table></div>
+    <div class="acts sticky-acts"><button class="btn" id="apply">Apply and re-optimize</button><button class="btn quiet" id="reset">Reset sample data</button><button class="btn quiet" id="x-co">Backup file (.json)</button><span class="status" id="apply-msg" role="status"></span></div>
   </section>
 
   <section class="pane" id="p-ab" aria-label="How it works">
@@ -159,12 +164,33 @@
         <div><dt>Network design</dt><dd>Where to add a line, a depot or a truck, and what it pays back. <em>Next</em></dd></div>
       </dl>
     </div>
-    <p class="note big">HNTR AI is free. It runs in your browser: your company data is saved on this device and is never uploaded, except the text of what you ask Ask HNTR.</p>
+    <p class="note big">HNTR AI is free. Your company data is saved in this browser, and in your account if you create one. Ask HNTR sends your question and the plan figures it needs to our server. Details: <button class="lnk" data-go="lg">Privacy, security and terms</button>.</p>
+  </section>
+  <section class="pane" id="p-lg" aria-label="Privacy, security and terms">
+    <h1 class="find">Privacy, security and terms</h1>
+    <p class="lede">Plain answers to what happens to your data. Last updated 5 December 2026.</p>
+    <div class="cols">
+      <div class="blk prose"><h2>What we store, and where</h2>
+        <p><b>Without an account</b>, your company data (products, demand, lines, plants, depots, materials) is saved only in this browser on this device. Nothing about it is sent to us.</p>
+        <p><b>With an account</b>, the same company data is also saved to our database so you can open it on any device. It is stored on Cloudflare (database region: Eastern Europe) and linked to your email address. You can delete the account and everything in it at any time from the account window.</p>
+        <p><b>When you use Ask HNTR</b>, your question and the plan figures it needs (your product, line, plant and depot names and the solved numbers) are sent to our server on Cloudflare, where the open-weight model gpt-oss-120b runs on Cloudflare Workers AI. We do not store your questions, and we do not use your data to train any model.</p>
+        <p><b>When you send a message</b> through Contact, we keep the message and the reply address you give so we can answer.</p>
+        <p>We show no ads and set no tracking or advertising cookies. The page loads its fonts from Google Fonts, which receives your IP address like any web request.</p>
+      </div>
+      <div class="blk prose"><h2>Security</h2>
+        <p>All traffic uses HTTPS. Passwords are never stored: we keep a salted PBKDF2-SHA256 hash (100,000 rounds). Sign-in creates a random session key that lasts 30 days; we store only its hash. Repeated wrong passwords are slowed down.</p>
+        <p>We can't reset a forgotten password yet, because we don't send email. Keep a backup with Download Excel workbook or Backup file.</p>
+        <h2 class="mt">Terms of use</h2>
+        <p>HNTR AI is free to use. Plans are decision support: they are exactly optimal for the data you enter, but they are only as good as that data. Check them before you act. The service is provided as is, without warranty, and we are not liable for decisions made with it. Don't use it for anything unlawful or to attack the service.</p>
+        <h2 class="mt">Questions or deletion requests</h2>
+        <p>Use <button class="lnk" data-contact>Contact</button>. Account holders can delete their own data instantly from the account window.</p>
+      </div>
+    </div>
   </section>
 </main>
 
 <aside class="ask" id="p-ai" aria-label="Ask HNTR">
-  <div class="ask-h"><h2>Ask HNTR</h2><span class="status" id="ai-mode">Connecting…</span><button class="x" id="ai-x" aria-label="Close Ask HNTR">Close</button></div>
+  <div class="ask-h"><h2>Ask HNTR</h2><span class="status" id="ai-mode">Ready</span><button class="x" id="ai-x" aria-label="Close Ask HNTR">Close</button></div>
   <div id="ai-log" class="ailog" aria-live="polite"></div>
   <div class="sugg" id="ai-sugg">
     <button>What if Line B breaks down in weeks 3 and 4?</button>
@@ -175,4 +201,39 @@
   <form id="ai-form" class="aiform"><label for="ai-q" class="sr">Message</label><textarea id="ai-q" rows="2" autocomplete="off" placeholder="Ask or tell HNTR what to change. English or عربي."></textarea><button class="btn" id="ai-send">Send</button></form>
 </aside>
 </div>
-<footer class="foot"><span>HNTR AI · free planning for factories</span><span>© 2026 HNTR AI</span></footer>
+<footer class="foot"><span>HNTR AI · free planning for factories</span><span class="foot-l"><button class="lnk" data-contact>Contact</button><button class="lnk" data-go="lg">Privacy, security and terms</button><span>© 2026 HNTR AI</span></span></footer>
+
+<dialog id="acct" aria-labelledby="acct-h">
+  <form method="dialog" class="dlg-x"><button class="x" aria-label="Close">Close</button></form>
+  <div id="acct-out">
+    <h2 id="acct-h">Your HNTR account</h2>
+    <p class="note big">Free. Save your company to the cloud and open it on any device. Without an account, your data stays in this browser only.</p>
+    <div class="seg-ctl" role="group" aria-label="Account action"><button type="button" id="acct-m-in" aria-pressed="true">Sign in</button><button type="button" id="acct-m-up" aria-pressed="false">Create account</button></div>
+    <form id="acct-form" class="fields one">
+      <label for="acct-email">Email<input id="acct-email" type="email" class="txt" autocomplete="email" required></label>
+      <label for="acct-pw">Password <span class="mute" id="acct-pw-hint">(at least 8 characters)</span><input id="acct-pw" type="password" class="txt" autocomplete="current-password" minlength="8" required></label>
+      <button class="btn" id="acct-go">Sign in</button>
+    </form>
+  </div>
+  <div id="acct-in" hidden>
+    <h2>Signed in</h2>
+    <p class="co" id="acct-who"></p>
+    <p class="note big" id="acct-saved"></p>
+    <div class="acts"><button class="btn" id="acct-save">Save now</button><button class="btn quiet" id="acct-load">Load from account</button><button class="btn quiet" id="acct-out-btn">Sign out</button></div>
+    <details class="danger"><summary>Delete my account</summary><p class="note">This deletes your account and the company saved in it. Data in this browser stays.</p><div class="acts"><input type="password" id="acct-del-pw" class="txt" placeholder="Your password" aria-label="Password to confirm deletion"><button class="btn warn" id="acct-del">Delete account</button></div></details>
+  </div>
+  <p class="status" id="acct-msg" role="status"></p>
+</dialog>
+
+<dialog id="contact" aria-labelledby="ct-h">
+  <form method="dialog" class="dlg-x"><button class="x" aria-label="Close">Close</button></form>
+  <h2 id="ct-h">Contact HNTR AI</h2>
+  <p class="note big">Questions, help setting up your company, or a feature you need. We reply to the email or phone number you give.</p>
+  <form id="ct-form" class="fields one">
+    <label for="ct-name">Your name and company<input id="ct-name" class="txt" maxlength="120"></label>
+    <label for="ct-reply">Email or WhatsApp number<input id="ct-reply" class="txt" maxlength="200" required></label>
+    <label for="ct-msg">Message<textarea id="ct-msg" maxlength="4000" required></textarea></label>
+    <button class="btn" id="ct-send">Send</button>
+  </form>
+  <p class="status" id="ct-out" role="status"></p>
+</dialog>

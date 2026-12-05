@@ -5,11 +5,11 @@ const nf = new Intl.NumberFormat('en-US');
 const n0 = v => nf.format(Math.round(v));
 const k = v => Math.abs(v) >= 1e6 ? (v/1e6).toFixed(2).replace(/\.?0+$/,'') + 'M' : Math.abs(v) >= 1e4 ? Math.round(v/1e3) + 'k' : n0(v);
 const egp = v => 'EGP ' + k(v);
-const pct = v => (v*100).toFixed(1) + '%';
+const pct = v => (v < 1 && v > 0.9995 ? '99.9' : (v*100).toFixed(1)) + '%';
 const STORE = 'hntr-ai-company-v1';
 let D = clone(DATA0), BASE = null, CUR = null, SC = {}, SCNAME = 'Baseline', EDITED = false;
-try { const saved = JSON.parse(localStorage.getItem(STORE) || 'null'); if (saved && saved.products && saved.lines && saved.demand) { D = saved; EDITED = true; } } catch (e) {}
-function save() { try { localStorage.setItem(STORE, JSON.stringify(D)); } catch (e) {} }
+try { const saved = JSON.parse(localStorage.getItem(STORE) || 'null'); if (saved) { D = IO.normCo(saved); EDITED = true; } } catch (e) {}
+function save(cloud = true) { try { localStorage.setItem(STORE, JSON.stringify(D)); } catch (e) {} if (cloud && window.cloudSave) window.cloudSave(); }
 function busy(fn) { const st = $('stat'); st.textContent = 'Solving…'; document.body.classList.add('busy'); document.querySelectorAll('#resolve,#s-run,#apply').forEach(b => b.disabled = true);
   setTimeout(() => { try { fn(); } finally { document.body.classList.remove('busy'); document.querySelectorAll('#resolve,#s-run,#apply').forEach(b => b.disabled = false); } }, 30); }
 
@@ -93,12 +93,13 @@ function kpis(R) {
     + row('Cash in stock', cash, bcash, egp, true);
 }
 function ovTitle(R) {
-  const p = R.prod, d = R.dist, n = decisions(R).filter(x => x.tag !== 'Schedule' && x.tag !== 'Dispatch').length;
+  const p = R.prod, d = R.dist, n = decisions(R).length;
   if (!p.ok) return 'No plan fits these inputs. Check demand, line hours and raw material under Your data.';
-  const short = d.ok && d.shortU > 0.5 ? `, but depots are ${n0(d.shortU)} units short` : '';
-  const head = p.fill > 0.9995 ? `Every order is covered for the next ${D.weeks.length} weeks${short}. Production and trucking cost ${egp(p.opCost + (d.ok ? d.cost * D.weeks.length : 0))} in total.`
-    : `${pct(p.fill)} of demand can be met; ${n0(D.weeks.reduce((s, w, t) => s + D.products.reduce((a, x) => a + (p.unmet[t][x.id] || 0), 0), 0))} units are out of reach${short}.`;
-  return head + (n ? ` ${n} decision${n > 1 ? 's' : ''} need${n > 1 ? '' : 's'} you.` : '');
+  const short = d.ok && d.shortU > 0.5 ? ` Depots are ${n0(d.shortU)} units a week short.` : '';
+  const lost = D.weeks.reduce((s, w, t) => s + D.products.reduce((a, x) => a + (p.unmet[t][x.id] || 0), 0), 0);
+  const head = lost < 0.5 ? `Every order is covered for the next ${D.weeks.length} weeks at an operating cost of ${egp(p.opCost)}.`
+    : `${pct(p.fill)} of demand can be met over ${D.weeks.length} weeks; ${n0(lost)} units are out of reach.`;
+  return head + short + (n ? ` ${n} decision${n > 1 ? 's' : ''} below.` : '');
 }
 function renderOverview(R) {
   $('ov-title').textContent = ovTitle(R);
@@ -320,10 +321,12 @@ $('x-plan').addEventListener('click', () => { const R = CUR, p = R.prod, rows = 
 $('x-po').addEventListener('click', () => { download(`hntr-purchase-orders-${stamp()}.csv`, csv(poRows(CUR)), 'text/csv;charset=utf-8'); $('x-msg').textContent = 'Purchase orders downloaded.'; });
 $('x-disp').addEventListener('click', () => { download(`hntr-dispatch-${stamp()}.csv`, csv(dispRows(CUR)), 'text/csv;charset=utf-8'); $('x-msg').textContent = 'Dispatch list downloaded.'; });
 $('x-co').addEventListener('click', () => { download(`hntr-company-${stamp()}.json`, JSON.stringify(D, null, 1), 'application/json'); $('apply-msg').textContent = 'Company file downloaded. Import it on any device to continue.'; });
-$('i-co').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return;
-  try { const d = JSON.parse(await f.text()); if (!d.products || !d.lines || !d.demand || !d.sources || !d.dcs || !d.skus) throw new Error('missing sections');
-    D = d; EDITED = true; save(); renderEditors(); renderSetup(); coLine(); renderSourceOptions(); $('apply-msg').textContent = 'Company file loaded and saved on this device.'; busy(rebase);
-  } catch (err) { $('apply-msg').textContent = 'That file is not an HNTR company file (' + err.message + ').'; } e.target.value = ''; });
+function loadCompany(d, msg) { D = d; EDITED = true; save(); renderEditors(); renderSetup(); coLine(); renderSourceOptions(); SC = BASE_SC; SCNAME = 'Baseline'; busy(rebase); if (msg) { $('up-msg').textContent = msg; $('apply-msg').textContent = msg; } }
+$('i-co').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; $('up-msg').textContent = 'Reading ' + f.name + '…';
+  try { const d = await IO.readFile(f); loadCompany(d, `Loaded ${d.company}: ${d.products.length} products, ${d.lines.length} lines, ${d.sources.length} plants, ${d.dcs.length} depots. Plan re-solved.`); }
+  catch (err) { $('up-msg').textContent = 'Could not read that file: ' + err.message + '.'; } e.target.value = ''; });
+$('x-xlsx').addEventListener('click', () => { const b = IO.writeXlsx(IO.toSheets(D)), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `hntr-company-${stamp()}.xlsx`; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); $('up-msg').textContent = 'Workbook downloaded. Edit it in Excel, then upload it here.'; });
+$('x-csvt').addEventListener('click', () => { download(`hntr-company-${stamp()}.csv`, IO.sheetsToCSV(IO.toSheets(D)), 'text/csv;charset=utf-8'); $('up-msg').textContent = 'CSV downloaded. Keep the #Sheet lines when you edit it.'; });
 // ---------- orchestration ----------
 function renderAll() {
   renderOverview(CUR); renderProduction(CUR); renderDist(CUR); renderPurch(CUR); renderPresets(); renderCompare(CUR);
@@ -333,7 +336,14 @@ function apply(sc, name) { SC = sc; SCNAME = name; CUR = sc === BASE_SC ? BASE :
 function rebase() { BASE = runAll(BASE_SC); apply(SC, SCNAME); }
 $('resolve').addEventListener('click', () => busy(rebase));
 $('scen-back').addEventListener('click', () => busy(() => apply(BASE_SC, 'Baseline')));
-document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) { const b = document.querySelector(`.tabs [data-t="${g.dataset.go}"]`); if (b) b.click(); } });
+function showPane(t) { const b = document.querySelector(`.tabs [data-t="${t}"]`); if (b) { b.click(); return; }
+  document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', 'false')); document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 'p-' + t)); window.scrollTo({ top: 0 }); }
+document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); showPane(g.dataset.go); } });
+// screen-reader labels for every table input: "<row name>, <column header>"
+function labelTables(root) { root.querySelectorAll('table').forEach(tb => { const hs = [...tb.querySelectorAll('thead th, tr:first-child th')].map(th => th.textContent.trim());
+  tb.querySelectorAll('tbody tr, tr').forEach(tr => { const cells = [...tr.children], first = cells[0], rn = first ? (first.querySelector('input')?.value || first.textContent).trim() : '';
+    cells.forEach((td, i) => td.querySelectorAll('input,select').forEach(el => { if (!el.getAttribute('aria-label') || el.dataset.auto) { el.setAttribute('aria-label', i === 0 ? (hs[0] || 'Name') : `${rn}, ${hs[i] || ''}`.trim()); el.dataset.auto = '1'; } })); }); }); }
+new MutationObserver(() => { clearTimeout(window.__lt); window.__lt = setTimeout(() => labelTables(document.getElementById('p-da')), 50); }).observe(document.getElementById('p-da'), { childList: true, subtree: true });
 try { if (localStorage.getItem('hntr-intro-off')) $('intro').hidden = true; } catch (e) {}
 $('intro-x').addEventListener('click', () => { $('intro').hidden = true; try { localStorage.setItem('hntr-intro-off', '1'); } catch (e) {} });
 document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;

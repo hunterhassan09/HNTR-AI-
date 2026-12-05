@@ -73,6 +73,7 @@ const AR_WORDS = [['Fresh milk 1L', 'لبن طازج 1 لتر'], ['Yogurt 4-pack
   ['downloaded purchase orders', 'نزّلت أوامر الشراء'], ['downloaded dispatch', 'نزّلت خطة الشحن'], ['downloaded company', 'نزّلت ملف الشركة'], ['downloaded plan', 'نزّلت الخطة'],
   ['added product', 'أضفت منتج'], ['added line', 'أضفت خط'], ['added depot', 'أضفت مخزن'], ['added plant', 'أضفت مصنع'], ['removed', 'حذفت'], ['updated raw material supply', 'حدّثت توريد الخامات'],
   ['updated', 'حدّثت'], ['opened', 'فتحت'], ['restored the sample data', 'رجّعت البيانات التجريبية'], ['started a blank company', 'بدأت شركة فارغة'], ['renamed company to', 'غيّرت اسم الشركة إلى'], [' demand', ' الطلب'], ['set ', 'ضبطت '],
+  [' · bottling', ' · تعبئة'], [' · cups', ' · أكواب'], [' · flexible', ' · مرن'], ['Sahel Foods (sample)', 'ساحل فودز (تجريبي)'], ['Raw milk', 'لبن خام'], ['Sadat', 'السادات'],
   ['Litre of raw milk', 'لتر لبن خام'], ['Cold-room slot', 'مكان في الثلاجة'], ['all products', 'كل المنتجات']];
 function trAr(x) {
   let s = x;
@@ -101,7 +102,10 @@ function factsFor(intent, R, isAr) {
   if (R !== b && Bp.ok) Object.assign(f, { baseline: { operating_cost_egp: Math.round(Bp.opCost), lost_margin_egp: Math.round(Bp.lostVal), demand_served_pct: +(Bp.fill * 100).toFixed(1), overtime_hours: Math.round(Bp.otH), trucks_per_week: b.dist.trucks, distribution_cost_egp: Math.round(b.dist.cost) } });
   if (R.dist.ok) Object.assign(f, { trucks_per_week: R.dist.trucks, distribution_cost_egp: Math.round(R.dist.cost), depots_short: R.dist.short.map(s => D.dcs.find(d => d.id === s.k).name + ' ' + Math.round(s.u)) });
   f.plan_changes = R === b ? [] : planChanges(R, b).slice(0, 8).map(c => c.txt);
-  f.top_actions = decisions(R).slice(0, 6).map(d => d.txt + (d.why ? ' (' + d.why + ')' : ''));
+  f.recommended_actions = decisions(R).filter(d => d.tag !== 'Schedule').slice(0, 6).map(d => (isAr ? trAr(d.txt) : d.txt) + (d.why ? ' (' + d.why + ')' : ''));
+  f.products = D.products.map(p => ({ name: isAr ? trAr(p.name) : p.name, margin_per_unit_egp: p.margin, demand_next_week: Math.round(D.demand[p.id][0]) }));
+  f.plants = D.sources.map(x => isAr ? trAr(x.name) : x.name); f.depots = D.dcs.map(x => isAr ? trAr(x.name) : x.name); f.lines = D.lines.map(l => isAr ? trAr(l.name) : l.name);
+  if (P.ok) f.demand_served_pct = P.fill < 1 && P.fill > 0.9995 ? 99.9 : f.demand_served_pct;
   if (f.baseline && P.ok) f.change_vs_baseline = diffs(R, b);
   if (intent.topic === 'bottleneck' || intent.kind === 'info') f.value_of_one_more_unit_egp = marginals(intent.sc, P).map(m => m.name + ': ' + m.v.toFixed(2));
   return f;
@@ -112,6 +116,8 @@ function templateAnswer(intent, R, f, isAr) {
   const dl = (v, bv, fm, lower) => { if (bv == null || fm(Math.abs(v - bv)).replace(/[^1-9]/g, '') === '') return T(' (بدون تغيير)', ' (no change)', isAr); const x = v - bv; return ` (${x > 0 ? '+' : '−'}${fm(Math.abs(x))} ${T('عن الأساس', 'vs baseline', isAr)})`; };
   if (intent.kind === 'info' && intent.topic === 'setup') return [T('لإضافة منتجاتك وخطوطك ومصانعك استخدم تبويب «البيانات»: عدّل الطلب والخطوط أو الصق بياناتك من Excel، ثم اضغط «تطبيق وإعادة التحسين». تُحفظ بياناتك على هذا الجهاز.', 'To model your own operation, open the Data tab: edit demand and lines or paste them from Excel, then press "Apply and re-optimize". Your data is saved on this device.', isAr)];
   if (intent.kind === 'info' && intent.topic === 'unknown') return [T('أجيب على أسئلة «ماذا لو» عن الطلب والخطوط وتوريد اللبن والسولار والمصانع والموردين، وعن الاختناقات والإجراءات المقترحة. جرّب مثلًا: «طلب الزبادي يزيد 40% في رمضان» أو «خط ب عطلان الأسبوع 3».', 'I answer what-if questions about demand, production lines, raw milk supply, diesel, plants and suppliers, plus bottlenecks and recommended actions. Try "yogurt demand +40% in Ramadan" or "Line B down in week 3".', isAr)];
+  if (intent.topic === 'margin') { lines.push(T('هامش الربح لكل وحدة (من بياناتك):', 'Profit margin per unit, from Your data:', isAr)); D.products.forEach(p => lines.push(`• ${isAr ? trAr(p.name) : p.name}: EGP ${p.margin}`));
+    if (P.ok) lines.push(T(`الهامش الضائع في الخطة الحالية: ${egp(P.lostVal)}.`, `Margin lost in the current plan: ${egp(P.lostVal)}.`, isAr)); lines.push(T('غيّر الهامش من «بياناتك».', 'Change margins under Your data.', isAr)); return lines; }
   if (intent.kind === 'scenario') lines.push(T(`أعدت حساب الخطة لسيناريو: ${intent.label}.`, `I re-solved the plan for: ${intent.label}.`, isAr));
   if (!P.ok) { lines.push(T('لا توجد خطة إنتاج ممكنة بهذه المدخلات.', 'There is no feasible production plan for these inputs.', isAr)); return lines; }
   const isSc = R !== b;
@@ -170,7 +176,7 @@ Available actions (use ids from COMPANY):
 {"do":"open","view":"overview|production|distribution|purchasing|scenarios|data|setup|about"}
 {"do":"answer"}  only explain / answer from the current plan
 Rules: "Ramadan" means demand +30% in weeks 4-6 unless numbers are given. Only change company data when the user clearly asks to change, add, remove or set something; questions like "what if" are scenarios. Use [] when nothing applies.`;
-const EXPLAIN_SYS = `You are HNTR AI, a free operations-planning assistant. Every number you give must come from FACTS, which were computed by a mathematical optimizer; never invent figures and never do arithmetic yourself: for differences quote only the precomputed change fields (change_vs_baseline, change_caused_by_this_edit). If a change field is missing, do not claim anything is unchanged. Answer in the user's language (Egyptian Arabic or English) in at most 7 short lines: lead with the answer, then the 2-4 numbers that matter (with change vs baseline if given), then concrete next actions. Mention what you changed in the app (DONE list) in one line. Currency EGP. No markdown headings, no tables.`;
+const EXPLAIN_SYS = `You are HNTR AI, a free operations-planning assistant. Every number you give must come from FACTS, which were computed by a mathematical optimizer; never invent figures, names or actions, and never do arithmetic yourself. Copy plant, depot, line and product names exactly as written in FACTS; never translate or guess a place name. Recommended actions must be taken from FACTS.recommended_actions only. If demand_served_pct is 100, do not talk about lost sales. Do not write field names, keys, labels like DONE or NEXT, or anything in CAPS_WITH_UNDERSCORES. Do not repeat what was changed (the app shows it). For differences quote only the precomputed change fields (change_vs_baseline, change_caused_by_this_edit). If a change field is missing, do not claim anything is unchanged. Answer only in the language given as LANGUAGE (Arabic means simple Egyptian Arabic) in at most 7 short lines: lead with the answer, then the 2-4 numbers that matter (with change vs baseline if given), then concrete next actions. Mention what you changed in the app (DONE list) in one line. Currency EGP. No markdown headings, no tables.`;
 function scFromArgs(a) {
   const sc = {}, wk = (a.weeks || []).map(w => +w - 1).filter(t => t >= 0 && t < D.weeks.length), bits = [];
   if (a.line_down && D.lines.find(l => l.id === a.line_down)) { const w = wk.length ? wk : [2, 3]; sc.avail = { [a.line_down]: D.weeks.map((x, t) => w.includes(t) ? 0 : 1) }; bits.push(`${D.lines.find(l => l.id === a.line_down).name.split(' · ')[0]} down in ${w.map(t => D.weeks[t]).join(', ')}`); }
@@ -188,7 +194,7 @@ function openView(v) { const t = VIEWS[v] || v; const b = document.querySelector
 function dataChanged() { EDITED = true; save(); renderEditors(); renderSetup(); coLine(); renderSourceOptions(); }
 // Executes actions; returns { R, label, done[], scenario }
 function execute(actions, isAr) {
-  const done = []; let scen = null, dataEdit = false, R = null;
+  const done = [], rejected = []; let scen = null, dataEdit = false, R = null;
   const find = (arr, id) => { const q = String(id || '').toLowerCase().trim(); if (!q) return null;
     return arr.find(x => x.id === id) || arr.find(x => String(x.id).toLowerCase() === q) || arr.find(x => String(x.name).toLowerCase() === q)
       || arr.find(x => String(x.name).toLowerCase().startsWith(q)) || arr.find(x => String(x.name).toLowerCase().split(' · ')[0] === q.replace(/^خط\s*/, 'line '))
@@ -200,6 +206,8 @@ function execute(actions, isAr) {
         case 'scenario': { const s = scFromArgs(a); if (s.label) { scen = s; } break; }
         case 'baseline': apply(BASE_SC, 'Baseline'); done.push('back to the normal plan'); break;
         case 'set_demand': { const p = find(D.products, a.product); if (!p) break; const wk = (a.weeks || []).map(w => +w - 1).filter(t => t >= 0 && t < D.weeks.length), all = !wk.length;
+          if ((a.value != null && !(+a.value >= 0)) || (a.pct != null && +a.pct < -100)) { rejected.push(T(`لم أغيّر طلب ${trAr(p.name)}: لا يمكن أن يكون الطلب سالبًا.`, `I did not change ${p.name} demand: demand can't be negative.`, isAr)); break; }
+          if (a.value == null && !+a.pct) break;
           D.demand[p.id] = D.demand[p.id].map((v, t) => all || wk.includes(t) ? (posNum(a.value) ?? Math.max(0, v * (1 + (+a.pct || 0) / 100))) : v).map(v => Math.min(v, 5e6));
           dataEdit = true; done.push(`set ${p.name} demand`); break; }
         case 'set_line': { const l = find(D.lines, a.line); if (!l) break; if (posNum(a.hours) != null) l.hours = Math.min(168, posNum(a.hours)); if (posNum(a.overtime) != null) l.ot = Math.min(80, posNum(a.overtime)); if (posNum(a.cost) != null) l.cost = posNum(a.cost);
@@ -221,13 +229,13 @@ function execute(actions, isAr) {
       }
     } catch (e) { console.warn('action failed', a, e); }
   }
-  let prev = null; if (dataEdit) { prev = BASE; dataChanged(); BASE = runAll(BASE_SC); if (!scen) apply(BASE_SC, 'Baseline'); }
+  let prev = null; if (dataEdit) { prev = BASE; dataChanged(); BASE = runAll(BASE_SC); if (!scen) apply(SC, SCNAME); }
   if (scen) { R = runAll(scen.sc); SC = scen.sc; SCNAME = 'Ask HNTR: ' + scen.label; CUR = R; renderAll(); done.push('showing the scenario in the plan'); }
-  return { R: R || CUR, scen, done, prev };
+  return { R: R || CUR, scen, done, prev, rejected };
 }
 function rulePlan(q) {
   const t = arDigits(q.toLowerCase()).replace(/[٬,](?=\d{3})/g, ''), acts = [];
-  const num = x => +String(x).replace(/k$/, '000');
+  const num = x => { const s = String(x); return /k$/.test(s) ? parseFloat(s) * 1000 : +s; };
   const ex = t.match(/(export|download|excel|csv|تحميل|نزل|نزّل|اكسل|إكسل)/) ? (/(purchase|po\b|order|شراء)/.test(t) ? 'purchase_orders' : /(dispatch|truck|شاحن|توزيع)/.test(t) ? 'dispatch' : /(company|file|ملف الشركة)/.test(t) ? 'company' : 'plan') : null;
   if (ex) acts.push({ do: 'export', what: ex });
   const sl = t.match(/service level\D{0,12}(\d{2}(?:\.\d)?)|مستوى الخدمة\D{0,12}(\d{2}(?:\.\d)?)/); if (sl) acts.push({ do: 'set_service_level', pct: +(sl[1] || sl[2]) });
@@ -241,7 +249,10 @@ function rulePlan(q) {
   const rn = t.match(/(?:rename|call) (?:the |my )?company (?:to )?(.+)$/); if (rn) acts.push({ do: 'rename_company', name: q.trim().slice(t.indexOf(rn[1])).trim() });
   const op = t.match(/^(?:open|show|go to|افتح|وريني)\s+(?:the\s+)?(overview|production|distribution|purchasing|scenarios|what-if|data|setup|about|الإنتاج|التوزيع|المشتريات|البيانات)/);
   if (op) acts.push({ do: 'open', view: { 'what-if': 'scenarios', 'الإنتاج': 'production', 'التوزيع': 'distribution', 'المشتريات': 'purchasing', 'البيانات': 'data' }[op[1]] || op[1] });
+ const sd = t.match(/(?:set|change|make)\s+(?:the\s+)?(.+?)\s+demand\s+(?:to|=|at)\s*(-?[\d.]+k?)/) || t.match(/طلب\s+(.+?)\s+(?:يبقى|خليه|إلى|الى|=)\s*(-?[\d.]+)/);
+  if (sd) { const p = D.products.find(x => x.name.toLowerCase().includes(sd[1].trim()) || sd[1].includes(x.name.toLowerCase()) || trAr(x.name).includes(sd[1].trim())); if (p) acts.push({ do: 'set_demand', product: p.id, value: num(sd[2]) }); }
   if (/(baseline|normal plan|الخطة العادية|الأساس)/.test(t) && !acts.length) acts.push({ do: 'baseline' });
+  if (!acts.length && /(margin|profit|هامش|ربح|مكسب)/.test(t)) return { acts, intent: { kind: 'info', sc: {}, label: '', topic: 'margin' } };
   const it = acts.some(a => /^(add_|blank|rename|reset)/.test(a.do)) ? { kind: 'info', sc: {}, label: '', topic: 'summary' } : parseIntent(q);
   return { acts, intent: it };
 }
@@ -251,33 +262,48 @@ function bubble(who, html) { const d = document.createElement('div'); d.classNam
 const linesHTML = ls => ls.map(l => l.startsWith('• ') ? `<li>${esc(l.slice(2))}</li>` : `<p>${esc(l)}</p>`).join('').replace(/(<li>.*?<\/li>)+/g, m => `<ul>${m}</ul>`);
 const textHTML = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').split(/\n+/).map(l => /^\s*[-•*]\s+/.test(l) ? `<li>${l.replace(/^\s*[-•*]\s+/, '')}</li>` : `<p>${l}</p>`).join('').replace(/(<li>.*?<\/li>)+/g, m => `<ul>${m}</ul>`);
 const HIST = [];
+const clean = t => String(t || '').replace(/^\s*(DONE|NEXT|RESULT|ACTIONS?|ANSWER|SUMMARY|النتيجة)\s*:\s*/gim, '').replace(/\b([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)\b\s*[=:]?\s*/g, (m, w) => w.toLowerCase().replace(/_/g, ' ').replace(/ egp$/, '') + ': ').replace(/^.*\b(DONE|done)\b.*$/gm, '').replace(/\n{3,}/g, '\n\n').trim();
 async function ask(q) {
   q = q.trim(); if (!q || llmBusy) return;
   llmBusy = true; $('ai-send').disabled = true; document.body.classList.add('asking');
   const isAr = AR(q);
   bubble('me', esc(q)).dir = 'auto';
-  const out = bubble('ai', `<p class="mute">${T('أفكر وأشغّل المُحسِّن…', 'Working on it…', isAr)}</p>`); out.dir = isAr ? 'rtl' : 'ltr';
+  const out = bubble('ai', `<p class="mute">${T('أشغّل المُحسِّن…', 'Working on it…', isAr)}</p>`); out.dir = isAr ? 'rtl' : 'ltr'; out.lang = isAr ? 'ar' : 'en';
   try {
-    let actions = null, viaModel = false;
-    const planTxt = await llmChat([{ role: 'system', content: PLAN_SYS }, ...HIST.slice(-4), { role: 'user', content: `COMPANY:\n${JSON.stringify(companyBrief())}\n\nUSER: ${q}` }]);
-    if (planTxt) { try { const j = JSON.parse(planTxt.slice(planTxt.indexOf('{'), planTxt.lastIndexOf('}') + 1)); if (Array.isArray(j.actions)) { actions = j.actions; viaModel = true; } } catch (e) {} }
-    let intent = parseIntent(q);
-    if (!actions) { const rp = rulePlan(q); actions = rp.acts; intent = rp.intent; if (intent.kind === 'scenario') { scenFromIntent = intent; } }
-    await new Promise(r => setTimeout(r, 20));
+    // 1) rules first: instant for what-ifs and common commands; the model is only asked to plan when rules find nothing.
+    const rp = rulePlan(q); let intent = rp.intent, actions = rp.acts, viaModel = false;
+    const ruleHit = actions.length || intent.kind === 'scenario' || (intent.topic !== 'unknown' && intent.topic !== 'setup');
+    if (!ruleHit && llmOK) {
+      const planTxt = await llmChat([{ role: 'system', content: PLAN_SYS }, ...HIST.slice(-4), { role: 'user', content: `COMPANY:\n${JSON.stringify(companyBrief())}\n\nUSER: ${q}` }]);
+      if (planTxt) { try { const j = JSON.parse(planTxt.slice(planTxt.indexOf('{'), planTxt.lastIndexOf('}') + 1)); if (Array.isArray(j.actions)) { actions = j.actions; viaModel = true; } } catch (e) {} }
+    }
+    await new Promise(r => setTimeout(r, 10));
     const t0 = performance.now();
     let res;
-    if (!viaModel && intent.kind === 'scenario') { res = execute(actions, isAr); const R = runAll(intent.sc); SC = intent.sc; SCNAME = 'Ask HNTR: ' + intent.label; CUR = R; renderAll(); res = { R, scen: { sc: intent.sc, label: intent.label }, done: [...res.done, 'showing the scenario in the plan'] }; }
+    if (!viaModel && intent.kind === 'scenario') { res = execute(actions, isAr); const R = runAll(intent.sc); SC = intent.sc; SCNAME = 'Ask HNTR: ' + intent.label; CUR = R; renderAll(); res = { ...res, R, scen: { sc: intent.sc, label: intent.label }, done: [...res.done, 'showing the scenario in the plan'] }; }
     else res = execute(actions, isAr);
     const ms = performance.now() - t0;
+    const answered = false;
     const it2 = res.scen ? { kind: 'scenario', sc: res.scen.sc, label: res.scen.label, topic: intent.topic === 'unknown' ? 'summary' : intent.topic } : (viaModel ? { kind: 'info', sc: {}, label: '', topic: intent.topic === 'unknown' ? 'summary' : intent.topic } : intent);
     const f = factsFor(it2, res.R, isAr); f.done = res.done; if (res.prev && !res.scen) f.change_caused_by_this_edit = diffs(BASE, res.prev);
-    const meta = `<div class="meta">${res.scen ? T(`حُلّ في ${ms.toFixed(0)} م.ث · `, `Solved in ${ms.toFixed(0)} ms · `, isAr) : ''}${T('الأرقام من المُحسِّن', 'Numbers from the optimizer', isAr)}${viaModel ? ' · gpt-oss-120b' : ''}</div>`;
+    const doneLine = res.done.length ? T('نفّذت: ', 'Done: ', isAr) + (isAr ? res.done.map(trAr).join('، ') : res.done.join(', ')) + '.' : '';
+    const B0 = BASE; if (res.prev && !res.scen) BASE = res.prev;
     let base = templateAnswer(it2, res.R, f, isAr);
     if (res.done.length && !res.scen && it2.kind !== 'scenario' && it2.topic === 'summary') base = base.slice(0, 4);
-    if (res.done.length && !(it2.kind === 'info' && (it2.topic === 'unknown' || it2.topic === 'setup'))) base.unshift(T('نفّذت: ', 'Done: ', isAr) + (isAr ? res.done.map(trAr).join('، ') : res.done.join(', ')) + '.');
-    else if (res.done.length) base = [T('نفّذت: ', 'Done: ', isAr) + (isAr ? res.done.map(trAr).join('، ') : res.done.join(', ')) + '.'];
-    let txt = viaModel ? await llmChat([{ role: 'system', content: EXPLAIN_SYS }, { role: 'user', content: `FACTS:\n${JSON.stringify(f)}\n\nUSER: ${q}` }]) : null;
-    out.innerHTML = (txt ? textHTML(txt) + `<details><summary>${T('أرقام المُحسِّن', 'Optimizer figures', isAr)}</summary>${linesHTML(base)}</details>` : linesHTML(base)) + meta;
+    if ((res.done.length || res.rejected.length) && it2.kind === 'info' && (it2.topic === 'unknown' || it2.topic === 'setup')) base = res.done.some(d => /^(set|added|removed|updated|renamed|started|restored)/.test(d)) ? templateAnswer({ ...it2, topic: 'summary' }, res.R, f, isAr).slice(0, 4) : [];
+    BASE = B0;
+    const head = [...res.rejected, ...(doneLine ? [doneLine] : [])];
+    const meta = extra => `<div class="meta">${res.scen ? T(`حُلّ في ${ms.toFixed(0)} م.ث · `, `Solved in ${ms.toFixed(0)} ms · `, isAr) : ''}${T('الأرقام من المُحسِّن', 'Numbers from the optimizer', isAr)}${extra || ''}</div>`;
+    // 2) show the solver's answer immediately
+    const quick = linesHTML([...head, ...base]);
+    out.innerHTML = quick + meta(llmOK && !answered ? T(' · أكتب الشرح…', ' · writing a short explanation…', isAr) : '');
+    chat.scrollTop = chat.scrollHeight;
+    // 3) then a short explanation from the model, if available
+    let txt = null;
+    if (!txt && llmOK && (it2.kind === 'scenario' || !['unknown', 'setup'].includes(it2.topic))) txt = await llmChat([{ role: 'system', content: EXPLAIN_SYS }, { role: 'user', content: `LANGUAGE: ${isAr ? 'Arabic' : 'English'}\nFACTS:\n${JSON.stringify(f)}\n\nUSER: ${q}` }], 25000);
+    txt = clean(txt);
+    if (txt && isAr !== AR(txt.replace(/EGP|W\d|[A-Z][a-z]+ ?\d*\w*/g, ''))) txt = null; // wrong language: keep the solver answer
+    out.innerHTML = (txt ? linesHTML(head) + textHTML(txt) + `<details><summary>${T('أرقام المُحسِّن', 'Optimizer figures', isAr)}</summary>${linesHTML(base)}</details>` : quick) + meta(txt ? ' · gpt-oss-120b' : '');
     HIST.push({ role: 'user', content: q }, { role: 'assistant', content: (txt || base.join('\n')).slice(0, 600) });
   } catch (e) { out.innerHTML = `<p>${T('حدث خطأ، جرّب صياغة أخرى.', 'Something went wrong; try rephrasing.', isAr)}</p>`; console.error(e); }
   llmBusy = false; $('ai-send').disabled = false; document.body.classList.remove('asking'); chat.scrollTop = chat.scrollHeight;
