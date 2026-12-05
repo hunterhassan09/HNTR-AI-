@@ -37,3 +37,16 @@ node models.smoke.js                                        # production, distri
 GitHub Pages serves `index.html` from the `main` branch root. To use a custom domain, add a `CNAME` file containing the domain and point the domain's DNS at GitHub Pages.
 
 The command center uses a sample company (Sahel Foods, a fictional dairy producer).
+
+## Accounts, cloud saving and contact (backend)
+
+`worker/index.js` runs on Cloudflare Workers (name `hntr-ai-assistant`) with two bindings:
+`AI` (Workers AI, gpt-oss-120b) and `DB` (D1 database `hntr-ai-accounts`).
+Tables: `users`, `sessions`, `companies`, `attempts` (rate limits), `messages` (contact form).
+Read contact messages in the Cloudflare dashboard: Storage & Databases → D1 → hntr-ai-accounts → `messages`.
+
+## Source layout
+
+`src/head.html`, `src/body.html`, `src/engine.js`, `src/models.js`, `src/io.js` (Excel/CSV/JSON import-export and validation),
+`src/ui.js`, `src/assistant.js` (Ask HNTR), `src/account.js` (accounts, cloud save, contact), `src/i18n.js` (Arabic interface).
+Run `python3 build.py` to produce `index.html`.
