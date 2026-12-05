@@ -91,6 +91,8 @@ function trAr(x) {
   AR_WORDS.forEach(([e, a]) => { s = s.split(e).join(a); });
   return s;
 }
+function diffs(R, b) { const P = R.prod, Bp = b.prod, sg = x => (x > 0 ? '+' : '') + Math.round(x).toLocaleString('en-US');
+  if (!P.ok || !Bp.ok) return {}; return { operating_cost_egp: sg(P.opCost - Bp.opCost), lost_margin_egp: sg(P.lostVal - Bp.lostVal), demand_served_pts: ((P.fill - Bp.fill) * 100 > 0 ? '+' : '') + ((P.fill - Bp.fill) * 100).toFixed(1), overtime_hours: sg(P.otH - Bp.otH), trucks_per_week: sg(R.dist.trucks - b.dist.trucks), distribution_cost_egp_per_week: sg(R.dist.cost - b.dist.cost) }; }
 function factsFor(intent, R, isAr) {
   const b = BASE, f = { scenario: intent.label || T('الخطة الحالية', 'current plan', isAr) };
   const P = R.prod, Bp = b.prod;
@@ -100,6 +102,7 @@ function factsFor(intent, R, isAr) {
   if (R.dist.ok) Object.assign(f, { trucks_per_week: R.dist.trucks, distribution_cost_egp: Math.round(R.dist.cost), depots_short: R.dist.short.map(s => D.dcs.find(d => d.id === s.k).name + ' ' + Math.round(s.u)) });
   f.plan_changes = R === b ? [] : planChanges(R, b).slice(0, 8).map(c => c.txt);
   f.top_actions = decisions(R).slice(0, 6).map(d => d.txt + (d.why ? ' (' + d.why + ')' : ''));
+  if (f.baseline && P.ok) f.change_vs_baseline = diffs(R, b);
   if (intent.topic === 'bottleneck' || intent.kind === 'info') f.value_of_one_more_unit_egp = marginals(intent.sc, P).map(m => m.name + ': ' + m.v.toFixed(2));
   return f;
 }
@@ -167,7 +170,7 @@ Available actions (use ids from COMPANY):
 {"do":"open","view":"overview|production|distribution|purchasing|scenarios|data|setup|about"}
 {"do":"answer"}  only explain / answer from the current plan
 Rules: "Ramadan" means demand +30% in weeks 4-6 unless numbers are given. Only change company data when the user clearly asks to change, add, remove or set something; questions like "what if" are scenarios. Use [] when nothing applies.`;
-const EXPLAIN_SYS = `You are HNTR AI, a free operations-planning assistant. Every number you give must come from FACTS, which were computed by a mathematical optimizer; never invent figures. Answer in the user's language (Egyptian Arabic or English) in at most 7 short lines: lead with the answer, then the 2-4 numbers that matter (with change vs baseline if given), then concrete next actions. Mention what you changed in the app (DONE list) in one line. Currency EGP. No markdown headings, no tables.`;
+const EXPLAIN_SYS = `You are HNTR AI, a free operations-planning assistant. Every number you give must come from FACTS, which were computed by a mathematical optimizer; never invent figures and never do arithmetic yourself: for differences quote only the precomputed change fields (change_vs_baseline, change_caused_by_this_edit). If a change field is missing, do not claim anything is unchanged. Answer in the user's language (Egyptian Arabic or English) in at most 7 short lines: lead with the answer, then the 2-4 numbers that matter (with change vs baseline if given), then concrete next actions. Mention what you changed in the app (DONE list) in one line. Currency EGP. No markdown headings, no tables.`;
 function scFromArgs(a) {
   const sc = {}, wk = (a.weeks || []).map(w => +w - 1).filter(t => t >= 0 && t < D.weeks.length), bits = [];
   if (a.line_down && D.lines.find(l => l.id === a.line_down)) { const w = wk.length ? wk : [2, 3]; sc.avail = { [a.line_down]: D.weeks.map((x, t) => w.includes(t) ? 0 : 1) }; bits.push(`${D.lines.find(l => l.id === a.line_down).name.split(' · ')[0]} down in ${w.map(t => D.weeks[t]).join(', ')}`); }
@@ -214,9 +217,9 @@ function execute(actions, isAr) {
       }
     } catch (e) { console.warn('action failed', a, e); }
   }
-  if (dataEdit) { dataChanged(); BASE = runAll(BASE_SC); if (!scen) apply(BASE_SC, 'Baseline'); }
+  let prev = null; if (dataEdit) { prev = BASE; dataChanged(); BASE = runAll(BASE_SC); if (!scen) apply(BASE_SC, 'Baseline'); }
   if (scen) { R = runAll(scen.sc); SC = scen.sc; SCNAME = 'Ask HNTR: ' + scen.label; CUR = R; renderAll(); done.push('showing the scenario in the plan'); }
-  return { R: R || CUR, scen, done };
+  return { R: R || CUR, scen, done, prev };
 }
 function rulePlan(q) {
   const t = arDigits(q.toLowerCase()).replace(/[٬,](?=\d{3})/g, ''), acts = [];
@@ -263,7 +266,7 @@ async function ask(q) {
     else res = execute(actions, isAr);
     const ms = performance.now() - t0;
     const it2 = res.scen ? { kind: 'scenario', sc: res.scen.sc, label: res.scen.label, topic: intent.topic === 'unknown' ? 'summary' : intent.topic } : (viaModel ? { kind: 'info', sc: {}, label: '', topic: intent.topic === 'unknown' ? 'summary' : intent.topic } : intent);
-    const f = factsFor(it2, res.R, isAr); f.done = res.done;
+    const f = factsFor(it2, res.R, isAr); f.done = res.done; if (res.prev && !res.scen) f.change_caused_by_this_edit = diffs(BASE, res.prev);
     const meta = `<div class="meta">${res.scen ? T(`حُلّ في ${ms.toFixed(0)} م.ث · `, `Solved in ${ms.toFixed(0)} ms · `, isAr) : ''}${T('الأرقام من المُحسِّن', 'Numbers from the optimizer', isAr)}${viaModel ? ' · gpt-oss-120b' : ''}</div>`;
     let base = templateAnswer(it2, res.R, f, isAr);
     if (res.done.length && !res.scen && it2.kind !== 'scenario' && it2.topic === 'summary') base = base.slice(0, 4);
