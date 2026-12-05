@@ -163,6 +163,7 @@ $('ai-sugg').addEventListener('click', e => { const b = e.target.closest('button
 $('ai-load').addEventListener('click', async () => {
   const st = $('ai-llm');
   if (!navigator.gpu) { st.textContent = 'This browser has no WebGPU, so the language model cannot run here. Use Chrome or Edge on a laptop. The optimizer assistant still works.'; return; }
+  try { if (!(await navigator.gpu.requestAdapter())) throw new Error('no GPU'); } catch (e) { st.textContent = 'This device has no usable WebGPU graphics, so the language model cannot run in this browser. The optimizer assistant above still answers in English and Arabic.'; return; }
   const id = LLM_MODELS[$('ai-size').value];
   $('ai-load').disabled = true; st.textContent = 'Loading the open-source model library…';
   try {
@@ -170,7 +171,7 @@ $('ai-load').addEventListener('click', async () => {
     llm = await webllm.CreateMLCEngine(id, { initProgressCallback: p => { st.textContent = `${p.text}`; $('ai-bar').style.width = Math.round((p.progress || 0) * 100) + '%'; } });
     st.textContent = `${id.replace('-q4f16_1-MLC', '')} is running on this device. Questions now get free-form understanding and a written explanation; every number still comes from the optimizer.`;
     $('ai-bar').style.width = '100%'; $('ai-mode').textContent = 'Optimizer + ' + id.replace('-q4f16_1-MLC', '');
-  } catch (e) { llm = null; $('ai-load').disabled = false; st.textContent = 'Could not load the model (' + (e.message || e) + '). The optimizer assistant still works.'; }
+  } catch (e) { llm = null; $('ai-load').disabled = false; st.textContent = /GPU/i.test(String(e.message || e)) ? 'This device has no usable WebGPU graphics, so the language model cannot run in this browser. The optimizer assistant above still answers in English and Arabic.' : 'Could not load the model (' + String(e.message || e).slice(0, 120) + '). The optimizer assistant still works.'; }
 });
 if (HNTR_AI_ENDPOINT) $('ai-mode').textContent = 'Optimizer + gpt-oss-120b';
 bubble('ai', linesHTML(['Ask me about the plan in English or Arabic. I turn your question into a scenario, re-run the optimizer and explain what changes and what to do.']));
