@@ -27,11 +27,12 @@ function parseIntent(raw) {
     sc.avail = { [L]: D.weeks.map((x, t) => w.includes(t) ? 0 : 1) };
     bits.push(T(`خط ${L} متوقف في ${w.map(t => D.weeks[t]).join('، ')}`, `Line ${L} down in ${w.map(t => D.weeks[t]).join(', ')}`, AR(raw)));
   }
-  if (/(ramadan|رمضان|eid|عيد)/.test(q) && pct === null) pct = 30;
+  const qNoPlace = q.replace(/(10th of ramadan|العاشر من رمضان|١٠ رمضان|10 رمضان)/g, ' ');
+  if (/(ramadan|رمضان|eid|عيد)/.test(qNoPlace) && pct === null) pct = 30;
   const PW = { yog: /(yog|زبادي|زبادى|روب)/, lab: /(labn|لبنة|لبنه)/, flav: /(flavou?r|choc|strawberr|نكه|شوكولات|فراول|فليفر)/, milk: /(fresh milk|milk demand|demand for milk|لبن طازج|حليب طازج|طلب (على |ع )?(ال)?(لبن|حليب))/ };
   let prods = D.products.filter(p => (PW[p.id] && PW[p.id].test(q)) || (!PW[p.id] && (q.includes(p.name.toLowerCase()) || (p.name.split(' ')[0].length > 2 && q.includes(p.name.split(' ')[0].toLowerCase()))))).map(p => p.id);
   if (prods.includes('flav') && prods.includes('milk') && !/(fresh milk|لبن طازج|حليب طازج)/.test(q)) prods = prods.filter(x => x !== 'milk');
-  if (/(demand|sales|orders|ramadan|peak|طلب|مبيعات|رمضان|عيد|اوردر|يزيد|زاد|زيادة)/.test(q) && pct !== null && !/(milk supply|raw milk|diesel|fuel|سولار|بنزين|وقود|توريد|خام)/.test(q)) {
+  if (/(demand|sales|orders|ramadan|peak|طلب|مبيعات|رمضان|عيد|اوردر|يزيد|زاد|زيادة)/.test(qNoPlace) && pct !== null && !/(milk supply|raw milk|diesel|fuel|سولار|بنزين|وقود|توريد|خام)/.test(q)) {
     const m = 1 + pct / 100, w = wk.length ? wk : [3, 4, 5], wl = w.map(t => D.weeks[t]);
     if (prods.length) { sc.prodWeekMult = {}; prods.forEach(id => sc.prodWeekMult[id] = D.weeks.map((x, t) => w.includes(t) ? m : 1)); }
     else sc.demandMult = D.weeks.map((x, t) => w.includes(t) ? m : 1);
@@ -262,7 +263,7 @@ function bubble(who, html) { const d = document.createElement('div'); d.classNam
 const linesHTML = ls => ls.map(l => l.startsWith('• ') ? `<li>${esc(l.slice(2))}</li>` : `<p>${esc(l)}</p>`).join('').replace(/(<li>.*?<\/li>)+/g, m => `<ul>${m}</ul>`);
 const textHTML = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').split(/\n+/).map(l => /^\s*[-•*]\s+/.test(l) ? `<li>${l.replace(/^\s*[-•*]\s+/, '')}</li>` : `<p>${l}</p>`).join('').replace(/(<li>.*?<\/li>)+/g, m => `<ul>${m}</ul>`);
 const HIST = [];
-const clean = t => String(t || '').replace(/^\s*(DONE|NEXT|RESULT|ACTIONS?|ANSWER|SUMMARY|النتيجة)\s*:\s*/gim, '').replace(/\b([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)\b\s*[=:]?\s*/g, (m, w) => w.toLowerCase().replace(/_/g, ' ').replace(/ egp$/, '') + ': ').replace(/^.*\b(DONE|done)\b.*$/gm, '').replace(/\n{3,}/g, '\n\n').trim();
+const clean = t => String(t || '').replace(/^\s*(DONE|NEXT|RESULT|ACTIONS?|ANSWER|SUMMARY|النتيجة)\s*:\s*/gim, '').replace(/\b([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)\b\s*[=:]?\s*/g, (m, w) => w.toLowerCase().replace(/_/g, ' ').replace(/ egp$/, '') + ': ').replace(/^.*\b(DONE|done)\b.*$/gm, '').replace(/^.*(عرض(ت)? السيناريو|showing the scenario|scenario is (now )?shown).*$/gim, '').replace(/\n{3,}/g, '\n\n').trim();
 async function ask(q) {
   q = q.trim(); if (!q || llmBusy) return;
   llmBusy = true; $('ai-send').disabled = true; document.body.classList.add('asking');
@@ -300,7 +301,7 @@ async function ask(q) {
     chat.scrollTop = chat.scrollHeight;
     // 3) then a short explanation from the model, if available
     let txt = null;
-    if (!txt && llmOK && (it2.kind === 'scenario' || !['unknown', 'setup'].includes(it2.topic))) txt = await llmChat([{ role: 'system', content: EXPLAIN_SYS }, { role: 'user', content: `LANGUAGE: ${isAr ? 'Arabic' : 'English'}\nFACTS:\n${JSON.stringify(f)}\n\nUSER: ${q}` }], 25000);
+    if (!txt && llmOK && (it2.kind === 'scenario' || !['unknown', 'setup', 'margin'].includes(it2.topic))) txt = await llmChat([{ role: 'system', content: EXPLAIN_SYS }, { role: 'user', content: `LANGUAGE: ${isAr ? 'Arabic' : 'English'}\nFACTS:\n${JSON.stringify(f)}\n\nUSER: ${q}` }], 25000);
     txt = clean(txt);
     if (txt && isAr !== AR(txt.replace(/EGP|W\d|[A-Z][a-z]+ ?\d*\w*/g, ''))) txt = null; // wrong language: keep the solver answer
     out.innerHTML = (txt ? linesHTML(head) + textHTML(txt) + `<details><summary>${T('أرقام المُحسِّن', 'Optimizer figures', isAr)}</summary>${linesHTML(base)}</details>` : quick) + meta(txt ? ' · gpt-oss-120b' : '');
