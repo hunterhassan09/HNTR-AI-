@@ -578,7 +578,7 @@ function solveDistribution(D, sc) {
   S.forEach(s => { const a = {}; K.forEach(k => a[X[`x|${s.id}|${k.id}`]] = 1); rows.push({ a, op:'<=', b: s.cap * (sc.srcAvail?.[s.id] ?? 1) }); });
   K.forEach(k => { const a = { [X[`u|${k.id}`]]: 1 }; S.forEach(s => a[X[`x|${s.id}|${k.id}`]] = 1); rows.push({ a, op:'>=', b: k.dem * (sc.dcMult ?? 1) }); });
   S.forEach(s => K.forEach(k => rows.push({ a:{ [X[`x|${s.id}|${k.id}`]]:1, [X[`y|${s.id}|${k.id}`]]: -tr.cap }, op:'<=', b:0 })));
-  const r = HNTR.solve({ n:V.n, c, rows, int:ints }, { maxNodes: 2500, roundUp: true });
+  const r = HNTR.solve({ n:V.n, c, rows, int:ints }, { maxNodes: (sc.__nodes || 600), roundUp: true });
   if (r.status !== 'optimal') return { ok:false, status:r.status };
   const flows = []; let trucks = 0, km = 0;
   S.forEach(s => K.forEach((k,j) => { const q = r.x[X[`x|${s.id}|${k.id}`]], y = Math.round(r.x[X[`y|${s.id}|${k.id}`]]);
