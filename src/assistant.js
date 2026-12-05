@@ -3,10 +3,8 @@
 // running in the visitor's browser via WebLLM (Qwen3.5, Apache-2.0) to understand free-form
 // questions and write the explanation.  Tier 3 (optional): a server endpoint (see /worker)
 // serving gpt-oss-120b, set in HNTR_AI_ENDPOINT.
-const HNTR_AI_ENDPOINT = window.HNTR_AI_ENDPOINT || '';
-const WEBLLM_URL = 'https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.88/+esm';
-const LLM_MODELS = { fast: 'Qwen3.5-2B-q4f16_1-MLC', strong: 'Qwen3.5-4B-q4f16_1-MLC' };
-let llm = null, llmBusy = false;
+const HNTR_AI_ENDPOINT = window.HNTR_AI_ENDPOINT || 'https://hntr-ai-assistant.hassan-abaza-tt.workers.dev';
+let llmBusy = false, llmOK = true;
 const AR = s => /[؀-ۿ]/.test(s);
 const T = (ar, en, isAr) => isAr ? ar : en;
 const arDigits = s => s.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
@@ -71,6 +69,10 @@ const AR_WORDS = [['Fresh milk 1L', 'لبن طازج 1 لتر'], ['Yogurt 4-pack
   ['10th of Ramadan plant', 'مصنع العاشر من رمضان'], ['10th of Ramadan', 'العاشر من رمضان'], ['Borg El Arab plant', 'مصنع برج العرب'], ['Borg El Arab', 'برج العرب'], ['Sadat hub', 'مركز السادات'],
   ['Cairo East', 'شرق القاهرة'], ['Giza', 'الجيزة'], ['Alexandria', 'الإسكندرية'], ['Mansoura', 'المنصورة'], ['Tanta', 'طنطا'], ['Assiut', 'أسيوط'],
   ['PET bottle 1L', 'زجاجات PET 1 لتر'], ['Yogurt cup 125g', 'أكواب زبادي 125 جم'], ['Foil lid', 'أغطية ألومنيوم'], ['Labneh tub 500g', 'علب لبنة 500 جم'], ['Carton 200ml', 'كراتين 200 مل'], ['Yogurt culture (kg)', 'بادئ زبادي (كجم)'], ['Sugar (t)', 'سكر (طن)'],
+  ['showing the scenario in the plan', 'عرضت السيناريو في الخطة'], ['back to the normal plan', 'رجعت للخطة العادية'], ['service level', 'مستوى الخدمة'],
+  ['downloaded purchase orders', 'نزّلت أوامر الشراء'], ['downloaded dispatch', 'نزّلت خطة الشحن'], ['downloaded company', 'نزّلت ملف الشركة'], ['downloaded plan', 'نزّلت الخطة'],
+  ['added product', 'أضفت منتج'], ['added line', 'أضفت خط'], ['added depot', 'أضفت مخزن'], ['added plant', 'أضفت مصنع'], ['removed', 'حذفت'], ['updated raw material supply', 'حدّثت توريد الخامات'],
+  ['updated', 'حدّثت'], ['opened', 'فتحت'], ['restored the sample data', 'رجّعت البيانات التجريبية'], ['started a blank company', 'بدأت شركة فارغة'], ['renamed company to', 'غيّرت اسم الشركة إلى'], [' demand', ' الطلب'], ['set ', 'ضبطت '],
   ['Litre of raw milk', 'لتر لبن خام'], ['Cold-room slot', 'مكان في الثلاجة'], ['all products', 'كل المنتجات']];
 function trAr(x) {
   let s = x;
@@ -128,83 +130,161 @@ function templateAnswer(intent, R, f, isAr) {
   return isAr ? lines.map(l => l.startsWith('• ') ? '• ' + trAr(l.slice(2)) : trAr(l)) : lines;
 }
 
-async function llmChat(messages, onTok, json) {
-  if (HNTR_AI_ENDPOINT) {
-    const r = await fetch(HNTR_AI_ENDPOINT, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages, json: !!json }) });
+
+// ---------- model calls (gpt-oss-120b on Cloudflare Workers AI) ----------
+async function llmChat(messages, ms = 15000) {
+  if (!HNTR_AI_ENDPOINT || !llmOK) return null;
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), ms);
+  try {
+    const r = await fetch(HNTR_AI_ENDPOINT, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages }), signal: ctl.signal });
     if (!r.ok) throw new Error('endpoint ' + r.status);
-    const j = await r.json(); onTok && onTok(j.text); return j.text;
+    const j = await r.json(); return (j.text || '').trim() || null;
+  } catch (e) { console.warn('HNTR model unavailable', e); return null; } finally { clearTimeout(to); }
+}
+const VIEWS = { overview: 'ov', production: 'pr', distribution: 'di', purchasing: 'pu', scenarios: 'sc', data: 'da', setup: 'da', about: 'ab' };
+function companyBrief() {
+  return { company: D.company || 'Sahel Foods (sample)', weeks: D.weeks, products: D.products.map(p => ({ id: p.id, name: p.name, weekly_demand: D.demand[p.id].map(Math.round), margin: p.margin })),
+    lines: D.lines.map(l => ({ id: l.id, name: l.name, hours: l.hours, overtime_max: l.ot, cost_per_hour: l.cost, rates: l.rate })), sources: D.sources.map(s => ({ id: s.id, name: s.name, capacity: s.cap })),
+    depots: D.dcs.map(d => ({ id: d.id, name: d.name, weekly_units: d.dem })), materials: D.skus.map(s => ({ id: s.id, name: s.name })), raw_material_per_week: D.milkSupply[0], service_level: +$('svc').value,
+    current_view_scenario: SCNAME };
+}
+const PLAN_SYS = `You control HNTR AI, a free operations-planning web app (production, distribution, purchasing) that uses a mathematical optimizer. Turn the user's message into actions. Reply with ONE JSON object only: {"actions":[...]}.
+Available actions (use ids from COMPANY):
+{"do":"scenario","line_down":"<line id>|null","weeks":[1-6],"demand_pct":n|null,"products":["<product id>"],"raw_material_pct":n|null,"fuel_pct":n|null,"source_offline":"<source id>|null","lead_time_pct":n|null}  what-if; re-solves and shows it
+{"do":"baseline"}  go back to the normal plan
+{"do":"set_demand","product":"<id>","weeks":[1-6] or [],"value":n|null,"pct":n|null}  permanently change the company's demand (weeks [] = all)
+{"do":"set_line","line":"<id>","hours":n?,"overtime":n?,"cost":n?,"rate":{"<product id>":n}?}
+{"do":"add_product","name":"...","weekly_demand":n,"margin":n,"line":"<line id>","rate":n}
+{"do":"remove_product","product":"<id>"}
+{"do":"add_line","name":"...","hours":n,"rates":{"<product id>":n}}
+{"do":"add_depot","name":"...","weekly_units":n}
+{"do":"add_plant","name":"...","capacity":n}
+{"do":"set_raw_material","per_week":n}
+{"do":"set_service_level","pct":n}
+{"do":"rename_company","name":"..."}
+{"do":"blank_company"}  {"do":"reset_sample"}
+{"do":"export","what":"plan|purchase_orders|dispatch|company"}
+{"do":"open","view":"overview|production|distribution|purchasing|scenarios|data|setup|about"}
+{"do":"answer"}  only explain / answer from the current plan
+Rules: "Ramadan" means demand +30% in weeks 4-6 unless numbers are given. Only change company data when the user clearly asks to change, add, remove or set something; questions like "what if" are scenarios. Use [] when nothing applies.`;
+const EXPLAIN_SYS = `You are HNTR AI, a free operations-planning assistant. Every number you give must come from FACTS, which were computed by a mathematical optimizer; never invent figures. Answer in the user's language (Egyptian Arabic or English) in at most 7 short lines: lead with the answer, then the 2-4 numbers that matter (with change vs baseline if given), then concrete next actions. Mention what you changed in the app (DONE list) in one line. Currency EGP. No markdown headings, no tables.`;
+function scFromArgs(a) {
+  const sc = {}, wk = (a.weeks || []).map(w => +w - 1).filter(t => t >= 0 && t < D.weeks.length), bits = [];
+  if (a.line_down && D.lines.find(l => l.id === a.line_down)) { const w = wk.length ? wk : [2, 3]; sc.avail = { [a.line_down]: D.weeks.map((x, t) => w.includes(t) ? 0 : 1) }; bits.push(`${D.lines.find(l => l.id === a.line_down).name.split(' · ')[0]} down in ${w.map(t => D.weeks[t]).join(', ')}`); }
+  if (a.demand_pct) { const m = 1 + a.demand_pct / 100, w = wk.length ? wk : [3, 4, 5], pr = (a.products || []).filter(id => D.demand[id]);
+    if (pr.length) { sc.prodWeekMult = {}; pr.forEach(id => sc.prodWeekMult[id] = D.weeks.map((x, t) => w.includes(t) ? m : 1)); } else sc.demandMult = D.weeks.map((x, t) => w.includes(t) ? m : 1);
+    bits.push(`${pr.length ? pr.map(id => D.products.find(p => p.id === id).name).join(' + ') : 'all products'} demand ${a.demand_pct > 0 ? '+' : ''}${a.demand_pct}% in ${w.map(t => D.weeks[t]).join(', ')}`); }
+  if (a.raw_material_pct) { sc.milkMult = 1 + a.raw_material_pct / 100; bits.push(`raw material ${a.raw_material_pct > 0 ? '+' : ''}${a.raw_material_pct}%`); }
+  if (a.fuel_pct) { sc.fuelMult = 1 + a.fuel_pct / 100; bits.push(`trucking cost ${a.fuel_pct > 0 ? '+' : ''}${a.fuel_pct}%`); }
+  if (a.source_offline && D.sources.find(s => s.id === a.source_offline)) { sc.srcAvail = { [a.source_offline]: 0 }; bits.push(`${D.sources.find(s => s.id === a.source_offline).name} offline`); }
+  if (a.lead_time_pct) { sc.leadMult = 1 + a.lead_time_pct / 100; bits.push(`supplier lead times ${a.lead_time_pct > 0 ? '+' : ''}${a.lead_time_pct}%`); }
+  return { sc, label: bits.join(', ') };
+}
+const posNum = v => { const n = +v; return isFinite(n) && n >= 0 ? n : null; };
+function openView(v) { const t = VIEWS[v] || v; const b = document.querySelector(`.tabs [data-t="${t}"]`); if (b) b.click(); }
+function dataChanged() { EDITED = true; save(); renderEditors(); renderSetup(); coLine(); renderSourceOptions(); }
+// Executes actions; returns { R, label, done[], scenario }
+function execute(actions, isAr) {
+  const done = []; let scen = null, dataEdit = false, R = null;
+  const find = (arr, id) => arr.find(x => x.id === id) || arr.find(x => String(x.name).toLowerCase() === String(id || '').toLowerCase());
+  for (const a of (actions || []).slice(0, 8)) {
+    try {
+      switch (a.do) {
+        case 'scenario': { const s = scFromArgs(a); if (s.label) { scen = s; } break; }
+        case 'baseline': apply(BASE_SC, 'Baseline'); done.push('back to the normal plan'); break;
+        case 'set_demand': { const p = find(D.products, a.product); if (!p) break; const wk = (a.weeks || []).map(w => +w - 1).filter(t => t >= 0 && t < D.weeks.length), all = !wk.length;
+          D.demand[p.id] = D.demand[p.id].map((v, t) => all || wk.includes(t) ? (posNum(a.value) ?? Math.max(0, v * (1 + (+a.pct || 0) / 100))) : v).map(v => Math.min(v, 5e6));
+          dataEdit = true; done.push(`set ${p.name} demand`); break; }
+        case 'set_line': { const l = find(D.lines, a.line); if (!l) break; if (posNum(a.hours) != null) l.hours = Math.min(168, posNum(a.hours)); if (posNum(a.overtime) != null) l.ot = Math.min(80, posNum(a.overtime)); if (posNum(a.cost) != null) l.cost = posNum(a.cost);
+          Object.entries(a.rate || {}).forEach(([pid, v]) => { const p = find(D.products, pid); if (p && posNum(v) != null) { if (+v > 0) l.rate[p.id] = +v; else delete l.rate[p.id]; } }); dataEdit = true; done.push(`updated ${l.name}`); break; }
+        case 'add_product': { const id = uid('p'), l = find(D.lines, a.line) || D.lines[0]; D.products.push({ id, name: String(a.name || 'New product').slice(0, 40), liters: 1, hold: 0.3, margin: posNum(a.margin) ?? 10, cover: 1, color: PALETTE[D.products.length % PALETTE.length] });
+          D.demand[id] = D.weeks.map(() => Math.min(5e6, posNum(a.weekly_demand) ?? 10000)); D.init[id] = 0; l.rate[id] = posNum(a.rate) || 1000; dataEdit = true; done.push(`added product ${a.name}`); break; }
+        case 'remove_product': { const p = find(D.products, a.product); if (!p || D.products.length < 2) break; D.products = D.products.filter(x => x !== p); delete D.demand[p.id]; delete D.init[p.id]; D.lines.forEach(l => delete l.rate[p.id]); D.skus.forEach(s => s.uses = (s.uses || []).filter(x => x !== p.id)); dataEdit = true; done.push(`removed ${p.name}`); break; }
+        case 'add_line': { const rate = {}; Object.entries(a.rates || {}).forEach(([pid, v]) => { const p = find(D.products, pid); if (p && +v > 0) rate[p.id] = +v; }); if (!Object.keys(rate).length) rate[D.products[0].id] = 1000;
+          D.lines.push({ id: uid('L'), name: String(a.name || 'New line').slice(0, 40), hours: Math.min(168, posNum(a.hours) ?? 80), ot: 16, cost: 1200, rate }); dataEdit = true; done.push(`added line ${a.name}`); break; }
+        case 'add_depot': D.dcs.push({ id: uid('d'), name: String(a.name || 'New depot').slice(0, 40), dem: posNum(a.weekly_units) ?? 20000 }); D.sources.forEach(s => D.km[s.id].push(100)); dataEdit = true; done.push(`added depot ${a.name}`); break;
+        case 'add_plant': { const id = uid('s'); D.sources.push({ id, name: String(a.name || 'New plant').slice(0, 40), cap: posNum(a.capacity) ?? 50000 }); D.km[id] = D.dcs.map(() => 100); dataEdit = true; done.push(`added plant ${a.name}`); break; }
+        case 'set_raw_material': if (posNum(a.per_week) != null) { D.milkSupply = D.weeks.map(() => posNum(a.per_week)); dataEdit = true; done.push('updated raw material supply'); } break;
+        case 'set_service_level': { const v = Math.min(99.5, Math.max(85, +a.pct)); if (isFinite(v)) { $('svc').value = v / 100; $('svc').dispatchEvent(new Event('input')); done.push(`service level ${v}%`); } break; }
+        case 'rename_company': if (a.name) { D.company = String(a.name).slice(0, 80); dataEdit = true; done.push(`renamed company to ${D.company}`); } break;
+        case 'blank_company': $('su-blank').click(); $('su-apply').click(); done.push('started a blank company'); break;
+        case 'reset_sample': $('reset').click(); done.push('restored the sample data'); break;
+        case 'export': { const m = { plan: 'x-plan', purchase_orders: 'x-po', dispatch: 'x-disp', company: 'x-co' }[a.what] || 'x-plan'; $(m).click(); done.push(`downloaded ${String(a.what || 'plan').replace('_', ' ')}`); break; }
+        case 'open': openView(a.view); done.push(`opened ${a.view}`); break;
+      }
+    } catch (e) { console.warn('action failed', a, e); }
   }
-  if (!llm) return null;
-  const req = { messages, temperature: 0.2, max_tokens: json ? 200 : 450, extra_body: { enable_thinking: false } };
-  if (json) { req.response_format = { type: 'json_object' }; const r = await llm.chat.completions.create(req); return r.choices[0].message.content; }
-  req.stream = true; let out = '';
-  for await (const ch of await llm.chat.completions.create(req)) { out += ch.choices[0]?.delta?.content || ''; onTok && onTok(out); }
-  return out;
+  if (dataEdit) { dataChanged(); BASE = runAll(BASE_SC); if (!scen) apply(BASE_SC, 'Baseline'); }
+  if (scen) { R = runAll(scen.sc); SC = scen.sc; SCNAME = 'Ask HNTR: ' + scen.label; CUR = R; renderAll(); done.push('showing the scenario in the plan'); }
+  return { R: R || CUR, scen, done };
 }
-const SYS = `If FACTS has no answer to the question, say what you can answer instead. You are HNTR AI, an operations decision assistant for a dairy producer. You never invent numbers: every figure you give must come from the FACTS JSON, which was computed by a mathematical optimization solver. Answer in the user's language (Arabic or English), in at most 8 short sentences or bullets. Lead with the answer, then the 2-4 numbers that matter (with change vs baseline when given), then the concrete actions. Currency is EGP.`;
-
-async function llmIntent(q) {
-  const sys = `Convert the user's operations question into JSON with keys: line_down ("A","B","C" or null), weeks (array of week numbers 1-6), demand_pct (number or null), milk_supply_pct (number or null), fuel_pct (number or null), source_offline ("borg","tenth","sadat" or null), lead_time_pct (number or null). Use null when not mentioned. Reply with JSON only.`;
-  const txt = await llmChat([{ role: 'system', content: sys }, { role: 'user', content: q }], null, true);
-  if (!txt) return null;
-  const j = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
-  const parts = [];
-  if (j.line_down) parts.push(`line ${j.line_down} down` + (j.weeks?.length ? ' weeks ' + j.weeks.join(' and ') : ''));
-  if (j.demand_pct) parts.push(`demand ${j.demand_pct}%` + (j.weeks?.length && !j.line_down ? ' week ' + j.weeks.join(' and ') : ''));
-  if (j.milk_supply_pct) parts.push(`raw milk supply ${j.milk_supply_pct}%`);
-  if (j.fuel_pct) parts.push(`diesel ${j.fuel_pct}%`);
-  if (j.source_offline) parts.push(`${j.source_offline === 'tenth' ? '10th' : j.source_offline} plant offline`);
-  if (j.lead_time_pct) parts.push(`supplier delay ${j.lead_time_pct}%`);
-  return parts.length ? parseIntent(parts.join(', ')) : null;
+function rulePlan(q) {
+  const t = arDigits(q.toLowerCase()).replace(/[٬,](?=\d{3})/g, ''), acts = [];
+  const num = x => +String(x).replace(/k$/, '000');
+  const ex = t.match(/(export|download|excel|csv|تحميل|نزل|نزّل|اكسل|إكسل)/) ? (/(purchase|po\b|order|شراء)/.test(t) ? 'purchase_orders' : /(dispatch|truck|شاحن|توزيع)/.test(t) ? 'dispatch' : /(company|file|ملف الشركة)/.test(t) ? 'company' : 'plan') : null;
+  if (ex) acts.push({ do: 'export', what: ex });
+  const sl = t.match(/service level\D{0,12}(\d{2}(?:\.\d)?)|مستوى الخدمة\D{0,12}(\d{2}(?:\.\d)?)/); if (sl) acts.push({ do: 'set_service_level', pct: +(sl[1] || sl[2]) });
+  if (/(reset|sample data|البيانات التجريبية|ارجع للعينة)/.test(t)) acts.push({ do: 'reset_sample' });
+  if (/(blank company|start (from )?(scratch|blank)|شركة فاضية|شركة فارغة)/.test(t)) acts.push({ do: 'blank_company' });
+  const ap = t.match(/(?:add|create|new)\s+(?:a\s+)?(?:new\s+)?product\s+(?:called\s+|named\s+)?["“]?(.+?)["”]?(?:\s+(?:with|at|selling|demand(?: of)?)\s+([\d.]+k?)\b.*)?$/) || t.match(/(?:ضيف|أضف|اضف|زود)\s+منتج\s+(?:اسمه\s+)?(.+?)(?:\s+(?:ب|بطلب|طلبه)\s*([\d.]+)\b.*)?$/);
+  if (ap) acts.push({ do: 'add_product', name: q.trim().slice(t.indexOf(ap[1]), t.indexOf(ap[1]) + ap[1].length).trim() || ap[1], weekly_demand: ap[2] ? num(ap[2]) : undefined });
+  const ad = t.match(/(?:add|create|new)\s+(?:a\s+)?(?:new\s+)?(depot|warehouse|plant|factory|line)\s+(?:called\s+|named\s+|in\s+)?(.+?)(?:\s+(?:with|of|at)\s+([\d.]+k?)\b.*)?$/);
+  if (ad) { const kind = /depot|warehouse/.test(ad[1]) ? 'add_depot' : /plant|factory/.test(ad[1]) ? 'add_plant' : 'add_line'; const nm = q.trim().slice(t.indexOf(ad[2]), t.indexOf(ad[2]) + ad[2].length).trim();
+    acts.push(kind === 'add_depot' ? { do: kind, name: nm, weekly_units: ad[3] ? num(ad[3]) : undefined } : kind === 'add_plant' ? { do: kind, name: nm, capacity: ad[3] ? num(ad[3]) : undefined } : { do: kind, name: nm, hours: ad[3] ? num(ad[3]) : undefined }); }
+  const rn = t.match(/(?:rename|call) (?:the |my )?company (?:to )?(.+)$/); if (rn) acts.push({ do: 'rename_company', name: q.trim().slice(t.indexOf(rn[1])).trim() });
+  const op = t.match(/^(?:open|show|go to|افتح|وريني)\s+(?:the\s+)?(overview|production|distribution|purchasing|scenarios|what-if|data|setup|about|الإنتاج|التوزيع|المشتريات|البيانات)/);
+  if (op) acts.push({ do: 'open', view: { 'what-if': 'scenarios', 'الإنتاج': 'production', 'التوزيع': 'distribution', 'المشتريات': 'purchasing', 'البيانات': 'data' }[op[1]] || op[1] });
+  if (/(baseline|normal plan|الخطة العادية|الأساس)/.test(t) && !acts.length) acts.push({ do: 'baseline' });
+  const it = acts.some(a => /^(add_|blank|rename|reset)/.test(a.do)) ? { kind: 'info', sc: {}, label: '', topic: 'summary' } : parseIntent(q);
+  return { acts, intent: it };
 }
-
+// ---------- chat ----------
 const chat = $('ai-log');
 function bubble(who, html) { const d = document.createElement('div'); d.className = 'msg ' + who; d.innerHTML = html; chat.append(d); chat.scrollTop = chat.scrollHeight; return d; }
 const linesHTML = ls => ls.map(l => l.startsWith('• ') ? `<li>${esc(l.slice(2))}</li>` : `<p>${esc(l)}</p>`).join('').replace(/(<li>.*?<\/li>)+/g, m => `<ul>${m}</ul>`);
+const textHTML = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').split(/\n+/).map(l => /^\s*[-•*]\s+/.test(l) ? `<li>${l.replace(/^\s*[-•*]\s+/, '')}</li>` : `<p>${l}</p>`).join('').replace(/(<li>.*?<\/li>)+/g, m => `<ul>${m}</ul>`);
+const HIST = [];
 async function ask(q) {
   q = q.trim(); if (!q || llmBusy) return;
-  llmBusy = true; $('ai-send').disabled = true;
+  llmBusy = true; $('ai-send').disabled = true; document.body.classList.add('asking');
   const isAr = AR(q);
-  bubble('me', esc(q)).dir = isAr ? 'rtl' : 'ltr';
-  const out = bubble('ai', `<p class="mute">${T('أحلل السؤال وأشغل المُحسِّن…', 'Reading the question and running the optimizer…', isAr)}</p>`); out.dir = isAr ? 'rtl' : 'ltr';
+  bubble('me', esc(q)).dir = 'auto';
+  const out = bubble('ai', `<p class="mute">${T('أفكر وأشغّل المُحسِّن…', 'Working on it…', isAr)}</p>`); out.dir = isAr ? 'rtl' : 'ltr';
   try {
+    let actions = null, viaModel = false;
+    const planTxt = await llmChat([{ role: 'system', content: PLAN_SYS }, ...HIST.slice(-4), { role: 'user', content: `COMPANY:\n${JSON.stringify(companyBrief())}\n\nUSER: ${q}` }]);
+    if (planTxt) { try { const j = JSON.parse(planTxt.slice(planTxt.indexOf('{'), planTxt.lastIndexOf('}') + 1)); if (Array.isArray(j.actions)) { actions = j.actions; viaModel = true; } } catch (e) {} }
     let intent = parseIntent(q);
-    if (intent.kind === 'info' && (llm || HNTR_AI_ENDPOINT)) { try { const li = await llmIntent(q); if (li && li.kind === 'scenario') intent = li; } catch (e) { /* keep rule-based intent */ } }
-    await new Promise(r => setTimeout(r, 30));
+    if (!actions) { const rp = rulePlan(q); actions = rp.acts; intent = rp.intent; if (intent.kind === 'scenario') { scenFromIntent = intent; } }
+    await new Promise(r => setTimeout(r, 20));
     const t0 = performance.now();
-    const R = intent.kind === 'scenario' ? runAll(intent.sc) : CUR;
-    const ms = performance.now() - t0, f = factsFor(intent, R, isAr);
-    const quiet = intent.kind === 'info' && (intent.topic === 'unknown' || intent.topic === 'setup');
-    const meta = quiet ? '' : `<div class="meta">${intent.kind === 'scenario' ? T(`حُلّ في ${ms.toFixed(0)} م.ث`, `Solved in ${ms.toFixed(0)} ms`, isAr) + ' · ' : ''}${T('الأرقام من المُحسِّن', 'Numbers from the optimizer', isAr)}${llm || HNTR_AI_ENDPOINT ? ' · ' + T('الصياغة بنموذج مفتوح المصدر', 'wording by open-source LLM', isAr) : ''}</div>`;
-    const btn = intent.kind === 'scenario' ? `<button class="chip apply">${T('اعرض في مركز القيادة', 'Open in command center', isAr)}</button>` : '';
-    const base = templateAnswer(intent, R, f, isAr);
-    if (llm || HNTR_AI_ENDPOINT) {
-      out.innerHTML = '<p></p>' + meta;
-      try {
-        const txt = await llmChat([{ role: 'system', content: SYS }, { role: 'user', content: `FACTS:\n${JSON.stringify(f)}\n\nQUESTION: ${q}` }], t => { out.firstChild.innerHTML = esc(t).replace(/\n/g, '<br>'); chat.scrollTop = chat.scrollHeight; });
-        if (!txt || !txt.trim()) throw new Error('empty');
-        out.insertAdjacentHTML('beforeend', `<details><summary>${T('الأرقام الكاملة', 'Solver figures', isAr)}</summary>${linesHTML(base)}</details>` + btn);
-      } catch (e) { out.innerHTML = linesHTML(base) + meta + btn; }
-    } else out.innerHTML = linesHTML(base) + meta + btn;
-    const ab = out.querySelector('.apply'); if (ab) ab.addEventListener('click', () => { apply(intent.sc, 'Ask HNTR: ' + intent.label); document.querySelector('.tabs [data-t=ov]').click(); $('app').scrollIntoView(); });
+    let res;
+    if (!viaModel && intent.kind === 'scenario') { res = execute(actions, isAr); const R = runAll(intent.sc); SC = intent.sc; SCNAME = 'Ask HNTR: ' + intent.label; CUR = R; renderAll(); res = { R, scen: { sc: intent.sc, label: intent.label }, done: [...res.done, 'showing the scenario in the plan'] }; }
+    else res = execute(actions, isAr);
+    const ms = performance.now() - t0;
+    const it2 = res.scen ? { kind: 'scenario', sc: res.scen.sc, label: res.scen.label, topic: intent.topic === 'unknown' ? 'summary' : intent.topic } : (viaModel ? { kind: 'info', sc: {}, label: '', topic: intent.topic === 'unknown' ? 'summary' : intent.topic } : intent);
+    const f = factsFor(it2, res.R, isAr); f.done = res.done;
+    const meta = `<div class="meta">${res.scen ? T(`حُلّ في ${ms.toFixed(0)} م.ث · `, `Solved in ${ms.toFixed(0)} ms · `, isAr) : ''}${T('الأرقام من المُحسِّن', 'Numbers from the optimizer', isAr)}${viaModel ? ' · gpt-oss-120b' : ''}</div>`;
+    let base = templateAnswer(it2, res.R, f, isAr);
+    if (res.done.length && !res.scen && it2.kind !== 'scenario' && it2.topic === 'summary') base = base.slice(0, 4);
+    if (res.done.length && !(it2.kind === 'info' && (it2.topic === 'unknown' || it2.topic === 'setup'))) base.unshift(T('نفّذت: ', 'Done: ', isAr) + (isAr ? res.done.map(trAr).join('، ') : res.done.join(', ')) + '.');
+    else if (res.done.length) base = [T('نفّذت: ', 'Done: ', isAr) + (isAr ? res.done.map(trAr).join('، ') : res.done.join(', ')) + '.'];
+    let txt = viaModel ? await llmChat([{ role: 'system', content: EXPLAIN_SYS }, { role: 'user', content: `FACTS:\n${JSON.stringify(f)}\n\nUSER: ${q}` }]) : null;
+    out.innerHTML = (txt ? textHTML(txt) + `<details><summary>${T('أرقام المُحسِّن', 'Optimizer figures', isAr)}</summary>${linesHTML(base)}</details>` : linesHTML(base)) + meta;
+    HIST.push({ role: 'user', content: q }, { role: 'assistant', content: (txt || base.join('\n')).slice(0, 600) });
   } catch (e) { out.innerHTML = `<p>${T('حدث خطأ، جرّب صياغة أخرى.', 'Something went wrong; try rephrasing.', isAr)}</p>`; console.error(e); }
-  llmBusy = false; $('ai-send').disabled = false; chat.scrollTop = chat.scrollHeight;
+  llmBusy = false; $('ai-send').disabled = false; document.body.classList.remove('asking'); chat.scrollTop = chat.scrollHeight;
 }
-$('ai-form').addEventListener('submit', e => { e.preventDefault(); const v = $('ai-q').value; $('ai-q').value = ''; ask(v); });
-$('ai-sugg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) ask(b.textContent); });
-$('ai-load').addEventListener('click', async () => {
-  const st = $('ai-llm');
-  if (!navigator.gpu) { st.textContent = 'This browser has no WebGPU, so the language model cannot run here. Use Chrome or Edge on a laptop. The optimizer assistant still works.'; return; }
-  try { if (!(await navigator.gpu.requestAdapter())) throw new Error('no GPU'); } catch (e) { st.textContent = 'This device has no usable WebGPU graphics, so the language model cannot run in this browser. The optimizer assistant above still answers in English and Arabic.'; return; }
-  const id = LLM_MODELS[$('ai-size').value];
-  $('ai-load').disabled = true; st.textContent = 'Loading the open-source model library…';
-  try {
-    const webllm = await import(WEBLLM_URL);
-    llm = await webllm.CreateMLCEngine(id, { initProgressCallback: p => { st.textContent = `${p.text}`; $('ai-bar').style.width = Math.round((p.progress || 0) * 100) + '%'; } });
-    st.textContent = `${id.replace('-q4f16_1-MLC', '')} is running on this device. Questions now get free-form understanding and a written explanation; every number still comes from the optimizer.`;
-    $('ai-bar').style.width = '100%'; $('ai-mode').textContent = 'Optimizer + ' + id.replace('-q4f16_1-MLC', '');
-  } catch (e) { llm = null; $('ai-load').disabled = false; st.textContent = /GPU/i.test(String(e.message || e)) ? 'This device has no usable WebGPU graphics, so the language model cannot run in this browser. The optimizer assistant above still answers in English and Arabic.' : 'Could not load the model (' + String(e.message || e).slice(0, 120) + '). The optimizer assistant still works.'; }
-});
-if (HNTR_AI_ENDPOINT) $('ai-mode').textContent = 'Optimizer + gpt-oss-120b';
-bubble('ai', linesHTML(['Ask me about the plan in English or Arabic. I turn your question into a scenario, re-run the optimizer and explain what changes and what to do.']));
-$('nav-ai').addEventListener('click', () => document.querySelector('.tabs [data-t=ai]').click());
+let scenFromIntent = null;
+$('ai-form').addEventListener('submit', e => { e.preventDefault(); const v = $('ai-q').value; if (!v.trim()) return; $('ai-q').value = ''; document.body.classList.add('chatted'); ask(v); });
+$('ai-q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('ai-form').requestSubmit(); } });
+$('ai-sugg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { document.body.classList.add('chatted'); ask(b.textContent); } });
+fetch(HNTR_AI_ENDPOINT).then(r => { llmOK = r.ok; $('ai-mode').textContent = r.ok ? 'gpt-oss-120b · solver' : 'Solver only'; }).catch(() => { llmOK = false; $('ai-mode').textContent = 'Solver only'; });
+bubble('ai', linesHTML(['Tell me what you need, in English or Arabic. I can run what-ifs, change your data, add products, lines, plants or depots, set the service level, open any page and download plans. Every number comes from the solver.']));
+const wide = () => matchMedia('(min-width: 1181px)').matches;
+try { if (localStorage.getItem('hntr-ask-closed') && wide()) document.body.classList.add('ai-closed'); } catch (e) {}
+$('nav-ai').addEventListener('click', () => { const b = document.body;
+  if (wide()) { b.classList.toggle('ai-closed'); try { b.classList.contains('ai-closed') ? localStorage.setItem('hntr-ask-closed', '1') : localStorage.removeItem('hntr-ask-closed'); } catch (e) {} }
+  else { b.classList.remove('ai-closed'); b.classList.toggle('ai-open'); }
+  if (!b.classList.contains('ai-closed') && (wide() || b.classList.contains('ai-open'))) $('ai-q').focus(); });
+$('ai-x').addEventListener('click', () => { const b = document.body; if (wide()) { b.classList.add('ai-closed'); try { localStorage.setItem('hntr-ask-closed', '1'); } catch (e) {} } else b.classList.remove('ai-open'); });

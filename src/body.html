@@ -1,204 +1,178 @@
 <body>
-<nav><div class="wrap">
-  <a class="logo" href="#top" aria-label="HNTR AI home"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="none" stroke="#e6f5c8" stroke-width="2.5"/><circle cx="16" cy="16" r="3.5" fill="#ff6f59"/><path d="M16 1v8M16 23v8M1 16h8M23 16h8" stroke="#e6f5c8" stroke-width="2.5"/></svg>HNTR AI</a>
-  <div class="links"><a href="#app" id="nav-ai">Ask HNTR AI</a><a href="#why">Why optimization</a><a href="#how">How it works</a><a href="#decisions">Decisions</a><a href="#integrations">Integrations</a></div>
-  <a class="btn" href="#app">Open command center</a>
-</div></nav>
-
-<header class="band dark" id="top"><div class="wrap">
-  <div class="hero-top">
-    <div>
-      <h1>The exact best plan for your plant, recalculated the moment anything changes.</h1>
-    </div>
-    <div>
-      <p class="mute">HNTR AI is a decision intelligence platform. It reads live data from your ERP and warehouse systems, then uses mathematical optimization to decide what to produce, where to ship and what to buy, with proof that no cheaper feasible plan exists.</p>
-      <div class="cta"><a class="btn" href="#app">Try it live</a><a class="btn ghost" href="#how">See how it works</a></div>
-    </div>
-  </div>
-  <div class="board" aria-label="Live capacity board">
-    <div class="board-head">
-      <div class="board-figs">
-        <div><div class="fig-n" id="h-cost">–</div><div class="fig-l">6-week operating cost</div><div class="delta" id="h-dc"></div></div>
-        <div><div class="fig-n" id="h-fill">–</div><div class="fig-l">Demand served</div><div class="delta" id="h-df"></div></div>
-        <div><div class="fig-n" id="h-ot">–</div><div class="fig-l">Overtime hours</div><div class="delta" id="h-do"></div></div>
-      </div>
-      <div class="toggle" role="group" aria-label="Disruption">
-        <button class="chip" id="h-none" aria-pressed="true">Normal week</button>
-        <button class="chip" id="h-brk" aria-pressed="false">Line B breaks down, weeks 3 and 4</button>
-        <button class="chip" id="h-peak" aria-pressed="false">Ramadan peak +30%</button>
-      </div>
-    </div>
-    <div class="heat" id="h-heat"></div>
-    <p class="fig-l" style="margin-top:12px" id="h-note">Line hours used against capacity, solved live in your browser. Sample dairy plant data.</p>
-  </div>
-</div></header>
-
-<section class="band" id="why"><div class="wrap">
-  <div class="grid2">
-    <h2>Prediction tells you what might happen. Optimization tells you what to do about it.</h2>
-    <p class="mute" style="font-size:18px">Most AI tools guess from patterns and hand you a suggestion with a confidence score. Operations decisions don't work like that: a production plan either fits the lines, the milk and the cold room, or it doesn't. HNTR AI writes your operation as a mathematical model and solves it, so every plan respects every constraint and comes with its cost, its bottlenecks and its alternatives.</p>
-  </div>
-  <div class="vs">
-    <div><h3>Typical predictive AI</h3><ul><li>Probabilistic answers, different each run</li><li>Constraints checked after the fact, if at all</li><li>One recommendation, no proof it is the best</li><li>Hard to explain to a plant manager</li></ul></div>
-    <div><h3>HNTR AI decision engine</h3><ul><li>Deterministic: same data, same plan</li><li>Every capacity, supply and storage limit enforced</li><li>Optimal, or within a stated gap of the proven bound</li><li>Shows which constraint costs you money, and how much</li></ul></div>
-  </div>
-</div></section>
-
-<section class="band" id="how" style="background:var(--panel)"><div class="wrap">
-  <h2>From raw ERP data to an executable plan in five steps</h2>
-  <div class="route">
-    <div class="stop"><div class="dot"></div><h3>Connect</h3><p>Read-only links to ERP, MES, WMS and TMS. Spreadsheets work on day one.</p></div>
-    <div class="stop"><div class="dot"></div><h3>Map and validate</h3><p>Fields mapped to products, lines, routes and BOMs; gaps flagged before they become wrong plans.</p></div>
-    <div class="stop"><div class="dot"></div><h3>Model</h3><p>Your rules become constraints: rates, shifts, shelf life, truck sizes, supplier lead times.</p></div>
-    <div class="stop"><div class="dot"></div><h3>Solve</h3><p>Linear and mixed-integer solvers find the lowest-cost plan across thousands of variables.</p></div>
-    <div class="stop"><div class="dot"></div><h3>Act and re-plan</h3><p>Decisions go out as orders, schedules and dispatches. When reality shifts, the plan is re-solved in seconds.</p></div>
-  </div>
-</div></section>
-
-<section class="band" id="decisions"><div class="wrap">
-  <div class="grid2"><h2>Decision families HNTR AI solves</h2><p class="mute">Each family is a model template tuned to your data. The first three run live in the command center below; the rest follow the same engine.</p></div>
-  <div class="fam">
-    <div><h3>Production planning</h3><p>What to make, on which line, in which week, with how much overtime.</p><div class="live">Live below</div></div>
-    <div><h3>Distribution</h3><p>Which plant serves which region, and how many trucks on each lane.</p><div class="live">Live below</div></div>
-    <div><h3>Purchasing and inventory</h3><p>Order quantities, safety stock and reorder points by service level.</p><div class="live">Live below</div></div>
-    <div><h3>Scheduling and sequencing</h3><p>Run order on each line to cut changeovers and cleaning time.</p></div>
-    <div><h3>Workforce and shifts</h3><p>Shift patterns and crew allocation matched to the plan.</p></div>
-    <div><h3>Capacity investment</h3><p>When to add a line, a shift, a vehicle or a depot, and what it pays back.</p></div>
-    <div><h3>Sales and operations planning</h3><p>One plan for sales, operations and finance, with the trade-offs priced.</p></div>
-    <div><h3>Network design</h3><p>Where to place plants, hubs and stock to serve demand at lowest cost.</p></div>
-  </div>
-</div></section>
-
-<section class="band app" id="app" style="border-top:1px solid var(--line)"><div class="wrap">
-  <div class="apphead">
-    <div><h2>Command center</h2><p class="mute" style="margin-top:8px" id="co-line">Sahel Foods, a sample dairy producer: 3 lines, 4 products, 3 sources, 6 regional depots, 6-week horizon.</p></div>
-    <div style="display:grid;gap:6px;justify-items:end"><button class="btn solid" id="resolve">Re-optimize all</button><div class="status" id="stat"></div></div>
-  </div>
-  <div class="tabs" role="tablist">
-    <button role="tab" data-t="ov" aria-selected="true">Overview</button>
-    <button role="tab" data-t="ai" aria-selected="false">Ask HNTR AI</button>
+<header class="top">
+  <a class="logo" href="#" aria-label="HNTR AI"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="10.5" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="16" cy="16" r="3.2" fill="var(--risk)"/><path d="M16 1.5v8M16 22.5v8M1.5 16h8M22.5 16h8" stroke="currentColor" stroke-width="2.4"/></svg><span>HNTR AI</span></a>
+  <nav class="tabs" role="tablist" aria-label="Views">
+    <button role="tab" data-t="ov" aria-selected="true">Plan</button>
     <button role="tab" data-t="pr" aria-selected="false">Production</button>
     <button role="tab" data-t="di" aria-selected="false">Distribution</button>
     <button role="tab" data-t="pu" aria-selected="false">Purchasing</button>
-    <button role="tab" data-t="sc" aria-selected="false">What-if scenarios</button>
-    <button role="tab" data-t="da" aria-selected="false">Data</button>
+    <button role="tab" data-t="sc" aria-selected="false">What-if</button>
+    <button role="tab" data-t="da" aria-selected="false">Your data</button>
+    <button role="tab" data-t="ab" aria-selected="false">How it works</button>
+  </nav>
+  <div class="top-r"><span class="free">Free to use</span><button class="btn" id="nav-ai" data-ask>Ask HNTR</button></div>
+</header>
+
+<div class="shell">
+<main id="app">
+  <div class="intro" id="intro">
+    <p><b>HNTR AI plans production, trucks and purchasing for factories, using mathematical optimization.</b> You are looking at a sample dairy company. Put in your own products, lines and depots under <button class="lnk" data-go="da">Your data</button>, or ask HNTR to do it for you. Free, no sign-up, and your data stays in this browser.</p>
+    <button class="x" id="intro-x" aria-label="Hide this note">Hide</button>
   </div>
 
-  <div class="pane on" id="p-ov">
+  <div class="ctx">
+    <div><p class="co" id="co-line">Sahel Foods, a sample dairy producer.</p><p class="status" id="stat"></p></div>
+    <div class="ctx-r"><button class="btn quiet" id="scen-back" hidden>Back to normal plan</button><button class="btn" id="resolve">Re-optimize</button></div>
+  </div>
+
+  <section class="pane on" id="p-ov" aria-label="Plan">
+    <h1 class="find" id="ov-title">Solving your plan…</h1>
     <div class="kpis" id="kpis"></div>
-    <div class="exp"><button class="btn ghost" id="x-plan">Download full plan for Excel</button><button class="btn ghost" id="x-po">Purchase orders</button><button class="btn ghost" id="x-disp">Dispatch list</button><span class="status" id="x-msg"></span></div>
-    <div class="grid2" style="margin-top:22px">
-      <div class="card"><h3>Decision queue</h3><ul class="dq" id="dq"></ul></div>
-      <div class="stack2">
-        <div class="card"><h3>Where the money is stuck</h3><p class="mute" style="font-size:14px;margin-bottom:12px">Saving from one more unit of each resource across the horizon, found by re-solving.</p><div class="bars" id="mv"></div></div>
-        <div class="card"><h3>Line load, regular hours</h3><div class="heat" id="o-heat"></div></div>
+    <div class="cols">
+      <div class="blk"><h2>Decisions for this week</h2><ul class="dq" id="dq"></ul></div>
+      <div>
+        <div class="blk"><h2>Where the money is stuck</h2><p class="note">What one more unit of each resource would save over the horizon, found by re-solving.</p><div class="bars" id="mv"></div></div>
+        <div class="blk"><h2>Line load, regular hours</h2><div class="heat" id="o-heat"></div></div>
       </div>
     </div>
-  </div>
+    <div class="exp"><span class="exp-l">Download for Excel</span><button class="btn quiet" id="x-plan">Full plan</button><button class="btn quiet" id="x-po">Purchase orders</button><button class="btn quiet" id="x-disp">Dispatch list</button><span class="status" id="x-msg"></span></div>
+  </section>
 
-  <div class="pane" id="p-ai">
-    <div class="grid2" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)">
-      <div class="card aichat">
-        <div class="aihead"><h3 style="margin:0">Ask HNTR AI</h3><span class="tag" id="ai-mode">Optimizer assistant</span></div>
-        <div id="ai-log" class="ailog" aria-live="polite"></div>
-        <div class="toggle" id="ai-sugg" style="margin:10px 0">
-          <button class="chip">What if Line B breaks down in weeks 3 and 4?</button>
-          <button class="chip">Demand up 25% in weeks 5 and 6</button>
-          <button class="chip">Where is the bottleneck?</button>
-          <button class="chip" dir="rtl">لو توريد اللبن الخام قل 20% يحصل إيه؟</button>
-        </div>
-        <form id="ai-form" class="aiform"><label for="ai-q" class="sr">Question</label><input id="ai-q" autocomplete="off" placeholder="Ask about production, trucks, purchasing… (English or عربي)"><button class="btn solid" id="ai-send">Ask</button></form>
-      </div>
-      <div class="card ctrl">
-        <h3>How the answers are made</h3>
-        <p class="mute" style="font-size:15px">Your question becomes a scenario for the optimization model. The solver computes the plan, so every number is exact and checkable. A language model only reads the question and writes the explanation.</p>
-        <h3 style="margin-top:6px">Open-source language model</h3>
-        <p class="mute" style="font-size:15px">Run Qwen3.5 (Apache 2.0) privately inside this browser with WebGPU. No data leaves the device. First load downloads the model once.</p>
-        <label for="ai-size">Model<select id="ai-size"><option value="fast">Qwen3.5 2B · about 1.5 GB, faster</option><option value="strong">Qwen3.5 4B · about 2.5 GB, smarter</option></select></label>
-        <button class="btn solid" id="ai-load">Load language model</button>
-        <div class="prog"><i id="ai-bar"></i></div>
-        <p class="status" id="ai-llm">Not loaded. The optimizer assistant works without it.</p>
-      </div>
+  <section class="pane" id="p-pr" aria-label="Production">
+    <h1 class="find">Production plan</h1>
+    <div class="cols">
+      <div class="blk"><h2>Output by week against demand</h2><div class="bars" id="pbars"></div><div class="legend" id="plg"></div></div>
+      <div class="blk"><h2>Line hours including overtime</h2><div class="heat" id="p-heat"></div><p class="note">Coral cells run into overtime. Grey means the line is down.</p></div>
     </div>
-  </div>
+    <div class="blk"><h2>Schedule (units)</h2><div class="scroll"><table id="ptab"></table></div></div>
+    <div class="blk"><h2>Closing stock and unmet demand</h2><div class="scroll"><table id="itab"></table></div></div>
+  </section>
 
-  <div class="pane" id="p-pr">
-    <div class="grid2">
-      <div class="card"><h3>Output by week against demand</h3><div class="bars" id="pbars"></div><div class="legend" id="plg"></div></div>
-      <div class="card"><h3>Line utilisation including overtime</h3><div class="heat" id="p-heat"></div><p class="note">Cell shows hours used. Coral means overtime; grey means the line is down.</p></div>
+  <section class="pane" id="p-di" aria-label="Distribution">
+    <h1 class="find" id="dtitle">Weekly dispatch</h1>
+    <div class="cols wide-l">
+      <div class="blk"><div class="fig"><svg id="net" role="img" aria-label="Flow network from plants to depots"></svg></div></div>
+      <div class="blk"><h2>Lanes</h2><div class="scroll"><table id="dtab"></table></div><p class="note" id="dnote"></p></div>
     </div>
-    <div class="card" style="margin-top:22px"><h3>Production schedule (units)</h3><div class="scroll"><table id="ptab"></table></div></div>
-    <div class="card" style="margin-top:22px"><h3>Closing stock and unmet demand</h3><div class="scroll"><table id="itab"></table></div></div>
-  </div>
+  </section>
 
-  <div class="pane" id="p-di">
-    <div class="grid2">
-      <div class="card"><h3 id="dtitle">Weekly dispatch network</h3><div class="fig"><svg id="net" role="img" aria-label="Flow network from sources to depots"></svg></div></div>
-      <div class="card"><h3>Lanes</h3><div class="scroll"><table id="dtab"></table></div><p class="note" id="dnote"></p></div>
-    </div>
-  </div>
-
-  <div class="pane" id="p-pu">
-    <div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr)">
-      <div class="card ctrl">
-        <h3>Policy</h3>
+  <section class="pane" id="p-pu" aria-label="Purchasing">
+    <h1 class="find">Purchasing and stock</h1>
+    <div class="cols narrow-l">
+      <div class="blk ctrl">
+        <h2>Policy</h2>
         <label for="svc"><span class="row"><span>Service level</span><b id="svc-v"></b></span><input type="range" id="svc" min="0.85" max="0.995" step="0.005" value="0.97"></label>
         <label for="hr"><span class="row"><span>Holding cost per year</span><b id="hr-v"></b></span><input type="range" id="hr" min="0.1" max="0.4" step="0.01" value="0.22"></label>
         <label for="lt"><span class="row"><span>Supplier lead time</span><b id="lt-v"></b></span><input type="range" id="lt" min="0.5" max="2" step="0.05" value="1"></label>
-        <div><div class="fig-n" id="pu-cash" style="color:var(--ink)"></div><div class="status">Average cash held in packaging and ingredients</div></div>
+        <div class="cash"><div class="num" id="pu-cash"></div><div class="note">Average cash held in packaging and ingredients</div></div>
       </div>
-      <div class="card"><h3>Reorder plan</h3><div class="scroll"><table id="utab"></table></div><p class="note">Order quantity from the economic order quantity model; safety stock from service level, demand variability and lead time.</p></div>
+      <div class="blk"><h2>Reorder plan</h2><div class="scroll"><table id="utab"></table></div><p class="note">Order size from the economic order quantity; safety stock from service level, demand swings and lead time.</p></div>
     </div>
-  </div>
+  </section>
 
-  <div class="pane" id="p-sc">
+  <section class="pane" id="p-sc" aria-label="What-if">
+    <h1 class="find">What if something changes?</h1>
+    <p class="lede">Pick a disruption or build your own. The whole plan is re-solved and compared with your normal plan.</p>
     <div class="presets" id="presets"></div>
-    <div class="grid2" style="margin-top:22px;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)">
-      <div class="card ctrl" id="custom">
-        <h3>Build your own</h3>
+    <div class="cols narrow-l">
+      <div class="blk ctrl" id="custom">
+        <h2>Build your own</h2>
         <label for="s-dem"><span class="row"><span>Demand, weeks 4 to 6</span><b id="s-dem-v"></b></span><input type="range" id="s-dem" min="0.7" max="1.5" step="0.05" value="1"></label>
-        <label for="s-milk"><span class="row"><span>Raw milk supply</span><b id="s-milk-v"></b></span><input type="range" id="s-milk" min="0.6" max="1.2" step="0.05" value="1"></label>
+        <label for="s-milk"><span class="row"><span>Raw material supply</span><b id="s-milk-v"></b></span><input type="range" id="s-milk" min="0.6" max="1.2" step="0.05" value="1"></label>
         <label for="s-line"><span class="row"><span>Line down</span></span><select id="s-line"><option value="">None</option><option value="A">Line A</option><option value="B">Line B</option><option value="C">Line C</option></select></label>
         <label for="s-wk"><span class="row"><span>Down in weeks</span><b id="s-wk-v"></b></span><input type="range" id="s-wk" min="1" max="6" step="1" value="2"></label>
         <label for="s-fuel"><span class="row"><span>Diesel and trucking rate</span><b id="s-fuel-v"></b></span><input type="range" id="s-fuel" min="0.8" max="1.8" step="0.05" value="1"></label>
-        <label for="s-plant"><span class="row"><span>Source offline</span></span><select id="s-plant"><option value="">None</option></select></label>
-        <button class="btn solid" id="s-run">Run scenario</button>
+        <label for="s-plant"><span class="row"><span>Plant offline</span></span><select id="s-plant"><option value="">None</option></select></label>
+        <button class="btn" id="s-run">Run scenario</button>
       </div>
-      <div class="card"><h3 id="cmp-t">Scenario against baseline</h3><div class="cmp" id="cmp"></div><div class="legend"><span><i style="background:var(--mute)"></i>Baseline</span><span><i style="background:var(--coral)"></i>Scenario, worse</span><span><i style="background:var(--g2)"></i>Scenario, better</span></div><h3 style="margin-top:22px">Plan changes the solver made</h3><ul class="dq" id="chg"></ul></div>
+      <div class="blk"><h2 id="cmp-t">Scenario against normal plan</h2><div class="cmp" id="cmp"></div><div class="legend"><span><i style="background:var(--mute)"></i>Normal plan</span><span><i style="background:var(--risk)"></i>Worse</span><span><i style="background:var(--acc)"></i>Better</span></div><h2 class="mt">What the solver changed</h2><ul class="dq" id="chg"></ul></div>
     </div>
-  </div>
+  </section>
 
-  <div class="pane" id="p-da">
-    <div class="card" id="setup"><h3>Company setup</h3>
-      <p class="mute" style="font-size:15px;margin-bottom:12px">Describe your own operation. Add or remove products, lines, plants, depots and purchased items, then apply. Everything is saved on this device; use Export company file to move it.</p>
-      <div class="ctrl" style="grid-template-columns:repeat(auto-fit,minmax(14em,1fr));display:grid;gap:12px;margin-bottom:14px">
+  <section class="pane" id="p-da" aria-label="Your data">
+    <h1 class="find">Your company</h1>
+    <p class="lede">Describe your own operation: products, lines, plants, depots and what you buy. Press Apply and every plan is re-solved. Saved in this browser only; export the company file to move it or keep a backup.</p>
+    <div class="blk" id="setup">
+      <div class="fields">
         <label for="co-name">Company name<input id="co-name" class="txt"></label>
         <label for="co-mat">Main raw material per week (litres or kg)<input type="number" id="co-mat" min="0"></label>
         <label for="co-store">Finished-goods storage (units)<input type="number" id="co-store" min="0"></label>
         <label for="co-truck">Truck capacity (units)<input type="number" id="co-truck" min="1"></label>
       </div>
       <div id="su-tables"></div>
-      <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn solid" id="su-apply">Apply company setup</button><button class="btn ghost" id="su-blank">Start a blank company</button><span class="status" id="su-msg" role="status"></span></div>
+      <div class="acts"><button class="btn" id="su-apply">Apply company setup</button><button class="btn quiet" id="su-blank">Start a blank company</button><span class="status" id="su-msg" role="status"></span></div>
     </div>
-    <div class="card" style="margin-top:22px"><h3>Weekly demand (units)</h3><div class="scroll"><table id="dem-ed"></table></div>
-      <details style="margin-top:14px"><summary>Paste demand from a spreadsheet</summary><p class="note">One row per product in the order shown above, six weekly numbers each, separated by commas or tabs. Copy straight from Excel.</p><textarea id="csv"></textarea><button class="btn solid" id="csv-go" style="margin-top:8px">Load demand</button> <span class="status" id="csv-msg"></span></details>
+    <div class="blk"><h2>Weekly demand (units)</h2><div class="scroll"><table id="dem-ed"></table></div>
+      <details><summary>Paste demand from Excel</summary><p class="note">One row per product in the order above, six weekly numbers each, separated by commas or tabs.</p><textarea id="csv"></textarea><button class="btn" id="csv-go">Load demand</button> <span class="status" id="csv-msg"></span></details>
     </div>
-    <div class="card" style="margin-top:22px"><h3>Lines</h3><div class="scroll"><table id="line-ed"></table></div></div>
-    <div class="card" style="margin-top:22px"><h3>Connections</h3><div class="conn">
-      <div><b>SAP S/4HANA</b><span class="mute">Sales orders, BOMs, routings</span></div>
-      <div><b>Oracle NetSuite</b><span class="mute">Inventory, purchase orders</span></div>
-      <div><b>Microsoft Dynamics 365</b><span class="mute">Production orders</span></div>
-      <div><b>Odoo</b><span class="mute">MRP and stock</span></div>
-      <div><b>WMS and TMS</b><span class="mute">Locations, fleet, lanes</span></div>
-      <div><b>Excel and CSV</b><span class="mute">Connected: sample dataset</span></div>
-    </div><p class="note">The command center runs on a sample dataset in your browser. Enterprise connectors are configured per client during onboarding.</p></div>
-    <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn solid" id="apply">Apply and re-optimize</button><button class="btn ghost" id="reset">Reset sample data</button><button class="btn ghost" id="x-co">Export company file</button><label class="btn ghost" for="i-co">Import company file</label><input type="file" id="i-co" accept=".json,application/json" hidden><span class="status" id="apply-msg" role="status"></span></div>
-  </div>
-</div></section>
+    <div class="blk"><h2>Lines</h2><div class="scroll"><table id="line-ed"></table></div></div>
+    <div class="acts sticky-acts"><button class="btn" id="apply">Apply and re-optimize</button><button class="btn quiet" id="reset">Reset sample data</button><button class="btn quiet" id="x-co">Export company file</button><label class="btn quiet" for="i-co">Import company file</label><input type="file" id="i-co" accept=".json,application/json" hidden><span class="status" id="apply-msg" role="status"></span></div>
+  </section>
 
-<section class="band dark" id="integrations"><div class="wrap closing">
-  <div><h2>Works on top of the systems you already run</h2><p class="mute" style="margin-top:14px;font-size:17px">HNTR AI reads from your existing stack and writes decisions back as orders and schedules. No rip-and-replace, and your planners stay in control of every approval.</p>
-  <div class="int"><span>SAP S/4HANA</span><span>Oracle</span><span>Microsoft Dynamics</span><span>Odoo</span><span>Warehouse management</span><span>Transport management</span><span>CRM</span><span>Excel</span></div></div>
-  <div class="card" style="background:#003a32;border-color:#0f5f52;color:#fff"><h3>Start with one decision</h3><p class="mute" style="margin:8px 0 16px">A pilot picks one decision family, connects the data it needs and runs the optimized plan beside your current one, so the saving is measured, not promised.</p><a class="btn" href="#app">Open the command center</a></div>
-</div></section>
-<footer class="band" style="padding-block:28px"><div class="wrap"><div><b style="color:#fff">HNTR AI</b> · Decision intelligence for operations</div><div>© 2026 HNTR AI. Figures in the command center use a sample company dataset.</div></div></footer>
+  <section class="pane" id="p-ab" aria-label="How it works">
+    <h1 class="find">The best plan your constraints allow, re-solved the moment anything changes.</h1>
+    <p class="lede">Most AI tools guess from patterns. A production plan either fits your lines, your raw material and your cold room, or it does not. HNTR AI writes your operation as a mathematical model and solves it, so every plan respects every limit and comes with its cost, its bottlenecks and its alternatives.</p>
+    <div class="board" aria-label="Capacity board">
+      <div class="board-head">
+        <dl class="board-figs">
+          <div><dt>6-week operating cost</dt><dd id="h-cost">–</dd><dd class="delta" id="h-dc"></dd></div>
+          <div><dt>Demand served</dt><dd id="h-fill">–</dd><dd class="delta" id="h-df"></dd></div>
+          <div><dt>Overtime</dt><dd id="h-ot">–</dd><dd class="delta" id="h-do"></dd></div>
+        </dl>
+        <div class="seg-ctl" role="group" aria-label="Disruption">
+          <button id="h-none" aria-pressed="true">Normal</button>
+          <button id="h-brk" aria-pressed="false">Line B down, weeks 3 and 4</button>
+          <button id="h-peak" aria-pressed="false">Ramadan +30%</button>
+        </div>
+      </div>
+      <div class="heat" id="h-heat"></div>
+      <p class="note" id="h-note"></p>
+    </div>
+    <div class="cols">
+      <div class="blk"><h2>How a plan is made</h2>
+        <ol class="steps">
+          <li><b>Your data.</b> Products, demand, line rates, plants, depots and suppliers. Type it, paste it from Excel, or tell Ask HNTR.</li>
+          <li><b>The model.</b> Every rule becomes a constraint: hours, overtime caps, raw material, storage, truck sizes, lead times.</li>
+          <li><b>The solver.</b> Linear and integer programming find the lowest-cost plan that breaks no constraint, in well under a second.</li>
+          <li><b>The decisions.</b> What to make on which line, how many trucks on each lane, what to order and when. Export to Excel.</li>
+          <li><b>Re-plan.</b> A line fails or demand jumps: ask what-if and the whole plan is solved again.</li>
+        </ol>
+      </div>
+      <div class="blk"><h2>Optimization, not prediction</h2>
+        <table class="vs"><thead><tr><th></th><th>Typical predictive AI</th><th>HNTR AI</th></tr></thead><tbody>
+          <tr><td>Same data twice</td><td>Different answers</td><td>Same plan</td></tr>
+          <tr><td>Capacity limits</td><td>Checked after, if at all</td><td>Enforced in the model</td></tr>
+          <tr><td>Is it the best?</td><td>No proof</td><td>Optimal, or within a stated gap</td></tr>
+          <tr><td>Why?</td><td>Hard to explain</td><td>Shows the constraint that costs money</td></tr>
+        </tbody></table>
+        <h2 class="mt">Ask HNTR</h2>
+        <p class="note big">The assistant runs gpt-oss-120b, an open-weight model, to understand your request in English or Arabic. It can change your data, run what-ifs, open pages and download plans. Every number it gives comes from the solver, not from the language model.</p>
+      </div>
+    </div>
+    <div class="blk"><h2>Planning areas</h2>
+      <dl class="fam">
+        <div><dt>Production</dt><dd>What to make, on which line, in which week, with how much overtime. <em>Live</em></dd></div>
+        <div><dt>Distribution</dt><dd>Which plant serves which depot and how many trucks on each lane. <em>Live</em></dd></div>
+        <div><dt>Purchasing</dt><dd>Order sizes, safety stock and reorder points by service level. <em>Live</em></dd></div>
+        <div><dt>Scheduling</dt><dd>Run order on each line to cut changeovers and cleaning time. <em>Next</em></dd></div>
+        <div><dt>Workforce</dt><dd>Shift patterns and crews matched to the plan. <em>Next</em></dd></div>
+        <div><dt>Network design</dt><dd>Where to add a line, a depot or a truck, and what it pays back. <em>Next</em></dd></div>
+      </dl>
+    </div>
+    <p class="note big">HNTR AI is free. It runs in your browser: your company data is saved on this device and is never uploaded, except the text of what you ask Ask HNTR.</p>
+  </section>
+</main>
+
+<aside class="ask" id="p-ai" aria-label="Ask HNTR">
+  <div class="ask-h"><h2>Ask HNTR</h2><span class="status" id="ai-mode">Connecting…</span><button class="x" id="ai-x" aria-label="Close Ask HNTR">Close</button></div>
+  <div id="ai-log" class="ailog" aria-live="polite"></div>
+  <div class="sugg" id="ai-sugg">
+    <button>What if Line B breaks down in weeks 3 and 4?</button>
+    <button>Add a product called Cheese 250g with 20,000 a week</button>
+    <button>Where is the bottleneck?</button>
+    <button dir="rtl">لو توريد اللبن الخام قل 20% يحصل إيه؟</button>
+  </div>
+  <form id="ai-form" class="aiform"><label for="ai-q" class="sr">Message</label><textarea id="ai-q" rows="2" autocomplete="off" placeholder="Ask or tell HNTR what to change. English or عربي."></textarea><button class="btn" id="ai-send">Send</button></form>
+</aside>
+</div>
+<footer class="foot"><span>HNTR AI · free planning for factories</span><span>© 2026 HNTR AI</span></footer>

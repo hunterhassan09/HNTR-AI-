@@ -43,10 +43,10 @@ function heat(el, prod, dark) {
   if (!prod.ok) { el.innerHTML = '<p>No feasible plan for these inputs.</p>'; return; }
   const head = '<div class="r"><div></div>' + D.weeks.map(w => `<div class="wk">${w}</div>`).join('') + '</div>';
   el.innerHTML = head + D.lines.map((l, i) => '<div class="r"><div class="lab">' + esc(dark ? l.name.split(' · ')[0] : l.name) + '</div>' + prod.util[i].map(u => {
-    if (!u.avail) return `<div class="c" style="background:${dark ? '#24463f' : 'var(--line)'};color:${dark ? '#b9d4cb' : 'var(--mute)'}"><b>Down</b><small>0 h</small></div>`;
+    if (!u.avail) return `<div class="c" style="background:var(--sub);color:var(--mute)"><b>Down</b><small>0 h</small></div>`;
     const r = u.used / u.cap, ot = u.used > u.cap + 0.5;
-    const bg = ot ? 'var(--coral)' : `color-mix(in srgb, var(--lime) ${Math.round(20 + r * 80)}%, ${dark ? '#003a32' : 'var(--bg)'})`;
-    const fg = ot || r > .45 || !dark ? '#0f1f1b' : '#e6f5c8';
+    const bg = ot ? 'var(--risk)' : `color-mix(in srgb, var(--heat) ${Math.round(6 + r * 62)}%, var(--bg))`;
+    const fg = ot || r > .62 ? '#fff' : 'var(--ink)';
     return `<div class="c" style="background:${bg};color:${fg}"><b>${Math.round(r * 100)}%</b><small>${Math.round(u.used)} h${ot ? ' incl. OT' : ''}</small></div>`;
   }).join('') + '</div>').join('');
 }
@@ -56,7 +56,7 @@ let heroBase = null;
 function hero(key) {
   ['none', 'brk', 'peak'].forEach(x => $('h-' + x).setAttribute('aria-pressed', x === key));
   const r = solveProduction(DATA0, HERO[key]); if (!heroBase) heroBase = r;
-  heat($('h-heat'), r, true);
+  heat($('h-heat'), r, false);
   $('h-cost').textContent = egp(r.opCost); $('h-fill').textContent = pct(r.fill); $('h-ot').textContent = n0(r.otH) + ' h';
   const d = (a, b, inv, f) => { const x = a - b; if (Math.abs(x) < 1e-6) return ''; const bad = inv ? x < 0 : x > 0; return `<span class="${bad ? 'up' : 'dn'}">${x > 0 ? '+' : '−'}${f(Math.abs(x))} vs normal</span>`; };
   $('h-dc').innerHTML = d(r.opCost, heroBase.opCost, false, egp); $('h-df').innerHTML = d(r.fill, heroBase.fill, true, v => (v * 100).toFixed(1) + ' pts'); $('h-do').innerHTML = d(r.otH, heroBase.otH, false, v => n0(v) + ' h');
@@ -70,7 +70,7 @@ function hero(key) {
 function decisions(R) {
   const out = [], P = D.products, { prod, dist, inv } = R;
   if (prod.ok) {
-    D.weeks.forEach((w, t) => P.forEach(p => { if (prod.unmet[t][p.id] > 50) out.push({ tag: 'Risk', cls: 't-risk', w: 0 + t, txt: `${w}: ${n0(prod.unmet[t][p.id])} units of ${p.name} cannot be supplied`, why: `Short on ${prod.util.some(r => r[t].used > r[t].cap + 0.5) ? 'line hours and ' : ''}raw milk; lost margin ${egp(prod.unmet[t][p.id] * p.margin)}` }); }));
+    D.weeks.forEach((w, t) => P.forEach(p => { if (prod.unmet[t][p.id] > 50) out.push({ tag: 'Risk', cls: 't-risk', w: 0 + t, txt: `${w}: ${n0(prod.unmet[t][p.id])} units of ${p.name} cannot be supplied`, why: `Short on ${prod.util.some(r => r[t].used > r[t].cap + 0.5) ? 'line hours and ' : ''}raw material; lost margin ${egp(prod.unmet[t][p.id] * p.margin)}` }); }));
     D.weeks.forEach((w, t) => D.lines.forEach(l => { const o = prod.ot[t][l.id]; if (o > 0.5) out.push({ tag: 'Overtime', cls: '', w: 10 + t, txt: `Approve ${o.toFixed(1)} h overtime on ${l.name.split(' · ')[0]} in ${w}`, why: `Costs ${egp(o * l.cost * 1.5)}; cheaper than losing sales` }); }));
     D.weeks.forEach((w, t) => P.forEach(p => { const i = prod.inv[t][p.id]; if (t < D.weeks.length - 1 && i > 4000 && prod.dem[t + 1][p.id] > prod.dem[t][p.id] * 1.02) out.push({ tag: 'Pre-build', cls: '', w: 20 + t, txt: `Build ${n0(i)} extra ${p.name} in ${w} for the ${D.weeks[t + 1]} peak`, why: `Holding cost ${egp(i * p.hold)} for one week` }); }));
     const t = 0; D.lines.forEach(l => { const h = Object.entries(prod.hours[t][l.id]).filter(e => e[1] > 0.5); if (h.length) out.push({ tag: 'Schedule', cls: '', w: 30, txt: `${D.weeks[0]} on ${l.name.split(' · ')[0]}: ` + h.map(([pid, v]) => `${P.find(p => p.id === pid).name} ${v.toFixed(1)} h`).join(', '), why: '' }); });
@@ -80,22 +80,31 @@ function decisions(R) {
   inv.filter(s => s.reorder).forEach(s => out.push({ tag: 'Buy', cls: 't-buy', w: 5, txt: `Raise a purchase order for ${n0(s.eoq)} ${s.name}`, why: `Stock ${n0(s.stock)} is below reorder point ${n0(s.rop)}` }));
   return out.sort((a, b) => a.w - b.w).slice(0, 12);
 }
-function dqHTML(list) { return list.length ? list.map(d => `<li><span class="tag ${d.cls}">${esc(d.tag)}</span><span>${esc(d.txt)}</span>${d.why ? `<small>${esc(d.why)}</small>` : ''}</li>`).join('') : '<li><span></span><span class="mute">Nothing to act on.</span></li>'; }
+function dqHTML(list) { return list.length ? list.map(d => `<li><span class="tag ${d.cls}">${esc(d.tag)}</span><span>${esc(d.txt)}</span>${d.why ? `<small>${esc(d.why)}</small>` : ''}</li>`).join('') : '<li class="empty"><span class="mute">Nothing to act on.</span></li>'; }
 // ---------- overview ----------
 function kpis(R) {
   const b = BASE, sameBase = R === BASE;
   const row = (label, v, bv, f, lowerBetter, fd) => { let d = '';
-    if (!sameBase && bv != null && Math.abs(v - bv) > 1e-6) { const x = v - bv, bad = lowerBetter ? x > 0 : x < 0; d = `<div class="delta ${bad ? 'up' : 'dn'}">${x > 0 ? '+' : '−'}${(fd || f)(Math.abs(x))} vs baseline</div>`; }
+    if (!sameBase && bv != null && Math.abs(v - bv) > 1e-6) { const x = v - bv, bad = lowerBetter ? x > 0 : x < 0; d = `<div class="delta ${bad ? 'up' : 'dn'}">${x > 0 ? '+' : '−'}${(fd || f)(Math.abs(x))} vs normal</div>`; }
     return `<div><div class="n">${f(v)}</div><div class="l">${label}</div>${d}</div>`; };
   const p = R.prod, d = R.dist, bp = b.prod, bd = b.dist, cash = R.inv.reduce((s, x) => s + x.avgVal, 0), bcash = b.inv.reduce((s, x) => s + x.avgVal, 0);
   $('kpis').innerHTML = (p.ok ? row('Operating cost, 6 weeks', p.opCost, bp.ok ? bp.opCost : null, egp, true) + row('Demand served', p.fill, bp.ok ? bp.fill : null, pct, false, v => (v * 100).toFixed(1) + ' pts') + row('Lost margin', p.lostVal, bp.ok ? bp.lostVal : null, egp, true) + row('Overtime hours', p.otH, bp.ok ? bp.otH : null, v => n0(v) + ' h', true) : '<div><div class="n">Infeasible</div><div class="l">Production plan</div></div>')
     + (d.ok ? row('Trucks per week', d.trucks, bd.ok ? bd.trucks : null, n0, true) + row('Distribution cost per week', d.cost, bd.ok ? bd.cost : null, egp, true) + (d.shortU > 0.5 || (bd.ok && bd.shortU > 0.5) ? row('Units short at depots', d.shortU, bd.ok ? bd.shortU : null, n0, true) : '') : '')
     + row('Cash in stock', cash, bcash, egp, true);
 }
+function ovTitle(R) {
+  const p = R.prod, d = R.dist, n = decisions(R).filter(x => x.tag !== 'Schedule' && x.tag !== 'Dispatch').length;
+  if (!p.ok) return 'No plan fits these inputs. Check demand, line hours and raw material under Your data.';
+  const short = d.ok && d.shortU > 0.5 ? `, but depots are ${n0(d.shortU)} units short` : '';
+  const head = p.fill > 0.9995 ? `Every order is covered for the next ${D.weeks.length} weeks${short}. Production and trucking cost ${egp(p.opCost + (d.ok ? d.cost * D.weeks.length : 0))} in total.`
+    : `${pct(p.fill)} of demand can be met; ${n0(D.weeks.reduce((s, w, t) => s + D.products.reduce((a, x) => a + (p.unmet[t][x.id] || 0), 0), 0))} units are out of reach${short}.`;
+  return head + (n ? ` ${n} decision${n > 1 ? 's' : ''} need${n > 1 ? '' : 's'} you.` : '');
+}
 function renderOverview(R) {
+  $('ov-title').textContent = ovTitle(R);
   kpis(R); $('dq').innerHTML = dqHTML(decisions(R));
   const mv = marginals(SC, R.prod), mx = Math.max(1e-9, ...mv.map(m => m.v));
-  $('mv').innerHTML = mv.map(m => `<div class="bar" style="grid-template-columns:minmax(7em,9em) minmax(0,1fr) 5.5em"><span>${esc(m.name)}</span><span class="t"><i style="width:${Math.max(0, m.v / mx * 100)}%;background:${m.v > 0.01 ? 'var(--g2)' : 'var(--line)'}"></i></span><span class="v">${m.v > 0.005 ? 'EGP ' + (m.v >= 100 ? n0(m.v) : m.v.toFixed(2)) : 'not binding'}</span></div>`).join('');
+  $('mv').innerHTML = mv.map(m => `<div class="bar" style="grid-template-columns:minmax(7em,9em) minmax(0,1fr) 6.5em"><span>${esc(m.name)}</span><span class="t"><i style="width:${Math.max(0, m.v / mx * 100)}%;background:${m.v > 0.01 ? 'var(--g2)' : 'var(--line)'}"></i></span><span class="v">${m.v > 0.005 ? 'EGP ' + (m.v >= 100 ? n0(m.v) : m.v.toFixed(2)) : 'not binding'}</span></div>`).join('');
   heat($('o-heat'), R.prod, false);
 }
 // ---------- production ----------
@@ -152,7 +161,7 @@ function renderPurch(R) {
 // ---------- scenarios ----------
 const BASE_SC = {};
 const PRESETS = [
-  { name: 'Baseline', d: 'Current plan with sample data', sc: BASE_SC },
+  { name: 'Baseline', d: 'Your plan with nothing changed', sc: BASE_SC },
   { name: 'Line B breakdown', d: 'Cup line out in weeks 3 and 4', sc: { avail: { B: [1, 1, 0, 0, 1, 1] } } },
   { name: 'Ramadan peak', d: 'Demand +30% in weeks 4 to 6', sc: { demandMult: [1, 1, 1, 1.3, 1.3, 1.3] } },
   { name: 'Milk shortage', d: 'Raw milk supply −15%', sc: { milkMult: 0.85 } },
@@ -161,7 +170,7 @@ const PRESETS = [
   { name: 'Supplier delays', d: 'Packaging lead times ×1.6', sc: { leadMult: 1.6 } }
 ];
 function setLeadSlider(sc) { $('lt').value = sc.leadMult ?? 1; }
-function renderPresets() { $('presets').innerHTML = PRESETS.map((p, i) => `<button class="preset" data-i="${i}" aria-pressed="${p.name === SCNAME}"><b>${esc(p.name)}</b><span>${esc(p.d)}</span></button>`).join(''); }
+function renderPresets() { $('presets').innerHTML = PRESETS.map((p, i) => `<button class="preset" data-i="${i}" aria-pressed="${p.name === SCNAME}"><b>${esc(p.name === 'Baseline' ? 'Normal plan' : p.name)}</b><span>${esc(p.d)}</span></button>`).join(''); }
 $('presets').addEventListener('click', e => { const b = e.target.closest('.preset'); if (!b) return; const p = PRESETS[+b.dataset.i]; setLeadSlider(p.sc); busy(() => apply(p.sc, p.name)); });
 function renderSourceOptions() { $('s-plant').innerHTML = '<option value="">None</option>'; D.sources.forEach(s => { const o = document.createElement('option'); o.value = s.id; o.textContent = s.name; $('s-plant').append(o); }); }
 renderSourceOptions();
@@ -183,7 +192,7 @@ function planChanges(R, b) {
   return ch;
 }
 function renderCompare(R) {
-  $('cmp-t').textContent = SCNAME === 'Baseline' ? 'Pick a scenario to compare with the baseline' : `${SCNAME} against baseline`;
+  $('cmp-t').textContent = SCNAME === 'Baseline' ? 'Pick a scenario to compare with your normal plan' : `${SCNAME} against normal plan`;
   const b = BASE, M = [
     ['Operating cost', x => x.prod.ok ? x.prod.opCost : NaN, egp, true], ['Lost margin', x => x.prod.ok ? x.prod.lostVal : NaN, egp, true],
     ['Demand served', x => x.prod.ok ? x.prod.fill : NaN, pct, false], ['Overtime hours', x => x.prod.ok ? x.prod.otH : NaN, v => n0(v) + ' h', true],
@@ -193,7 +202,7 @@ function renderCompare(R) {
     const worse = lower ? sv > bv + 1e-9 : sv < bv - 1e-9, same = Math.abs(sv - bv) < 1e-6 * Math.max(1, bv), col = same ? 'var(--mute)' : worse ? 'var(--coral)' : 'var(--g2)';
     return `<div class="r"><span>${name}</span><span class="trk"><span class="seg" style="left:${Math.min(X(bv), X(sv))}%;width:${Math.abs(X(sv) - X(bv))}%"></span><span class="p" style="left:${X(bv)}%;background:var(--mute)"></span><span class="p" style="left:${X(sv)}%;background:${col}"></span></span><span style="text-align:right;white-space:nowrap"><b>${fm(sv)}</b></span></div>`; }).join('');
   const ch = planChanges(R, b);
-  $('chg').innerHTML = SCNAME === 'Baseline' ? '<li><span></span><span class="mute">The baseline is the reference plan.</span></li>' : ch.length ? ch.slice(0, 12).map(c => `<li><span class="tag ${c.cls}">${esc(c.tag)}</span><span>${esc(c.txt)}</span></li>`).join('') + (ch.length > 12 ? `<li><span></span><span class="mute">and ${ch.length - 12} smaller changes</span></li>` : '') : '<li><span></span><span class="mute">The optimal plan did not need to change.</span></li>';
+  $('chg').innerHTML = SCNAME === 'Baseline' ? '<li class="empty"><span class="mute">Pick a scenario above, build your own, or ask HNTR a what-if.</span></li>' : ch.length ? ch.slice(0, 12).map(c => `<li><span class="tag ${c.cls}">${esc(c.tag)}</span><span>${esc(c.txt)}</span></li>`).join('') + (ch.length > 12 ? `<li><span></span><span class="mute">and ${ch.length - 12} smaller changes</span></li>` : '') : '<li><span></span><span class="mute">The optimal plan did not need to change.</span></li>';
 }
 // ---------- data editors ----------
 function renderEditors() {
@@ -318,13 +327,17 @@ $('i-co').addEventListener('change', async e => { const f = e.target.files[0]; i
 // ---------- orchestration ----------
 function renderAll() {
   renderOverview(CUR); renderProduction(CUR); renderDist(CUR); renderPurch(CUR); renderPresets(); renderCompare(CUR);
-  const p = CUR.prod, nm = SCNAME === 'Baseline' && EDITED ? 'Your data' : SCNAME; $('stat').textContent = `${nm} · ${(p.vars || 0) + (CUR.dist.vars || 0)} decision variables · solved in ${CUR.ms.toFixed(0)} ms`;
+  const p = CUR.prod, nm = SCNAME === 'Baseline' ? (EDITED ? 'Your data' : 'Normal plan') : SCNAME; $('scen-back').hidden = SCNAME === 'Baseline'; $('stat').textContent = `${nm} · ${(p.vars || 0) + (CUR.dist.vars || 0)} decision variables · solved in ${CUR.ms.toFixed(0)} ms`;
 }
 function apply(sc, name) { SC = sc; SCNAME = name; CUR = sc === BASE_SC ? BASE : runAll(sc); renderAll(); }
 function rebase() { BASE = runAll(BASE_SC); apply(SC, SCNAME); }
 $('resolve').addEventListener('click', () => busy(rebase));
+$('scen-back').addEventListener('click', () => busy(() => apply(BASE_SC, 'Baseline')));
+document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) { const b = document.querySelector(`.tabs [data-t="${g.dataset.go}"]`); if (b) b.click(); } });
+try { if (localStorage.getItem('hntr-intro-off')) $('intro').hidden = true; } catch (e) {}
+$('intro-x').addEventListener('click', () => { $('intro').hidden = true; try { localStorage.setItem('hntr-intro-off', '1'); } catch (e) {} });
 document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
   document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
-  document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 'p-' + b.dataset.t)); if (b.dataset.t === 'di') drawNet(); });
+  document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 'p-' + b.dataset.t)); if (b.dataset.t === 'di') drawNet(); window.scrollTo({ top: 0 }); });
 hero('none'); renderEditors(); renderSetup(); coLine(); rebase(); if (EDITED) $('apply-msg').textContent = 'Showing your saved data from this device.';
 }

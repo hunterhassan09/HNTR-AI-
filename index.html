@@ -3,386 +3,427 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HNTR AI · Decision intelligence for operations</title>
-<meta name="description" content="HNTR AI uses mathematical optimization to decide what to produce, where to ship and what to buy, and re-plans in seconds when anything changes.">
+<title>HNTR AI · Free production, distribution and purchasing planner</title>
+<meta name="description" content="Free planner for factories. HNTR AI uses mathematical optimization to decide what to produce, where to ship and what to buy, and re-plans in seconds when anything changes.">
 <meta property="og:title" content="HNTR AI · Decision intelligence for operations">
 <meta property="og:description" content="Optimal production, distribution and purchasing plans, recalculated the moment anything changes.">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#00463c">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2300463c'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23e6f5c8' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23ff6f59'/%3E%3Cpath d='M16 3v7M16 22v7M3 16h7M22 16h7' stroke='%23e6f5c8' stroke-width='2.5'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0b5d4b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b5d4b'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23ffffff' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23ff7a63'/%3E%3Cpath d='M16 3v7M16 22v7M3 16h7M22 16h7' stroke='%23ffffff' stroke-width='2.5'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* VOICE work: an operations product, confident and exact, no hype
-   IDEA a plant control-room board: lines, weeks and lanes as a live grid the solver repaints
-   PICTURE the capacity board (lines x weeks) re-solving when a line fails; in the app, flow network + plan bars
-   COLOUR deep green #00463c fields, white, lime-white #e6f5c8 for the optimum, coral #ff6f59 for trouble
-   TYPE Inter Tight 700 display + Inter text
-   LAYOUT hero band: title across top, live board full width beneath; app: tab rail on top, panels in 2 columns, stack below 600 */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1613);--ink:light-dark(#0f1f1b,#e8f0ec);--mute:light-dark(#53635e,#9db0a8);--line:light-dark(#dfe6e3,#22332e);--panel:light-dark(#f4f7f5,#12211d);--g:#00463c;--g2:light-dark(#0b6b59,#5fbf9f);--lime:#e6f5c8;--coral:#ff6f59;--gold:#c9a86a}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* HNTR AI. A planner's working surface, not a landing page.
+   Neutral paper and ink, one deep-green accent for "solved/better", coral only for risk.
+   Grouping by rules and whitespace; one 6px radius everywhere; numbers in Geist Mono. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0e1110);--sub:light-dark(#f5f6f5,#151917);--ink:light-dark(#121614,#e9ecea);--mute:light-dark(#5d6763,#97a29d);
+  --line:light-dark(#e3e6e4,#252b28);--line2:light-dark(#cfd4d1,#343b37);
+  --acc:light-dark(#0b5d4b,#4fb896);--acc-ink:light-dark(#ffffff,#07130f);--acc-weak:light-dark(#e6f0ec,#14291f);
+  --risk:light-dark(#d9482f,#ff7a63);--risk-weak:light-dark(#fbe9e5,#3a1c16);
+  --heat:light-dark(#0b5d4b,#4fb896);--r:6px;--top:56px;--askw:400px;
+  --g2:var(--acc);--coral:var(--risk);--panel:var(--sub);--g:var(--acc)}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px;scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;margin:0}
-h1{font-size:clamp(36px,5.4vw,60px);font-weight:700}
-h2{font-size:clamp(28px,3.4vw,42px);font-weight:700}
-h3{font-size:20px;font-weight:700;line-height:1.2}
-p{margin:0}
+html{scroll-padding-top:calc(var(--top) + 12px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-weight:600;letter-spacing:-.015em;text-wrap:balance}
 a{color:inherit}
-.wrap{max-width:1240px;margin:0 auto}
-.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
-.dark{background:var(--g);color:#fff}
-.dark .mute{color:#b9d4cb}
-.mute{color:var(--mute)}
-nav{position:sticky;top:0;z-index:20;background:var(--g);color:#fff;border-bottom:1px solid #0e5a4d}
-nav .wrap{display:flex;align-items:center;gap:22px;flex-wrap:wrap;padding:10px max(5vw,16px)}
-.logo{display:flex;align-items:center;gap:10px;font:700 21px "Inter Tight",sans-serif;text-decoration:none;letter-spacing:-.01em}
-.logo svg{width:30px;height:30px}
-nav .links{display:flex;gap:18px;flex-wrap:wrap;margin-left:auto;font-size:15px}
-nav .links a{text-decoration:none;color:#d6e9e2}
-nav .links a:hover{color:#fff}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid transparent;font:600 15px Inter,sans-serif;cursor:pointer;text-decoration:none;background:var(--lime);color:var(--g)}
-.btn:hover{filter:brightness(.96)}
-.btn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
-.btn.ghost{background:transparent;color:inherit;border-color:currentColor}
-.btn.solid{background:var(--g);color:#fff}
-.btn.warn{background:var(--coral);color:#2a0d07}
-.hero-top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
-.hero-top p{font-size:18px;max-width:58ch}
-.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
-.board{margin-top:clamp(24px,3vw,40px);background:#003a32;border:1px solid #0f5f52;border-radius:14px;padding:clamp(14px,2vw,24px)}
-.board-head{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin-bottom:14px}
-.board-figs{display:flex;gap:28px;flex-wrap:wrap}
-.fig-n{font:700 clamp(24px,3vw,34px) "Inter Tight",sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
-.fig-l{font-size:13px;color:#b9d4cb}
-.delta{font-size:13px;font-weight:600;white-space:nowrap}
-.up{color:var(--coral)}.dn{color:#9fe0b6}
-.app .up{color:#d2402a}.app .dn{color:var(--g2)}
-.heat{display:grid;gap:4px}
-.heat .r{display:grid;grid-template-columns:minmax(90px,150px) repeat(6,minmax(0,1fr));gap:4px;align-items:stretch}
-.heat .lab{font-size:13px;display:flex;align-items:center}
-.heat .c{border-radius:6px;padding:8px 6px;min-height:52px;font-size:13px;font-variant-numeric:tabular-nums;display:flex;flex-direction:column;justify-content:space-between;transition:background .5s}
-.heat .c b{font-size:15px}
-.heat .wk{font-size:13px;text-align:center;opacity:.8}
-.toggle{display:flex;gap:8px;flex-wrap:wrap}
-.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #5d9a8c;background:transparent;color:inherit;font:500 14px Inter,sans-serif;cursor:pointer}
-.chip[aria-pressed=true]{background:var(--coral);border-color:var(--coral);color:#2a0d07}
-.app .chip{border-color:var(--line)}
-.app .chip[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}
-.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px)}
-.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:28px}
-.vs>div{padding:22px}
-.vs>div+div{background:var(--g);color:#fff}
-.vs ul{margin:12px 0 0;padding-left:18px}.vs li{margin:6px 0}
-.route{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-top:30px;position:relative}
-.stop{padding:0 14px 0 0;position:relative}
-.stop .dot{width:22px;height:22px;border-radius:50%;background:var(--g);border:5px solid var(--lime);position:relative;z-index:1;margin-bottom:12px}
-.stop::before{content:"";position:absolute;top:9px;left:0;right:0;height:4px;background:var(--g)}
-.stop:last-child::before{right:auto;width:22px}
-.stop p{font-size:15px;color:var(--mute);margin-top:6px}
-.fam{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:28px}
-.fam>div{background:var(--bg);padding:18px}
-.fam p{font-size:15px;color:var(--mute);margin-top:6px}
-.fam .live{font-size:13px;font-weight:600;color:var(--g2);margin-top:10px}
-.int{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
-.int span{border:1px solid #2f7a6b;border-radius:8px;padding:8px 14px;font-size:15px}
-/* app */
-.app{background:var(--bg)}
-.apphead{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:end;justify-content:space-between}
-.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:22px 0 0}
-.tabs button{min-height:44px;padding:0 16px;border:0;background:none;color:var(--mute);font:600 15px Inter,sans-serif;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
-.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--g2)}
+button{font:inherit;color:inherit}
+.num,.kpis .n,td,th,.status,.heat .c,.bar .v,dd{font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:30;height:var(--top);display:flex;align-items:center;gap:20px;padding:0 20px;background:var(--bg);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:16px;text-decoration:none;letter-spacing:-.01em;color:var(--acc);flex:none}
+.logo span{color:var(--ink)}
+.logo svg{width:24px;height:24px}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;align-self:stretch}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:0;background:none;padding:0 12px;color:var(--mute);font-weight:500;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.top-r{margin-left:auto;display:flex;align-items:center;gap:14px;flex:none}
+.free{font-size:13px;color:var(--mute)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 14px;border-radius:var(--r);border:1px solid var(--acc);background:var(--acc);color:var(--acc-ink);font-weight:500;font-size:14px;cursor:pointer;text-decoration:none;white-space:nowrap;transition:transform .08s}
+.btn:active{transform:translateY(1px)}
+.btn.quiet,.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line2)}
+.btn.quiet:hover,.btn.ghost:hover{border-color:var(--ink)}
+.btn:disabled{opacity:.55;cursor:progress}
+.lnk{border:0;background:none;padding:0;color:var(--acc);text-decoration:underline;text-underline-offset:2px;cursor:pointer;font-weight:500}
+.x{border:0;background:none;color:var(--mute);font-size:13px;cursor:pointer;padding:6px 4px;flex:none}
+.x:hover{color:var(--ink)}
+
+/* shell */
+.shell{display:grid;grid-template-columns:minmax(0,1fr) var(--askw);min-height:calc(100dvh - var(--top))}
+body.ai-closed .shell{grid-template-columns:minmax(0,1fr) 0}
+main{padding:20px clamp(16px,3vw,40px) 64px;max-width:1280px;width:100%;margin:0 auto}
+.intro{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;padding:12px 14px;background:var(--acc-weak);border-radius:var(--r);margin-bottom:18px;font-size:14px}
+.intro p{max-width:96ch}
+.ctx{display:flex;justify-content:space-between;align-items:flex-end;gap:12px 20px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.co{font-weight:500}
+.ctx-r{display:flex;gap:8px}
+.status{font-size:12.5px;color:var(--mute)}
 .pane{display:none;padding-top:22px}
 .pane.on{display:block}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:10px}
-.kpis>div{background:var(--bg);padding:14px 16px;border:1px solid var(--line);border-radius:10px}
-.kpis .n{font:700 clamp(22px,2.4vw,28px) "Inter Tight",sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
-.kpis .l{font-size:13px;color:var(--mute)}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
-.card h3{margin-bottom:12px}
-.stack2{display:grid;gap:18px}
-.dq{list-style:none;margin:0;padding:0}
-.dq li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:10px 0;border-top:1px solid var(--line)}
-.dq li:first-child{border-top:0}
-.tag{font-size:12px;font-weight:600;padding:3px 8px;border-radius:6px;background:var(--g);color:#fff;align-self:start;white-space:nowrap}
-.tag.t-risk{background:var(--coral);color:#2a0d07}.tag.t-buy{background:var(--gold);color:#241a05}.tag.t-ship{background:#2f6f8f}
-.dq small{grid-column:2;color:var(--mute);font-size:13px}
-.bars{display:grid;gap:8px}
-.bar{display:grid;grid-template-columns:3.2em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:13px}
-.bar .t{position:relative;height:24px;background:color-mix(in srgb,var(--line) 60%,transparent);border-radius:4px;display:flex;overflow:hidden}
-.bar .t i{display:block;height:100%}
-.bar .dm{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
-.bar .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:10px}
-.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-.scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-th:first-child,td:first-child{text-align:left}
-th{font-weight:600;color:var(--mute);font-size:13px}
-td.bad{color:#d2402a;font-weight:600}
-.ok{color:var(--g2);font-weight:600}
-.fig{position:relative;min-height:360px}
-.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-svg text{paint-order:stroke;stroke:var(--panel);stroke-width:4px;fill:var(--ink);font:13px Inter,sans-serif}
-.ctrl{display:grid;gap:14px}
-.ctrl label{display:grid;gap:4px;font-size:14px;font-weight:500}
-.ctrl .row{display:flex;justify-content:space-between;gap:10px}
-input[type=range]{width:100%;accent-color:var(--g2);height:28px}
-input[type=number],select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
-input[type=number]{width:7.5em;text-align:right}
-textarea{width:100%;min-height:130px;font:14px/1.5 ui-monospace,monospace}
-.presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:10px}
-.preset{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;cursor:pointer;color:var(--ink);font:inherit;min-height:44px}
-.preset b{display:block;font-size:15px}
-.preset span{font-size:13px;color:var(--mute)}
-.preset[aria-pressed=true]{border-color:var(--g2);box-shadow:inset 0 0 0 2px var(--g2)}
-.cmp{display:grid;gap:10px}
-.cmp .r{display:grid;grid-template-columns:minmax(8em,12em) minmax(0,1fr) 7em;gap:12px;align-items:center;font-size:14px}
-.cmp .trk{position:relative;height:22px}
-.cmp .trk::before{content:"";position:absolute;left:0;right:0;top:10px;height:2px;background:var(--line)}
-.cmp .seg{position:absolute;top:9px;height:4px;background:var(--mute)}
-.cmp .p{position:absolute;top:4px;width:14px;height:14px;border-radius:50%;margin-left:-7px}
-.status{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
-.conn{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:10px}
-.conn div{border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px}
-.conn b{display:block}
+.find{font-size:clamp(22px,2.4vw,30px);line-height:1.2;max-width:34ch;margin-bottom:18px}
+.lede{color:var(--mute);max-width:72ch;margin:-8px 0 20px;font-size:15.5px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 40px}
+.cols.wide-l{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+.cols.narrow-l{grid-template-columns:minmax(0,.75fr) minmax(0,1.6fr)}
+.blk{padding:18px 0 22px;border-top:1px solid var(--line)}
+.cols>.blk,.cols>div>.blk:first-child{border-top-color:var(--line)}
+.blk h2,.ask h2{font-size:14px;font-weight:600;margin-bottom:12px}
+h2.mt{margin-top:22px}
 .note{font-size:13px;color:var(--mute);margin-top:10px}
-.closing{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:center}
-.aihead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
-.ailog{height:min(52vh,460px);overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:4px 2px}
-.msg{max-width:92%;padding:10px 14px;border-radius:12px;font-size:15px;line-height:1.5}
-.msg p{margin:0 0 6px}.msg ul{margin:4px 0 6px;padding-inline-start:18px}.msg li{margin:2px 0}
-.msg.me{align-self:flex-end;background:var(--g);color:#fff}
-.msg.ai{align-self:flex-start;background:var(--bg);border:1px solid var(--line)}
-.msg .meta{font-size:12px;color:var(--mute);margin-top:4px}
-.msg details{font-size:14px;margin-top:6px}.msg .apply{margin-top:8px}
-.aiform{display:flex;gap:8px}.aiform input{flex:1;font:16px Inter,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--g2);transition:width .3s}
-.bad-in{border-color:#d2402a!important;box-shadow:0 0 0 2px color-mix(in srgb,#d2402a 30%,transparent)}
-body.busy,body.busy *{cursor:progress!important}
-.btn:disabled{opacity:.6;cursor:progress}
-.exp{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
-.exp .btn{min-height:40px;font-size:14px}
-.txt,.su input[type=text]{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;min-width:10em}
-.su h4{margin:16px 0 6px;font:600 15px Inter,sans-serif}
+.note.big{font-size:14.5px;max-width:70ch}
+.mute{color:var(--mute)}
+
+/* kpis */
+.kpis{display:flex;flex-wrap:wrap;overflow:hidden;border-top:1px solid var(--line);margin-bottom:22px}
+.kpis>div{flex:1 1 9.5em;padding:14px 16px;margin-left:-1px;border-left:1px solid var(--line);border-bottom:1px solid var(--line)}
+.kpis .n{font:500 clamp(19px,1.9vw,24px) "Geist Mono",ui-monospace,monospace;letter-spacing:-.03em;white-space:nowrap}
+.kpis .l{font-size:12.5px;color:var(--mute);margin-top:2px}
+.delta{font-size:12.5px;font-weight:500;white-space:nowrap;margin-top:2px}
+.up{color:var(--risk)}.dn{color:var(--acc)}
+
+/* decision list */
+.dq{list-style:none;margin:0;padding:0}
+.dq li{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:2px 12px;padding:9px 0;border-top:1px solid var(--line);font-size:14.5px}
+.dq li:first-child{border-top:0;padding-top:0}
+.tag{font-size:11.5px;font-weight:600;color:var(--mute);text-transform:none;align-self:start;padding-top:2px;white-space:nowrap}
+.tag.t-risk{color:var(--risk)}
+.dq li.empty{display:block}
+.dq small{grid-column:2;color:var(--mute);font-size:12.5px}
+
+/* bars */
+.bars{display:grid;gap:7px}
+.bar{display:grid;grid-template-columns:3.2em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:13px}
+.bar .t{position:relative;height:18px;background:var(--sub);border-radius:3px;display:flex;overflow:hidden}
+.bar .t i{display:block;height:100%}
+.bar .dm{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink)}
+.bar .v{text-align:right;white-space:nowrap;font-family:"Geist Mono",monospace;font-size:12.5px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+
+/* heat */
+.heat{display:grid;gap:3px}
+.heat .r{display:grid;grid-template-columns:minmax(80px,140px) repeat(6,minmax(0,1fr));gap:3px}
+.heat .lab{font-size:13px;display:flex;align-items:center}
+.heat .c{border-radius:3px;padding:6px;min-height:46px;font-size:12px;display:flex;flex-direction:column;justify-content:space-between;transition:background .4s}
+.heat .c b{font:500 13px "Geist Mono",monospace}
+.heat .wk{font-size:12px;color:var(--mute);text-align:center}
+
+/* tables */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+th{font-weight:500;color:var(--mute);font-size:12.5px}
+td.bad{color:var(--risk);font-weight:600}
+.ok{color:var(--acc);font-weight:600}
+table.vs td,table.vs th{white-space:normal;text-align:left;vertical-align:top}
+table.vs td:last-child{color:var(--acc);font-weight:500}
+
+/* forms */
+.ctrl{display:grid;gap:14px;align-content:start}
+.ctrl label,.fields label{display:grid;gap:4px;font-size:13.5px;font-weight:500}
+.ctrl .row{display:flex;justify-content:space-between;gap:10px}
+.ctrl .row b{font:500 13px "Geist Mono",monospace}
+input[type=range]{width:100%;accent-color:var(--acc);height:24px}
+input[type=number],select,textarea,.txt,.su input[type=text]{font:15px Geist,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line2);border-radius:var(--r);padding:6px 8px}
+input[type=number]{width:7.5em;text-align:right;font-family:"Geist Mono",monospace;font-size:14px}
+textarea{width:100%;min-height:120px;font:13px/1.5 "Geist Mono",monospace}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:12px;margin-bottom:8px}
+.txt{min-width:10em}
+details{margin-top:12px}summary{cursor:pointer;font-size:14px;font-weight:500}
+details .btn{margin-top:8px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.sticky-acts{position:sticky;bottom:0;background:var(--bg);padding:12px 0;border-top:1px solid var(--line);z-index:2}
+.bad-in{border-color:var(--risk)!important;box-shadow:0 0 0 2px var(--risk-weak)}
+.su h4{margin:18px 0 6px;font-size:13.5px;font-weight:600}
 .su input[type=number]{width:6.5em}
-.su .rm{min-height:36px;min-width:36px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer;font-size:16px}
-.su .add{margin-top:6px;min-height:38px;font-size:14px}
-footer{background:#00332b;color:#b9d4cb;font-size:14px}
-footer .wrap{display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between}
-@media(max-width:900px){.fam{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-top,.closing{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:720px){.grid2,.vs{grid-template-columns:minmax(0,1fr)}.route{grid-template-columns:minmax(0,1fr);gap:18px}.stop::before{display:none}nav .links a:not(#nav-ai){display:none}nav .links{margin-left:0}}
-@media(max-width:600px){.fam{grid-template-columns:minmax(0,1fr)}.heat .r{grid-template-columns:64px repeat(6,minmax(0,1fr));gap:3px}.heat .c{padding:5px 3px;min-height:44px;font-size:12px}.heat .c small{display:none}.heat .c b{font-size:12px;letter-spacing:-.02em}.cmp .r{grid-template-columns:minmax(0,1fr) 6em}.cmp .trk{grid-column:1/-1;grid-row:2}table{font-size:13px}th,td{padding:6px 5px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.heat .c{transition:none}}
+.su .rm{min-height:30px;min-width:30px;border:1px solid var(--line2);background:var(--bg);border-radius:var(--r);cursor:pointer}
+.su .add{margin-top:6px}
+.cash{padding-top:12px;border-top:1px solid var(--line)}
+.cash .num{font:500 24px "Geist Mono",monospace;letter-spacing:-.03em}
+.exp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:16px;border-top:1px solid var(--line)}
+.exp-l{font-size:13px;color:var(--mute);margin-right:4px}
+
+/* what-if */
+.presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));border-top:1px solid var(--line);margin-bottom:8px}
+.preset{text-align:left;background:none;border:0;border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:12px 14px;cursor:pointer;min-height:44px}
+.preset b{display:block;font-size:14px;font-weight:600}
+.preset span{font-size:12.5px;color:var(--mute)}
+.preset:hover b{color:var(--acc)}
+.preset[aria-pressed=true]{box-shadow:inset 0 -2px 0 var(--acc)}
+.preset[aria-pressed=true] b{color:var(--acc)}
+.cmp{display:grid;gap:10px}
+.cmp .r{display:grid;grid-template-columns:minmax(8em,12em) minmax(0,1fr) 7em;gap:12px;align-items:center;font-size:13.5px}
+.cmp .r b{font:500 13px "Geist Mono",monospace}
+.cmp .trk{position:relative;height:20px}
+.cmp .trk::before{content:"";position:absolute;left:0;right:0;top:9px;height:2px;background:var(--line)}
+.cmp .seg{position:absolute;top:8px;height:4px;background:var(--line2)}
+.cmp .p{position:absolute;top:4px;width:12px;height:12px;border-radius:50%;margin-left:-6px}
+
+/* distribution */
+.fig{position:relative;min-height:380px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;fill:var(--ink);font:12.5px Geist,sans-serif}
+
+/* about */
+.board{border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:8px}
+.board-head{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;justify-content:space-between;margin-bottom:14px}
+.board-figs{display:flex;gap:28px;flex-wrap:wrap;margin:0}
+.board-figs dt{font-size:12.5px;color:var(--mute)}
+.board-figs dd{margin:0}
+.board-figs dd:nth-of-type(1){font:500 22px "Geist Mono",monospace;letter-spacing:-.03em}
+.seg-ctl{display:flex;border:1px solid var(--line2);border-radius:var(--r);overflow:hidden;flex-wrap:wrap}
+.seg-ctl button{border:0;background:none;padding:7px 12px;font-size:13px;cursor:pointer;color:var(--mute)}
+.seg-ctl button+button{border-left:1px solid var(--line2)}
+.seg-ctl button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.steps{margin:0;padding-left:1.3em;display:grid;gap:10px;font-size:14.5px}
+.steps b{font-weight:600}
+.fam{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 32px;margin:0}
+.fam dt{font-weight:600;font-size:14.5px}
+.fam dd{margin:2px 0 0;color:var(--mute);font-size:13.5px}
+.fam em{font-style:normal;font-size:12px;font-weight:600;color:var(--acc);margin-left:4px}
+
+/* ask panel */
+.ask{position:sticky;top:var(--top);height:calc(100dvh - var(--top));display:flex;flex-direction:column;border-left:1px solid var(--line);background:var(--sub);overflow:hidden}
+body.ai-closed .ask{display:none}
+.ask-h{display:flex;align-items:baseline;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+.ask-h h2{margin:0;font-size:15px}
+.ask-h .x{margin-left:auto}
+.ailog{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:14px}
+.msg{font-size:14px;line-height:1.5;max-width:100%}
+.msg p{margin:0 0 6px}.msg ul{margin:4px 0 6px;padding-inline-start:18px}.msg li{margin:2px 0}
+.msg.me{align-self:flex-end;background:var(--ink);color:var(--bg);padding:8px 12px;border-radius:var(--r);max-width:88%}
+.msg.ai{align-self:stretch}
+.msg .meta{font-size:11.5px;color:var(--mute);margin-top:2px}
+.msg details{font-size:13px;margin-top:4px}
+.sugg{display:flex;flex-direction:column;gap:0;padding:0 16px;border-top:1px solid var(--line)}
+.sugg button{text-align:start;border:0;border-bottom:1px solid var(--line);background:none;padding:8px 0;font-size:13px;color:var(--mute);cursor:pointer}
+.sugg button:hover{color:var(--acc)}
+.sugg button:last-child{border-bottom:0}
+body.chatted .sugg{display:none}
+.aiform{display:flex;gap:8px;align-items:flex-end;padding:12px 16px 16px;border-top:1px solid var(--line);background:var(--bg)}
+.aiform textarea{flex:1;min-height:44px;max-height:140px;resize:none;font:14.5px/1.4 Geist,sans-serif;padding:10px 12px}
+body.asking #ai-send{opacity:.55}
+body.busy,body.busy *{cursor:progress!important}
+
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px clamp(16px,3vw,40px);border-top:1px solid var(--line);font-size:12.5px;color:var(--mute)}
+
+@media(max-width:1180px){
+  .shell,body.ai-closed .shell{grid-template-columns:minmax(0,1fr)}
+  .ask{display:none;position:fixed;top:var(--top);right:0;bottom:0;height:auto;width:min(440px,100vw);z-index:40;box-shadow:-12px 0 32px -16px rgb(0 0 0 / .25)}
+  body.ai-open .ask{display:flex}
+  body.ai-closed .ask{display:none}
+}
+@media(max-width:820px){
+  .cols,.cols.wide-l,.cols.narrow-l{grid-template-columns:minmax(0,1fr)}
+  .fam{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .top{gap:10px;padding:0 12px}.free{display:none}.logo span{display:none}
+  :root{--top:96px}
+  .top{height:auto;flex-wrap:wrap;padding-top:8px;row-gap:4px}
+  .tabs{order:3;width:calc(100% + 24px);margin:0 -12px;padding:0 4px;height:44px;border-top:1px solid var(--line)}
+  .kpis>div{flex-basis:40%}
+  .dq li{grid-template-columns:minmax(0,1fr)}.dq small{grid-column:1}
+}
+@media(max-width:600px){
+  .ask{top:0;width:100vw;z-index:50}
+  .fam{grid-template-columns:minmax(0,1fr)}
+  .heat .r{grid-template-columns:56px repeat(6,minmax(0,1fr));gap:2px}.heat .c{padding:4px 2px;min-height:40px}.heat .c small{display:none}.heat .c b{font-size:11.5px}
+  .cmp .r{grid-template-columns:minmax(0,1fr) 6em}.cmp .trk{grid-column:1/-1;grid-row:2}
+  th,td{padding:6px 6px}
+  .find{font-size:21px}
+}
+@media(prefers-reduced-motion:reduce){.heat .c{transition:none}}
 </style>
 </head>
 <body>
-<nav><div class="wrap">
-  <a class="logo" href="#top" aria-label="HNTR AI home"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="none" stroke="#e6f5c8" stroke-width="2.5"/><circle cx="16" cy="16" r="3.5" fill="#ff6f59"/><path d="M16 1v8M16 23v8M1 16h8M23 16h8" stroke="#e6f5c8" stroke-width="2.5"/></svg>HNTR AI</a>
-  <div class="links"><a href="#app" id="nav-ai">Ask HNTR AI</a><a href="#why">Why optimization</a><a href="#how">How it works</a><a href="#decisions">Decisions</a><a href="#integrations">Integrations</a></div>
-  <a class="btn" href="#app">Open command center</a>
-</div></nav>
-
-<header class="band dark" id="top"><div class="wrap">
-  <div class="hero-top">
-    <div>
-      <h1>The exact best plan for your plant, recalculated the moment anything changes.</h1>
-    </div>
-    <div>
-      <p class="mute">HNTR AI is a decision intelligence platform. It reads live data from your ERP and warehouse systems, then uses mathematical optimization to decide what to produce, where to ship and what to buy, with proof that no cheaper feasible plan exists.</p>
-      <div class="cta"><a class="btn" href="#app">Try it live</a><a class="btn ghost" href="#how">See how it works</a></div>
-    </div>
-  </div>
-  <div class="board" aria-label="Live capacity board">
-    <div class="board-head">
-      <div class="board-figs">
-        <div><div class="fig-n" id="h-cost">–</div><div class="fig-l">6-week operating cost</div><div class="delta" id="h-dc"></div></div>
-        <div><div class="fig-n" id="h-fill">–</div><div class="fig-l">Demand served</div><div class="delta" id="h-df"></div></div>
-        <div><div class="fig-n" id="h-ot">–</div><div class="fig-l">Overtime hours</div><div class="delta" id="h-do"></div></div>
-      </div>
-      <div class="toggle" role="group" aria-label="Disruption">
-        <button class="chip" id="h-none" aria-pressed="true">Normal week</button>
-        <button class="chip" id="h-brk" aria-pressed="false">Line B breaks down, weeks 3 and 4</button>
-        <button class="chip" id="h-peak" aria-pressed="false">Ramadan peak +30%</button>
-      </div>
-    </div>
-    <div class="heat" id="h-heat"></div>
-    <p class="fig-l" style="margin-top:12px" id="h-note">Line hours used against capacity, solved live in your browser. Sample dairy plant data.</p>
-  </div>
-</div></header>
-
-<section class="band" id="why"><div class="wrap">
-  <div class="grid2">
-    <h2>Prediction tells you what might happen. Optimization tells you what to do about it.</h2>
-    <p class="mute" style="font-size:18px">Most AI tools guess from patterns and hand you a suggestion with a confidence score. Operations decisions don't work like that: a production plan either fits the lines, the milk and the cold room, or it doesn't. HNTR AI writes your operation as a mathematical model and solves it, so every plan respects every constraint and comes with its cost, its bottlenecks and its alternatives.</p>
-  </div>
-  <div class="vs">
-    <div><h3>Typical predictive AI</h3><ul><li>Probabilistic answers, different each run</li><li>Constraints checked after the fact, if at all</li><li>One recommendation, no proof it is the best</li><li>Hard to explain to a plant manager</li></ul></div>
-    <div><h3>HNTR AI decision engine</h3><ul><li>Deterministic: same data, same plan</li><li>Every capacity, supply and storage limit enforced</li><li>Optimal, or within a stated gap of the proven bound</li><li>Shows which constraint costs you money, and how much</li></ul></div>
-  </div>
-</div></section>
-
-<section class="band" id="how" style="background:var(--panel)"><div class="wrap">
-  <h2>From raw ERP data to an executable plan in five steps</h2>
-  <div class="route">
-    <div class="stop"><div class="dot"></div><h3>Connect</h3><p>Read-only links to ERP, MES, WMS and TMS. Spreadsheets work on day one.</p></div>
-    <div class="stop"><div class="dot"></div><h3>Map and validate</h3><p>Fields mapped to products, lines, routes and BOMs; gaps flagged before they become wrong plans.</p></div>
-    <div class="stop"><div class="dot"></div><h3>Model</h3><p>Your rules become constraints: rates, shifts, shelf life, truck sizes, supplier lead times.</p></div>
-    <div class="stop"><div class="dot"></div><h3>Solve</h3><p>Linear and mixed-integer solvers find the lowest-cost plan across thousands of variables.</p></div>
-    <div class="stop"><div class="dot"></div><h3>Act and re-plan</h3><p>Decisions go out as orders, schedules and dispatches. When reality shifts, the plan is re-solved in seconds.</p></div>
-  </div>
-</div></section>
-
-<section class="band" id="decisions"><div class="wrap">
-  <div class="grid2"><h2>Decision families HNTR AI solves</h2><p class="mute">Each family is a model template tuned to your data. The first three run live in the command center below; the rest follow the same engine.</p></div>
-  <div class="fam">
-    <div><h3>Production planning</h3><p>What to make, on which line, in which week, with how much overtime.</p><div class="live">Live below</div></div>
-    <div><h3>Distribution</h3><p>Which plant serves which region, and how many trucks on each lane.</p><div class="live">Live below</div></div>
-    <div><h3>Purchasing and inventory</h3><p>Order quantities, safety stock and reorder points by service level.</p><div class="live">Live below</div></div>
-    <div><h3>Scheduling and sequencing</h3><p>Run order on each line to cut changeovers and cleaning time.</p></div>
-    <div><h3>Workforce and shifts</h3><p>Shift patterns and crew allocation matched to the plan.</p></div>
-    <div><h3>Capacity investment</h3><p>When to add a line, a shift, a vehicle or a depot, and what it pays back.</p></div>
-    <div><h3>Sales and operations planning</h3><p>One plan for sales, operations and finance, with the trade-offs priced.</p></div>
-    <div><h3>Network design</h3><p>Where to place plants, hubs and stock to serve demand at lowest cost.</p></div>
-  </div>
-</div></section>
-
-<section class="band app" id="app" style="border-top:1px solid var(--line)"><div class="wrap">
-  <div class="apphead">
-    <div><h2>Command center</h2><p class="mute" style="margin-top:8px" id="co-line">Sahel Foods, a sample dairy producer: 3 lines, 4 products, 3 sources, 6 regional depots, 6-week horizon.</p></div>
-    <div style="display:grid;gap:6px;justify-items:end"><button class="btn solid" id="resolve">Re-optimize all</button><div class="status" id="stat"></div></div>
-  </div>
-  <div class="tabs" role="tablist">
-    <button role="tab" data-t="ov" aria-selected="true">Overview</button>
-    <button role="tab" data-t="ai" aria-selected="false">Ask HNTR AI</button>
+<header class="top">
+  <a class="logo" href="#" aria-label="HNTR AI"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="10.5" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="16" cy="16" r="3.2" fill="var(--risk)"/><path d="M16 1.5v8M16 22.5v8M1.5 16h8M22.5 16h8" stroke="currentColor" stroke-width="2.4"/></svg><span>HNTR AI</span></a>
+  <nav class="tabs" role="tablist" aria-label="Views">
+    <button role="tab" data-t="ov" aria-selected="true">Plan</button>
     <button role="tab" data-t="pr" aria-selected="false">Production</button>
     <button role="tab" data-t="di" aria-selected="false">Distribution</button>
     <button role="tab" data-t="pu" aria-selected="false">Purchasing</button>
-    <button role="tab" data-t="sc" aria-selected="false">What-if scenarios</button>
-    <button role="tab" data-t="da" aria-selected="false">Data</button>
+    <button role="tab" data-t="sc" aria-selected="false">What-if</button>
+    <button role="tab" data-t="da" aria-selected="false">Your data</button>
+    <button role="tab" data-t="ab" aria-selected="false">How it works</button>
+  </nav>
+  <div class="top-r"><span class="free">Free to use</span><button class="btn" id="nav-ai" data-ask>Ask HNTR</button></div>
+</header>
+
+<div class="shell">
+<main id="app">
+  <div class="intro" id="intro">
+    <p><b>HNTR AI plans production, trucks and purchasing for factories, using mathematical optimization.</b> You are looking at a sample dairy company. Put in your own products, lines and depots under <button class="lnk" data-go="da">Your data</button>, or ask HNTR to do it for you. Free, no sign-up, and your data stays in this browser.</p>
+    <button class="x" id="intro-x" aria-label="Hide this note">Hide</button>
   </div>
 
-  <div class="pane on" id="p-ov">
+  <div class="ctx">
+    <div><p class="co" id="co-line">Sahel Foods, a sample dairy producer.</p><p class="status" id="stat"></p></div>
+    <div class="ctx-r"><button class="btn quiet" id="scen-back" hidden>Back to normal plan</button><button class="btn" id="resolve">Re-optimize</button></div>
+  </div>
+
+  <section class="pane on" id="p-ov" aria-label="Plan">
+    <h1 class="find" id="ov-title">Solving your plan…</h1>
     <div class="kpis" id="kpis"></div>
-    <div class="exp"><button class="btn ghost" id="x-plan">Download full plan for Excel</button><button class="btn ghost" id="x-po">Purchase orders</button><button class="btn ghost" id="x-disp">Dispatch list</button><span class="status" id="x-msg"></span></div>
-    <div class="grid2" style="margin-top:22px">
-      <div class="card"><h3>Decision queue</h3><ul class="dq" id="dq"></ul></div>
-      <div class="stack2">
-        <div class="card"><h3>Where the money is stuck</h3><p class="mute" style="font-size:14px;margin-bottom:12px">Saving from one more unit of each resource across the horizon, found by re-solving.</p><div class="bars" id="mv"></div></div>
-        <div class="card"><h3>Line load, regular hours</h3><div class="heat" id="o-heat"></div></div>
+    <div class="cols">
+      <div class="blk"><h2>Decisions for this week</h2><ul class="dq" id="dq"></ul></div>
+      <div>
+        <div class="blk"><h2>Where the money is stuck</h2><p class="note">What one more unit of each resource would save over the horizon, found by re-solving.</p><div class="bars" id="mv"></div></div>
+        <div class="blk"><h2>Line load, regular hours</h2><div class="heat" id="o-heat"></div></div>
       </div>
     </div>
-  </div>
+    <div class="exp"><span class="exp-l">Download for Excel</span><button class="btn quiet" id="x-plan">Full plan</button><button class="btn quiet" id="x-po">Purchase orders</button><button class="btn quiet" id="x-disp">Dispatch list</button><span class="status" id="x-msg"></span></div>
+  </section>
 
-  <div class="pane" id="p-ai">
-    <div class="grid2" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)">
-      <div class="card aichat">
-        <div class="aihead"><h3 style="margin:0">Ask HNTR AI</h3><span class="tag" id="ai-mode">Optimizer assistant</span></div>
-        <div id="ai-log" class="ailog" aria-live="polite"></div>
-        <div class="toggle" id="ai-sugg" style="margin:10px 0">
-          <button class="chip">What if Line B breaks down in weeks 3 and 4?</button>
-          <button class="chip">Demand up 25% in weeks 5 and 6</button>
-          <button class="chip">Where is the bottleneck?</button>
-          <button class="chip" dir="rtl">لو توريد اللبن الخام قل 20% يحصل إيه؟</button>
-        </div>
-        <form id="ai-form" class="aiform"><label for="ai-q" class="sr">Question</label><input id="ai-q" autocomplete="off" placeholder="Ask about production, trucks, purchasing… (English or عربي)"><button class="btn solid" id="ai-send">Ask</button></form>
-      </div>
-      <div class="card ctrl">
-        <h3>How the answers are made</h3>
-        <p class="mute" style="font-size:15px">Your question becomes a scenario for the optimization model. The solver computes the plan, so every number is exact and checkable. A language model only reads the question and writes the explanation.</p>
-        <h3 style="margin-top:6px">Open-source language model</h3>
-        <p class="mute" style="font-size:15px">Run Qwen3.5 (Apache 2.0) privately inside this browser with WebGPU. No data leaves the device. First load downloads the model once.</p>
-        <label for="ai-size">Model<select id="ai-size"><option value="fast">Qwen3.5 2B · about 1.5 GB, faster</option><option value="strong">Qwen3.5 4B · about 2.5 GB, smarter</option></select></label>
-        <button class="btn solid" id="ai-load">Load language model</button>
-        <div class="prog"><i id="ai-bar"></i></div>
-        <p class="status" id="ai-llm">Not loaded. The optimizer assistant works without it.</p>
-      </div>
+  <section class="pane" id="p-pr" aria-label="Production">
+    <h1 class="find">Production plan</h1>
+    <div class="cols">
+      <div class="blk"><h2>Output by week against demand</h2><div class="bars" id="pbars"></div><div class="legend" id="plg"></div></div>
+      <div class="blk"><h2>Line hours including overtime</h2><div class="heat" id="p-heat"></div><p class="note">Coral cells run into overtime. Grey means the line is down.</p></div>
     </div>
-  </div>
+    <div class="blk"><h2>Schedule (units)</h2><div class="scroll"><table id="ptab"></table></div></div>
+    <div class="blk"><h2>Closing stock and unmet demand</h2><div class="scroll"><table id="itab"></table></div></div>
+  </section>
 
-  <div class="pane" id="p-pr">
-    <div class="grid2">
-      <div class="card"><h3>Output by week against demand</h3><div class="bars" id="pbars"></div><div class="legend" id="plg"></div></div>
-      <div class="card"><h3>Line utilisation including overtime</h3><div class="heat" id="p-heat"></div><p class="note">Cell shows hours used. Coral means overtime; grey means the line is down.</p></div>
+  <section class="pane" id="p-di" aria-label="Distribution">
+    <h1 class="find" id="dtitle">Weekly dispatch</h1>
+    <div class="cols wide-l">
+      <div class="blk"><div class="fig"><svg id="net" role="img" aria-label="Flow network from plants to depots"></svg></div></div>
+      <div class="blk"><h2>Lanes</h2><div class="scroll"><table id="dtab"></table></div><p class="note" id="dnote"></p></div>
     </div>
-    <div class="card" style="margin-top:22px"><h3>Production schedule (units)</h3><div class="scroll"><table id="ptab"></table></div></div>
-    <div class="card" style="margin-top:22px"><h3>Closing stock and unmet demand</h3><div class="scroll"><table id="itab"></table></div></div>
-  </div>
+  </section>
 
-  <div class="pane" id="p-di">
-    <div class="grid2">
-      <div class="card"><h3 id="dtitle">Weekly dispatch network</h3><div class="fig"><svg id="net" role="img" aria-label="Flow network from sources to depots"></svg></div></div>
-      <div class="card"><h3>Lanes</h3><div class="scroll"><table id="dtab"></table></div><p class="note" id="dnote"></p></div>
-    </div>
-  </div>
-
-  <div class="pane" id="p-pu">
-    <div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr)">
-      <div class="card ctrl">
-        <h3>Policy</h3>
+  <section class="pane" id="p-pu" aria-label="Purchasing">
+    <h1 class="find">Purchasing and stock</h1>
+    <div class="cols narrow-l">
+      <div class="blk ctrl">
+        <h2>Policy</h2>
         <label for="svc"><span class="row"><span>Service level</span><b id="svc-v"></b></span><input type="range" id="svc" min="0.85" max="0.995" step="0.005" value="0.97"></label>
         <label for="hr"><span class="row"><span>Holding cost per year</span><b id="hr-v"></b></span><input type="range" id="hr" min="0.1" max="0.4" step="0.01" value="0.22"></label>
         <label for="lt"><span class="row"><span>Supplier lead time</span><b id="lt-v"></b></span><input type="range" id="lt" min="0.5" max="2" step="0.05" value="1"></label>
-        <div><div class="fig-n" id="pu-cash" style="color:var(--ink)"></div><div class="status">Average cash held in packaging and ingredients</div></div>
+        <div class="cash"><div class="num" id="pu-cash"></div><div class="note">Average cash held in packaging and ingredients</div></div>
       </div>
-      <div class="card"><h3>Reorder plan</h3><div class="scroll"><table id="utab"></table></div><p class="note">Order quantity from the economic order quantity model; safety stock from service level, demand variability and lead time.</p></div>
+      <div class="blk"><h2>Reorder plan</h2><div class="scroll"><table id="utab"></table></div><p class="note">Order size from the economic order quantity; safety stock from service level, demand swings and lead time.</p></div>
     </div>
-  </div>
+  </section>
 
-  <div class="pane" id="p-sc">
+  <section class="pane" id="p-sc" aria-label="What-if">
+    <h1 class="find">What if something changes?</h1>
+    <p class="lede">Pick a disruption or build your own. The whole plan is re-solved and compared with your normal plan.</p>
     <div class="presets" id="presets"></div>
-    <div class="grid2" style="margin-top:22px;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)">
-      <div class="card ctrl" id="custom">
-        <h3>Build your own</h3>
+    <div class="cols narrow-l">
+      <div class="blk ctrl" id="custom">
+        <h2>Build your own</h2>
         <label for="s-dem"><span class="row"><span>Demand, weeks 4 to 6</span><b id="s-dem-v"></b></span><input type="range" id="s-dem" min="0.7" max="1.5" step="0.05" value="1"></label>
-        <label for="s-milk"><span class="row"><span>Raw milk supply</span><b id="s-milk-v"></b></span><input type="range" id="s-milk" min="0.6" max="1.2" step="0.05" value="1"></label>
+        <label for="s-milk"><span class="row"><span>Raw material supply</span><b id="s-milk-v"></b></span><input type="range" id="s-milk" min="0.6" max="1.2" step="0.05" value="1"></label>
         <label for="s-line"><span class="row"><span>Line down</span></span><select id="s-line"><option value="">None</option><option value="A">Line A</option><option value="B">Line B</option><option value="C">Line C</option></select></label>
         <label for="s-wk"><span class="row"><span>Down in weeks</span><b id="s-wk-v"></b></span><input type="range" id="s-wk" min="1" max="6" step="1" value="2"></label>
         <label for="s-fuel"><span class="row"><span>Diesel and trucking rate</span><b id="s-fuel-v"></b></span><input type="range" id="s-fuel" min="0.8" max="1.8" step="0.05" value="1"></label>
-        <label for="s-plant"><span class="row"><span>Source offline</span></span><select id="s-plant"><option value="">None</option></select></label>
-        <button class="btn solid" id="s-run">Run scenario</button>
+        <label for="s-plant"><span class="row"><span>Plant offline</span></span><select id="s-plant"><option value="">None</option></select></label>
+        <button class="btn" id="s-run">Run scenario</button>
       </div>
-      <div class="card"><h3 id="cmp-t">Scenario against baseline</h3><div class="cmp" id="cmp"></div><div class="legend"><span><i style="background:var(--mute)"></i>Baseline</span><span><i style="background:var(--coral)"></i>Scenario, worse</span><span><i style="background:var(--g2)"></i>Scenario, better</span></div><h3 style="margin-top:22px">Plan changes the solver made</h3><ul class="dq" id="chg"></ul></div>
+      <div class="blk"><h2 id="cmp-t">Scenario against normal plan</h2><div class="cmp" id="cmp"></div><div class="legend"><span><i style="background:var(--mute)"></i>Normal plan</span><span><i style="background:var(--risk)"></i>Worse</span><span><i style="background:var(--acc)"></i>Better</span></div><h2 class="mt">What the solver changed</h2><ul class="dq" id="chg"></ul></div>
     </div>
-  </div>
+  </section>
 
-  <div class="pane" id="p-da">
-    <div class="card" id="setup"><h3>Company setup</h3>
-      <p class="mute" style="font-size:15px;margin-bottom:12px">Describe your own operation. Add or remove products, lines, plants, depots and purchased items, then apply. Everything is saved on this device; use Export company file to move it.</p>
-      <div class="ctrl" style="grid-template-columns:repeat(auto-fit,minmax(14em,1fr));display:grid;gap:12px;margin-bottom:14px">
+  <section class="pane" id="p-da" aria-label="Your data">
+    <h1 class="find">Your company</h1>
+    <p class="lede">Describe your own operation: products, lines, plants, depots and what you buy. Press Apply and every plan is re-solved. Saved in this browser only; export the company file to move it or keep a backup.</p>
+    <div class="blk" id="setup">
+      <div class="fields">
         <label for="co-name">Company name<input id="co-name" class="txt"></label>
         <label for="co-mat">Main raw material per week (litres or kg)<input type="number" id="co-mat" min="0"></label>
         <label for="co-store">Finished-goods storage (units)<input type="number" id="co-store" min="0"></label>
         <label for="co-truck">Truck capacity (units)<input type="number" id="co-truck" min="1"></label>
       </div>
       <div id="su-tables"></div>
-      <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn solid" id="su-apply">Apply company setup</button><button class="btn ghost" id="su-blank">Start a blank company</button><span class="status" id="su-msg" role="status"></span></div>
+      <div class="acts"><button class="btn" id="su-apply">Apply company setup</button><button class="btn quiet" id="su-blank">Start a blank company</button><span class="status" id="su-msg" role="status"></span></div>
     </div>
-    <div class="card" style="margin-top:22px"><h3>Weekly demand (units)</h3><div class="scroll"><table id="dem-ed"></table></div>
-      <details style="margin-top:14px"><summary>Paste demand from a spreadsheet</summary><p class="note">One row per product in the order shown above, six weekly numbers each, separated by commas or tabs. Copy straight from Excel.</p><textarea id="csv"></textarea><button class="btn solid" id="csv-go" style="margin-top:8px">Load demand</button> <span class="status" id="csv-msg"></span></details>
+    <div class="blk"><h2>Weekly demand (units)</h2><div class="scroll"><table id="dem-ed"></table></div>
+      <details><summary>Paste demand from Excel</summary><p class="note">One row per product in the order above, six weekly numbers each, separated by commas or tabs.</p><textarea id="csv"></textarea><button class="btn" id="csv-go">Load demand</button> <span class="status" id="csv-msg"></span></details>
     </div>
-    <div class="card" style="margin-top:22px"><h3>Lines</h3><div class="scroll"><table id="line-ed"></table></div></div>
-    <div class="card" style="margin-top:22px"><h3>Connections</h3><div class="conn">
-      <div><b>SAP S/4HANA</b><span class="mute">Sales orders, BOMs, routings</span></div>
-      <div><b>Oracle NetSuite</b><span class="mute">Inventory, purchase orders</span></div>
-      <div><b>Microsoft Dynamics 365</b><span class="mute">Production orders</span></div>
-      <div><b>Odoo</b><span class="mute">MRP and stock</span></div>
-      <div><b>WMS and TMS</b><span class="mute">Locations, fleet, lanes</span></div>
-      <div><b>Excel and CSV</b><span class="mute">Connected: sample dataset</span></div>
-    </div><p class="note">The command center runs on a sample dataset in your browser. Enterprise connectors are configured per client during onboarding.</p></div>
-    <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn solid" id="apply">Apply and re-optimize</button><button class="btn ghost" id="reset">Reset sample data</button><button class="btn ghost" id="x-co">Export company file</button><label class="btn ghost" for="i-co">Import company file</label><input type="file" id="i-co" accept=".json,application/json" hidden><span class="status" id="apply-msg" role="status"></span></div>
-  </div>
-</div></section>
+    <div class="blk"><h2>Lines</h2><div class="scroll"><table id="line-ed"></table></div></div>
+    <div class="acts sticky-acts"><button class="btn" id="apply">Apply and re-optimize</button><button class="btn quiet" id="reset">Reset sample data</button><button class="btn quiet" id="x-co">Export company file</button><label class="btn quiet" for="i-co">Import company file</label><input type="file" id="i-co" accept=".json,application/json" hidden><span class="status" id="apply-msg" role="status"></span></div>
+  </section>
 
-<section class="band dark" id="integrations"><div class="wrap closing">
-  <div><h2>Works on top of the systems you already run</h2><p class="mute" style="margin-top:14px;font-size:17px">HNTR AI reads from your existing stack and writes decisions back as orders and schedules. No rip-and-replace, and your planners stay in control of every approval.</p>
-  <div class="int"><span>SAP S/4HANA</span><span>Oracle</span><span>Microsoft Dynamics</span><span>Odoo</span><span>Warehouse management</span><span>Transport management</span><span>CRM</span><span>Excel</span></div></div>
-  <div class="card" style="background:#003a32;border-color:#0f5f52;color:#fff"><h3>Start with one decision</h3><p class="mute" style="margin:8px 0 16px">A pilot picks one decision family, connects the data it needs and runs the optimized plan beside your current one, so the saving is measured, not promised.</p><a class="btn" href="#app">Open the command center</a></div>
-</div></section>
-<footer class="band" style="padding-block:28px"><div class="wrap"><div><b style="color:#fff">HNTR AI</b> · Decision intelligence for operations</div><div>© 2026 HNTR AI. Figures in the command center use a sample company dataset.</div></div></footer>
+  <section class="pane" id="p-ab" aria-label="How it works">
+    <h1 class="find">The best plan your constraints allow, re-solved the moment anything changes.</h1>
+    <p class="lede">Most AI tools guess from patterns. A production plan either fits your lines, your raw material and your cold room, or it does not. HNTR AI writes your operation as a mathematical model and solves it, so every plan respects every limit and comes with its cost, its bottlenecks and its alternatives.</p>
+    <div class="board" aria-label="Capacity board">
+      <div class="board-head">
+        <dl class="board-figs">
+          <div><dt>6-week operating cost</dt><dd id="h-cost">–</dd><dd class="delta" id="h-dc"></dd></div>
+          <div><dt>Demand served</dt><dd id="h-fill">–</dd><dd class="delta" id="h-df"></dd></div>
+          <div><dt>Overtime</dt><dd id="h-ot">–</dd><dd class="delta" id="h-do"></dd></div>
+        </dl>
+        <div class="seg-ctl" role="group" aria-label="Disruption">
+          <button id="h-none" aria-pressed="true">Normal</button>
+          <button id="h-brk" aria-pressed="false">Line B down, weeks 3 and 4</button>
+          <button id="h-peak" aria-pressed="false">Ramadan +30%</button>
+        </div>
+      </div>
+      <div class="heat" id="h-heat"></div>
+      <p class="note" id="h-note"></p>
+    </div>
+    <div class="cols">
+      <div class="blk"><h2>How a plan is made</h2>
+        <ol class="steps">
+          <li><b>Your data.</b> Products, demand, line rates, plants, depots and suppliers. Type it, paste it from Excel, or tell Ask HNTR.</li>
+          <li><b>The model.</b> Every rule becomes a constraint: hours, overtime caps, raw material, storage, truck sizes, lead times.</li>
+          <li><b>The solver.</b> Linear and integer programming find the lowest-cost plan that breaks no constraint, in well under a second.</li>
+          <li><b>The decisions.</b> What to make on which line, how many trucks on each lane, what to order and when. Export to Excel.</li>
+          <li><b>Re-plan.</b> A line fails or demand jumps: ask what-if and the whole plan is solved again.</li>
+        </ol>
+      </div>
+      <div class="blk"><h2>Optimization, not prediction</h2>
+        <table class="vs"><thead><tr><th></th><th>Typical predictive AI</th><th>HNTR AI</th></tr></thead><tbody>
+          <tr><td>Same data twice</td><td>Different answers</td><td>Same plan</td></tr>
+          <tr><td>Capacity limits</td><td>Checked after, if at all</td><td>Enforced in the model</td></tr>
+          <tr><td>Is it the best?</td><td>No proof</td><td>Optimal, or within a stated gap</td></tr>
+          <tr><td>Why?</td><td>Hard to explain</td><td>Shows the constraint that costs money</td></tr>
+        </tbody></table>
+        <h2 class="mt">Ask HNTR</h2>
+        <p class="note big">The assistant runs gpt-oss-120b, an open-weight model, to understand your request in English or Arabic. It can change your data, run what-ifs, open pages and download plans. Every number it gives comes from the solver, not from the language model.</p>
+      </div>
+    </div>
+    <div class="blk"><h2>Planning areas</h2>
+      <dl class="fam">
+        <div><dt>Production</dt><dd>What to make, on which line, in which week, with how much overtime. <em>Live</em></dd></div>
+        <div><dt>Distribution</dt><dd>Which plant serves which depot and how many trucks on each lane. <em>Live</em></dd></div>
+        <div><dt>Purchasing</dt><dd>Order sizes, safety stock and reorder points by service level. <em>Live</em></dd></div>
+        <div><dt>Scheduling</dt><dd>Run order on each line to cut changeovers and cleaning time. <em>Next</em></dd></div>
+        <div><dt>Workforce</dt><dd>Shift patterns and crews matched to the plan. <em>Next</em></dd></div>
+        <div><dt>Network design</dt><dd>Where to add a line, a depot or a truck, and what it pays back. <em>Next</em></dd></div>
+      </dl>
+    </div>
+    <p class="note big">HNTR AI is free. It runs in your browser: your company data is saved on this device and is never uploaded, except the text of what you ask Ask HNTR.</p>
+  </section>
+</main>
+
+<aside class="ask" id="p-ai" aria-label="Ask HNTR">
+  <div class="ask-h"><h2>Ask HNTR</h2><span class="status" id="ai-mode">Connecting…</span><button class="x" id="ai-x" aria-label="Close Ask HNTR">Close</button></div>
+  <div id="ai-log" class="ailog" aria-live="polite"></div>
+  <div class="sugg" id="ai-sugg">
+    <button>What if Line B breaks down in weeks 3 and 4?</button>
+    <button>Add a product called Cheese 250g with 20,000 a week</button>
+    <button>Where is the bottleneck?</button>
+    <button dir="rtl">لو توريد اللبن الخام قل 20% يحصل إيه؟</button>
+  </div>
+  <form id="ai-form" class="aiform"><label for="ai-q" class="sr">Message</label><textarea id="ai-q" rows="2" autocomplete="off" placeholder="Ask or tell HNTR what to change. English or عربي."></textarea><button class="btn" id="ai-send">Send</button></form>
+</aside>
+</div>
+<footer class="foot"><span>HNTR AI · free planning for factories</span><span>© 2026 HNTR AI</span></footer>
 <script>
 // ===== HNTR solver: two-phase simplex + branch & bound =====
 const HNTR = (() => {
@@ -674,10 +715,10 @@ function heat(el, prod, dark) {
   if (!prod.ok) { el.innerHTML = '<p>No feasible plan for these inputs.</p>'; return; }
   const head = '<div class="r"><div></div>' + D.weeks.map(w => `<div class="wk">${w}</div>`).join('') + '</div>';
   el.innerHTML = head + D.lines.map((l, i) => '<div class="r"><div class="lab">' + esc(dark ? l.name.split(' · ')[0] : l.name) + '</div>' + prod.util[i].map(u => {
-    if (!u.avail) return `<div class="c" style="background:${dark ? '#24463f' : 'var(--line)'};color:${dark ? '#b9d4cb' : 'var(--mute)'}"><b>Down</b><small>0 h</small></div>`;
+    if (!u.avail) return `<div class="c" style="background:var(--sub);color:var(--mute)"><b>Down</b><small>0 h</small></div>`;
     const r = u.used / u.cap, ot = u.used > u.cap + 0.5;
-    const bg = ot ? 'var(--coral)' : `color-mix(in srgb, var(--lime) ${Math.round(20 + r * 80)}%, ${dark ? '#003a32' : 'var(--bg)'})`;
-    const fg = ot || r > .45 || !dark ? '#0f1f1b' : '#e6f5c8';
+    const bg = ot ? 'var(--risk)' : `color-mix(in srgb, var(--heat) ${Math.round(6 + r * 62)}%, var(--bg))`;
+    const fg = ot || r > .62 ? '#fff' : 'var(--ink)';
     return `<div class="c" style="background:${bg};color:${fg}"><b>${Math.round(r * 100)}%</b><small>${Math.round(u.used)} h${ot ? ' incl. OT' : ''}</small></div>`;
   }).join('') + '</div>').join('');
 }
@@ -687,7 +728,7 @@ let heroBase = null;
 function hero(key) {
   ['none', 'brk', 'peak'].forEach(x => $('h-' + x).setAttribute('aria-pressed', x === key));
   const r = solveProduction(DATA0, HERO[key]); if (!heroBase) heroBase = r;
-  heat($('h-heat'), r, true);
+  heat($('h-heat'), r, false);
   $('h-cost').textContent = egp(r.opCost); $('h-fill').textContent = pct(r.fill); $('h-ot').textContent = n0(r.otH) + ' h';
   const d = (a, b, inv, f) => { const x = a - b; if (Math.abs(x) < 1e-6) return ''; const bad = inv ? x < 0 : x > 0; return `<span class="${bad ? 'up' : 'dn'}">${x > 0 ? '+' : '−'}${f(Math.abs(x))} vs normal</span>`; };
   $('h-dc').innerHTML = d(r.opCost, heroBase.opCost, false, egp); $('h-df').innerHTML = d(r.fill, heroBase.fill, true, v => (v * 100).toFixed(1) + ' pts'); $('h-do').innerHTML = d(r.otH, heroBase.otH, false, v => n0(v) + ' h');
@@ -701,7 +742,7 @@ function hero(key) {
 function decisions(R) {
   const out = [], P = D.products, { prod, dist, inv } = R;
   if (prod.ok) {
-    D.weeks.forEach((w, t) => P.forEach(p => { if (prod.unmet[t][p.id] > 50) out.push({ tag: 'Risk', cls: 't-risk', w: 0 + t, txt: `${w}: ${n0(prod.unmet[t][p.id])} units of ${p.name} cannot be supplied`, why: `Short on ${prod.util.some(r => r[t].used > r[t].cap + 0.5) ? 'line hours and ' : ''}raw milk; lost margin ${egp(prod.unmet[t][p.id] * p.margin)}` }); }));
+    D.weeks.forEach((w, t) => P.forEach(p => { if (prod.unmet[t][p.id] > 50) out.push({ tag: 'Risk', cls: 't-risk', w: 0 + t, txt: `${w}: ${n0(prod.unmet[t][p.id])} units of ${p.name} cannot be supplied`, why: `Short on ${prod.util.some(r => r[t].used > r[t].cap + 0.5) ? 'line hours and ' : ''}raw material; lost margin ${egp(prod.unmet[t][p.id] * p.margin)}` }); }));
     D.weeks.forEach((w, t) => D.lines.forEach(l => { const o = prod.ot[t][l.id]; if (o > 0.5) out.push({ tag: 'Overtime', cls: '', w: 10 + t, txt: `Approve ${o.toFixed(1)} h overtime on ${l.name.split(' · ')[0]} in ${w}`, why: `Costs ${egp(o * l.cost * 1.5)}; cheaper than losing sales` }); }));
     D.weeks.forEach((w, t) => P.forEach(p => { const i = prod.inv[t][p.id]; if (t < D.weeks.length - 1 && i > 4000 && prod.dem[t + 1][p.id] > prod.dem[t][p.id] * 1.02) out.push({ tag: 'Pre-build', cls: '', w: 20 + t, txt: `Build ${n0(i)} extra ${p.name} in ${w} for the ${D.weeks[t + 1]} peak`, why: `Holding cost ${egp(i * p.hold)} for one week` }); }));
     const t = 0; D.lines.forEach(l => { const h = Object.entries(prod.hours[t][l.id]).filter(e => e[1] > 0.5); if (h.length) out.push({ tag: 'Schedule', cls: '', w: 30, txt: `${D.weeks[0]} on ${l.name.split(' · ')[0]}: ` + h.map(([pid, v]) => `${P.find(p => p.id === pid).name} ${v.toFixed(1)} h`).join(', '), why: '' }); });
@@ -711,22 +752,31 @@ function decisions(R) {
   inv.filter(s => s.reorder).forEach(s => out.push({ tag: 'Buy', cls: 't-buy', w: 5, txt: `Raise a purchase order for ${n0(s.eoq)} ${s.name}`, why: `Stock ${n0(s.stock)} is below reorder point ${n0(s.rop)}` }));
   return out.sort((a, b) => a.w - b.w).slice(0, 12);
 }
-function dqHTML(list) { return list.length ? list.map(d => `<li><span class="tag ${d.cls}">${esc(d.tag)}</span><span>${esc(d.txt)}</span>${d.why ? `<small>${esc(d.why)}</small>` : ''}</li>`).join('') : '<li><span></span><span class="mute">Nothing to act on.</span></li>'; }
+function dqHTML(list) { return list.length ? list.map(d => `<li><span class="tag ${d.cls}">${esc(d.tag)}</span><span>${esc(d.txt)}</span>${d.why ? `<small>${esc(d.why)}</small>` : ''}</li>`).join('') : '<li class="empty"><span class="mute">Nothing to act on.</span></li>'; }
 // ---------- overview ----------
 function kpis(R) {
   const b = BASE, sameBase = R === BASE;
   const row = (label, v, bv, f, lowerBetter, fd) => { let d = '';
-    if (!sameBase && bv != null && Math.abs(v - bv) > 1e-6) { const x = v - bv, bad = lowerBetter ? x > 0 : x < 0; d = `<div class="delta ${bad ? 'up' : 'dn'}">${x > 0 ? '+' : '−'}${(fd || f)(Math.abs(x))} vs baseline</div>`; }
+    if (!sameBase && bv != null && Math.abs(v - bv) > 1e-6) { const x = v - bv, bad = lowerBetter ? x > 0 : x < 0; d = `<div class="delta ${bad ? 'up' : 'dn'}">${x > 0 ? '+' : '−'}${(fd || f)(Math.abs(x))} vs normal</div>`; }
     return `<div><div class="n">${f(v)}</div><div class="l">${label}</div>${d}</div>`; };
   const p = R.prod, d = R.dist, bp = b.prod, bd = b.dist, cash = R.inv.reduce((s, x) => s + x.avgVal, 0), bcash = b.inv.reduce((s, x) => s + x.avgVal, 0);
   $('kpis').innerHTML = (p.ok ? row('Operating cost, 6 weeks', p.opCost, bp.ok ? bp.opCost : null, egp, true) + row('Demand served', p.fill, bp.ok ? bp.fill : null, pct, false, v => (v * 100).toFixed(1) + ' pts') + row('Lost margin', p.lostVal, bp.ok ? bp.lostVal : null, egp, true) + row('Overtime hours', p.otH, bp.ok ? bp.otH : null, v => n0(v) + ' h', true) : '<div><div class="n">Infeasible</div><div class="l">Production plan</div></div>')
     + (d.ok ? row('Trucks per week', d.trucks, bd.ok ? bd.trucks : null, n0, true) + row('Distribution cost per week', d.cost, bd.ok ? bd.cost : null, egp, true) + (d.shortU > 0.5 || (bd.ok && bd.shortU > 0.5) ? row('Units short at depots', d.shortU, bd.ok ? bd.shortU : null, n0, true) : '') : '')
     + row('Cash in stock', cash, bcash, egp, true);
 }
+function ovTitle(R) {
+  const p = R.prod, d = R.dist, n = decisions(R).filter(x => x.tag !== 'Schedule' && x.tag !== 'Dispatch').length;
+  if (!p.ok) return 'No plan fits these inputs. Check demand, line hours and raw material under Your data.';
+  const short = d.ok && d.shortU > 0.5 ? `, but depots are ${n0(d.shortU)} units short` : '';
+  const head = p.fill > 0.9995 ? `Every order is covered for the next ${D.weeks.length} weeks${short}. Production and trucking cost ${egp(p.opCost + (d.ok ? d.cost * D.weeks.length : 0))} in total.`
+    : `${pct(p.fill)} of demand can be met; ${n0(D.weeks.reduce((s, w, t) => s + D.products.reduce((a, x) => a + (p.unmet[t][x.id] || 0), 0), 0))} units are out of reach${short}.`;
+  return head + (n ? ` ${n} decision${n > 1 ? 's' : ''} need${n > 1 ? '' : 's'} you.` : '');
+}
 function renderOverview(R) {
+  $('ov-title').textContent = ovTitle(R);
   kpis(R); $('dq').innerHTML = dqHTML(decisions(R));
   const mv = marginals(SC, R.prod), mx = Math.max(1e-9, ...mv.map(m => m.v));
-  $('mv').innerHTML = mv.map(m => `<div class="bar" style="grid-template-columns:minmax(7em,9em) minmax(0,1fr) 5.5em"><span>${esc(m.name)}</span><span class="t"><i style="width:${Math.max(0, m.v / mx * 100)}%;background:${m.v > 0.01 ? 'var(--g2)' : 'var(--line)'}"></i></span><span class="v">${m.v > 0.005 ? 'EGP ' + (m.v >= 100 ? n0(m.v) : m.v.toFixed(2)) : 'not binding'}</span></div>`).join('');
+  $('mv').innerHTML = mv.map(m => `<div class="bar" style="grid-template-columns:minmax(7em,9em) minmax(0,1fr) 6.5em"><span>${esc(m.name)}</span><span class="t"><i style="width:${Math.max(0, m.v / mx * 100)}%;background:${m.v > 0.01 ? 'var(--g2)' : 'var(--line)'}"></i></span><span class="v">${m.v > 0.005 ? 'EGP ' + (m.v >= 100 ? n0(m.v) : m.v.toFixed(2)) : 'not binding'}</span></div>`).join('');
   heat($('o-heat'), R.prod, false);
 }
 // ---------- production ----------
@@ -783,7 +833,7 @@ function renderPurch(R) {
 // ---------- scenarios ----------
 const BASE_SC = {};
 const PRESETS = [
-  { name: 'Baseline', d: 'Current plan with sample data', sc: BASE_SC },
+  { name: 'Baseline', d: 'Your plan with nothing changed', sc: BASE_SC },
   { name: 'Line B breakdown', d: 'Cup line out in weeks 3 and 4', sc: { avail: { B: [1, 1, 0, 0, 1, 1] } } },
   { name: 'Ramadan peak', d: 'Demand +30% in weeks 4 to 6', sc: { demandMult: [1, 1, 1, 1.3, 1.3, 1.3] } },
   { name: 'Milk shortage', d: 'Raw milk supply −15%', sc: { milkMult: 0.85 } },
@@ -792,7 +842,7 @@ const PRESETS = [
   { name: 'Supplier delays', d: 'Packaging lead times ×1.6', sc: { leadMult: 1.6 } }
 ];
 function setLeadSlider(sc) { $('lt').value = sc.leadMult ?? 1; }
-function renderPresets() { $('presets').innerHTML = PRESETS.map((p, i) => `<button class="preset" data-i="${i}" aria-pressed="${p.name === SCNAME}"><b>${esc(p.name)}</b><span>${esc(p.d)}</span></button>`).join(''); }
+function renderPresets() { $('presets').innerHTML = PRESETS.map((p, i) => `<button class="preset" data-i="${i}" aria-pressed="${p.name === SCNAME}"><b>${esc(p.name === 'Baseline' ? 'Normal plan' : p.name)}</b><span>${esc(p.d)}</span></button>`).join(''); }
 $('presets').addEventListener('click', e => { const b = e.target.closest('.preset'); if (!b) return; const p = PRESETS[+b.dataset.i]; setLeadSlider(p.sc); busy(() => apply(p.sc, p.name)); });
 function renderSourceOptions() { $('s-plant').innerHTML = '<option value="">None</option>'; D.sources.forEach(s => { const o = document.createElement('option'); o.value = s.id; o.textContent = s.name; $('s-plant').append(o); }); }
 renderSourceOptions();
@@ -814,7 +864,7 @@ function planChanges(R, b) {
   return ch;
 }
 function renderCompare(R) {
-  $('cmp-t').textContent = SCNAME === 'Baseline' ? 'Pick a scenario to compare with the baseline' : `${SCNAME} against baseline`;
+  $('cmp-t').textContent = SCNAME === 'Baseline' ? 'Pick a scenario to compare with your normal plan' : `${SCNAME} against normal plan`;
   const b = BASE, M = [
     ['Operating cost', x => x.prod.ok ? x.prod.opCost : NaN, egp, true], ['Lost margin', x => x.prod.ok ? x.prod.lostVal : NaN, egp, true],
     ['Demand served', x => x.prod.ok ? x.prod.fill : NaN, pct, false], ['Overtime hours', x => x.prod.ok ? x.prod.otH : NaN, v => n0(v) + ' h', true],
@@ -824,7 +874,7 @@ function renderCompare(R) {
     const worse = lower ? sv > bv + 1e-9 : sv < bv - 1e-9, same = Math.abs(sv - bv) < 1e-6 * Math.max(1, bv), col = same ? 'var(--mute)' : worse ? 'var(--coral)' : 'var(--g2)';
     return `<div class="r"><span>${name}</span><span class="trk"><span class="seg" style="left:${Math.min(X(bv), X(sv))}%;width:${Math.abs(X(sv) - X(bv))}%"></span><span class="p" style="left:${X(bv)}%;background:var(--mute)"></span><span class="p" style="left:${X(sv)}%;background:${col}"></span></span><span style="text-align:right;white-space:nowrap"><b>${fm(sv)}</b></span></div>`; }).join('');
   const ch = planChanges(R, b);
-  $('chg').innerHTML = SCNAME === 'Baseline' ? '<li><span></span><span class="mute">The baseline is the reference plan.</span></li>' : ch.length ? ch.slice(0, 12).map(c => `<li><span class="tag ${c.cls}">${esc(c.tag)}</span><span>${esc(c.txt)}</span></li>`).join('') + (ch.length > 12 ? `<li><span></span><span class="mute">and ${ch.length - 12} smaller changes</span></li>` : '') : '<li><span></span><span class="mute">The optimal plan did not need to change.</span></li>';
+  $('chg').innerHTML = SCNAME === 'Baseline' ? '<li class="empty"><span class="mute">Pick a scenario above, build your own, or ask HNTR a what-if.</span></li>' : ch.length ? ch.slice(0, 12).map(c => `<li><span class="tag ${c.cls}">${esc(c.tag)}</span><span>${esc(c.txt)}</span></li>`).join('') + (ch.length > 12 ? `<li><span></span><span class="mute">and ${ch.length - 12} smaller changes</span></li>` : '') : '<li><span></span><span class="mute">The optimal plan did not need to change.</span></li>';
 }
 // ---------- data editors ----------
 function renderEditors() {
@@ -949,14 +999,18 @@ $('i-co').addEventListener('change', async e => { const f = e.target.files[0]; i
 // ---------- orchestration ----------
 function renderAll() {
   renderOverview(CUR); renderProduction(CUR); renderDist(CUR); renderPurch(CUR); renderPresets(); renderCompare(CUR);
-  const p = CUR.prod, nm = SCNAME === 'Baseline' && EDITED ? 'Your data' : SCNAME; $('stat').textContent = `${nm} · ${(p.vars || 0) + (CUR.dist.vars || 0)} decision variables · solved in ${CUR.ms.toFixed(0)} ms`;
+  const p = CUR.prod, nm = SCNAME === 'Baseline' ? (EDITED ? 'Your data' : 'Normal plan') : SCNAME; $('scen-back').hidden = SCNAME === 'Baseline'; $('stat').textContent = `${nm} · ${(p.vars || 0) + (CUR.dist.vars || 0)} decision variables · solved in ${CUR.ms.toFixed(0)} ms`;
 }
 function apply(sc, name) { SC = sc; SCNAME = name; CUR = sc === BASE_SC ? BASE : runAll(sc); renderAll(); }
 function rebase() { BASE = runAll(BASE_SC); apply(SC, SCNAME); }
 $('resolve').addEventListener('click', () => busy(rebase));
+$('scen-back').addEventListener('click', () => busy(() => apply(BASE_SC, 'Baseline')));
+document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) { const b = document.querySelector(`.tabs [data-t="${g.dataset.go}"]`); if (b) b.click(); } });
+try { if (localStorage.getItem('hntr-intro-off')) $('intro').hidden = true; } catch (e) {}
+$('intro-x').addEventListener('click', () => { $('intro').hidden = true; try { localStorage.setItem('hntr-intro-off', '1'); } catch (e) {} });
 document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
   document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
-  document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 'p-' + b.dataset.t)); if (b.dataset.t === 'di') drawNet(); });
+  document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 'p-' + b.dataset.t)); if (b.dataset.t === 'di') drawNet(); window.scrollTo({ top: 0 }); });
 hero('none'); renderEditors(); renderSetup(); coLine(); rebase(); if (EDITED) $('apply-msg').textContent = 'Showing your saved data from this device.';
 
 // ===== Ask HNTR: natural language -> optimization scenario -> solver -> explained answer =====
@@ -964,10 +1018,8 @@ hero('none'); renderEditors(); renderSetup(); coLine(); rebase(); if (EDITED) $(
 // running in the visitor's browser via WebLLM (Qwen3.5, Apache-2.0) to understand free-form
 // questions and write the explanation.  Tier 3 (optional): a server endpoint (see /worker)
 // serving gpt-oss-120b, set in HNTR_AI_ENDPOINT.
-const HNTR_AI_ENDPOINT = window.HNTR_AI_ENDPOINT || '';
-const WEBLLM_URL = 'https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.88/+esm';
-const LLM_MODELS = { fast: 'Qwen3.5-2B-q4f16_1-MLC', strong: 'Qwen3.5-4B-q4f16_1-MLC' };
-let llm = null, llmBusy = false;
+const HNTR_AI_ENDPOINT = window.HNTR_AI_ENDPOINT || 'https://hntr-ai-assistant.hassan-abaza-tt.workers.dev';
+let llmBusy = false, llmOK = true;
 const AR = s => /[؀-ۿ]/.test(s);
 const T = (ar, en, isAr) => isAr ? ar : en;
 const arDigits = s => s.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
@@ -1032,6 +1084,10 @@ const AR_WORDS = [['Fresh milk 1L', 'لبن طازج 1 لتر'], ['Yogurt 4-pack
   ['10th of Ramadan plant', 'مصنع العاشر من رمضان'], ['10th of Ramadan', 'العاشر من رمضان'], ['Borg El Arab plant', 'مصنع برج العرب'], ['Borg El Arab', 'برج العرب'], ['Sadat hub', 'مركز السادات'],
   ['Cairo East', 'شرق القاهرة'], ['Giza', 'الجيزة'], ['Alexandria', 'الإسكندرية'], ['Mansoura', 'المنصورة'], ['Tanta', 'طنطا'], ['Assiut', 'أسيوط'],
   ['PET bottle 1L', 'زجاجات PET 1 لتر'], ['Yogurt cup 125g', 'أكواب زبادي 125 جم'], ['Foil lid', 'أغطية ألومنيوم'], ['Labneh tub 500g', 'علب لبنة 500 جم'], ['Carton 200ml', 'كراتين 200 مل'], ['Yogurt culture (kg)', 'بادئ زبادي (كجم)'], ['Sugar (t)', 'سكر (طن)'],
+  ['showing the scenario in the plan', 'عرضت السيناريو في الخطة'], ['back to the normal plan', 'رجعت للخطة العادية'], ['service level', 'مستوى الخدمة'],
+  ['downloaded purchase orders', 'نزّلت أوامر الشراء'], ['downloaded dispatch', 'نزّلت خطة الشحن'], ['downloaded company', 'نزّلت ملف الشركة'], ['downloaded plan', 'نزّلت الخطة'],
+  ['added product', 'أضفت منتج'], ['added line', 'أضفت خط'], ['added depot', 'أضفت مخزن'], ['added plant', 'أضفت مصنع'], ['removed', 'حذفت'], ['updated raw material supply', 'حدّثت توريد الخامات'],
+  ['updated', 'حدّثت'], ['opened', 'فتحت'], ['restored the sample data', 'رجّعت البيانات التجريبية'], ['started a blank company', 'بدأت شركة فارغة'], ['renamed company to', 'غيّرت اسم الشركة إلى'], [' demand', ' الطلب'], ['set ', 'ضبطت '],
   ['Litre of raw milk', 'لتر لبن خام'], ['Cold-room slot', 'مكان في الثلاجة'], ['all products', 'كل المنتجات']];
 function trAr(x) {
   let s = x;
@@ -1089,86 +1145,164 @@ function templateAnswer(intent, R, f, isAr) {
   return isAr ? lines.map(l => l.startsWith('• ') ? '• ' + trAr(l.slice(2)) : trAr(l)) : lines;
 }
 
-async function llmChat(messages, onTok, json) {
-  if (HNTR_AI_ENDPOINT) {
-    const r = await fetch(HNTR_AI_ENDPOINT, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages, json: !!json }) });
+
+// ---------- model calls (gpt-oss-120b on Cloudflare Workers AI) ----------
+async function llmChat(messages, ms = 15000) {
+  if (!HNTR_AI_ENDPOINT || !llmOK) return null;
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), ms);
+  try {
+    const r = await fetch(HNTR_AI_ENDPOINT, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages }), signal: ctl.signal });
     if (!r.ok) throw new Error('endpoint ' + r.status);
-    const j = await r.json(); onTok && onTok(j.text); return j.text;
+    const j = await r.json(); return (j.text || '').trim() || null;
+  } catch (e) { console.warn('HNTR model unavailable', e); return null; } finally { clearTimeout(to); }
+}
+const VIEWS = { overview: 'ov', production: 'pr', distribution: 'di', purchasing: 'pu', scenarios: 'sc', data: 'da', setup: 'da', about: 'ab' };
+function companyBrief() {
+  return { company: D.company || 'Sahel Foods (sample)', weeks: D.weeks, products: D.products.map(p => ({ id: p.id, name: p.name, weekly_demand: D.demand[p.id].map(Math.round), margin: p.margin })),
+    lines: D.lines.map(l => ({ id: l.id, name: l.name, hours: l.hours, overtime_max: l.ot, cost_per_hour: l.cost, rates: l.rate })), sources: D.sources.map(s => ({ id: s.id, name: s.name, capacity: s.cap })),
+    depots: D.dcs.map(d => ({ id: d.id, name: d.name, weekly_units: d.dem })), materials: D.skus.map(s => ({ id: s.id, name: s.name })), raw_material_per_week: D.milkSupply[0], service_level: +$('svc').value,
+    current_view_scenario: SCNAME };
+}
+const PLAN_SYS = `You control HNTR AI, a free operations-planning web app (production, distribution, purchasing) that uses a mathematical optimizer. Turn the user's message into actions. Reply with ONE JSON object only: {"actions":[...]}.
+Available actions (use ids from COMPANY):
+{"do":"scenario","line_down":"<line id>|null","weeks":[1-6],"demand_pct":n|null,"products":["<product id>"],"raw_material_pct":n|null,"fuel_pct":n|null,"source_offline":"<source id>|null","lead_time_pct":n|null}  what-if; re-solves and shows it
+{"do":"baseline"}  go back to the normal plan
+{"do":"set_demand","product":"<id>","weeks":[1-6] or [],"value":n|null,"pct":n|null}  permanently change the company's demand (weeks [] = all)
+{"do":"set_line","line":"<id>","hours":n?,"overtime":n?,"cost":n?,"rate":{"<product id>":n}?}
+{"do":"add_product","name":"...","weekly_demand":n,"margin":n,"line":"<line id>","rate":n}
+{"do":"remove_product","product":"<id>"}
+{"do":"add_line","name":"...","hours":n,"rates":{"<product id>":n}}
+{"do":"add_depot","name":"...","weekly_units":n}
+{"do":"add_plant","name":"...","capacity":n}
+{"do":"set_raw_material","per_week":n}
+{"do":"set_service_level","pct":n}
+{"do":"rename_company","name":"..."}
+{"do":"blank_company"}  {"do":"reset_sample"}
+{"do":"export","what":"plan|purchase_orders|dispatch|company"}
+{"do":"open","view":"overview|production|distribution|purchasing|scenarios|data|setup|about"}
+{"do":"answer"}  only explain / answer from the current plan
+Rules: "Ramadan" means demand +30% in weeks 4-6 unless numbers are given. Only change company data when the user clearly asks to change, add, remove or set something; questions like "what if" are scenarios. Use [] when nothing applies.`;
+const EXPLAIN_SYS = `You are HNTR AI, a free operations-planning assistant. Every number you give must come from FACTS, which were computed by a mathematical optimizer; never invent figures. Answer in the user's language (Egyptian Arabic or English) in at most 7 short lines: lead with the answer, then the 2-4 numbers that matter (with change vs baseline if given), then concrete next actions. Mention what you changed in the app (DONE list) in one line. Currency EGP. No markdown headings, no tables.`;
+function scFromArgs(a) {
+  const sc = {}, wk = (a.weeks || []).map(w => +w - 1).filter(t => t >= 0 && t < D.weeks.length), bits = [];
+  if (a.line_down && D.lines.find(l => l.id === a.line_down)) { const w = wk.length ? wk : [2, 3]; sc.avail = { [a.line_down]: D.weeks.map((x, t) => w.includes(t) ? 0 : 1) }; bits.push(`${D.lines.find(l => l.id === a.line_down).name.split(' · ')[0]} down in ${w.map(t => D.weeks[t]).join(', ')}`); }
+  if (a.demand_pct) { const m = 1 + a.demand_pct / 100, w = wk.length ? wk : [3, 4, 5], pr = (a.products || []).filter(id => D.demand[id]);
+    if (pr.length) { sc.prodWeekMult = {}; pr.forEach(id => sc.prodWeekMult[id] = D.weeks.map((x, t) => w.includes(t) ? m : 1)); } else sc.demandMult = D.weeks.map((x, t) => w.includes(t) ? m : 1);
+    bits.push(`${pr.length ? pr.map(id => D.products.find(p => p.id === id).name).join(' + ') : 'all products'} demand ${a.demand_pct > 0 ? '+' : ''}${a.demand_pct}% in ${w.map(t => D.weeks[t]).join(', ')}`); }
+  if (a.raw_material_pct) { sc.milkMult = 1 + a.raw_material_pct / 100; bits.push(`raw material ${a.raw_material_pct > 0 ? '+' : ''}${a.raw_material_pct}%`); }
+  if (a.fuel_pct) { sc.fuelMult = 1 + a.fuel_pct / 100; bits.push(`trucking cost ${a.fuel_pct > 0 ? '+' : ''}${a.fuel_pct}%`); }
+  if (a.source_offline && D.sources.find(s => s.id === a.source_offline)) { sc.srcAvail = { [a.source_offline]: 0 }; bits.push(`${D.sources.find(s => s.id === a.source_offline).name} offline`); }
+  if (a.lead_time_pct) { sc.leadMult = 1 + a.lead_time_pct / 100; bits.push(`supplier lead times ${a.lead_time_pct > 0 ? '+' : ''}${a.lead_time_pct}%`); }
+  return { sc, label: bits.join(', ') };
+}
+const posNum = v => { const n = +v; return isFinite(n) && n >= 0 ? n : null; };
+function openView(v) { const t = VIEWS[v] || v; const b = document.querySelector(`.tabs [data-t="${t}"]`); if (b) b.click(); }
+function dataChanged() { EDITED = true; save(); renderEditors(); renderSetup(); coLine(); renderSourceOptions(); }
+// Executes actions; returns { R, label, done[], scenario }
+function execute(actions, isAr) {
+  const done = []; let scen = null, dataEdit = false, R = null;
+  const find = (arr, id) => arr.find(x => x.id === id) || arr.find(x => String(x.name).toLowerCase() === String(id || '').toLowerCase());
+  for (const a of (actions || []).slice(0, 8)) {
+    try {
+      switch (a.do) {
+        case 'scenario': { const s = scFromArgs(a); if (s.label) { scen = s; } break; }
+        case 'baseline': apply(BASE_SC, 'Baseline'); done.push('back to the normal plan'); break;
+        case 'set_demand': { const p = find(D.products, a.product); if (!p) break; const wk = (a.weeks || []).map(w => +w - 1).filter(t => t >= 0 && t < D.weeks.length), all = !wk.length;
+          D.demand[p.id] = D.demand[p.id].map((v, t) => all || wk.includes(t) ? (posNum(a.value) ?? Math.max(0, v * (1 + (+a.pct || 0) / 100))) : v).map(v => Math.min(v, 5e6));
+          dataEdit = true; done.push(`set ${p.name} demand`); break; }
+        case 'set_line': { const l = find(D.lines, a.line); if (!l) break; if (posNum(a.hours) != null) l.hours = Math.min(168, posNum(a.hours)); if (posNum(a.overtime) != null) l.ot = Math.min(80, posNum(a.overtime)); if (posNum(a.cost) != null) l.cost = posNum(a.cost);
+          Object.entries(a.rate || {}).forEach(([pid, v]) => { const p = find(D.products, pid); if (p && posNum(v) != null) { if (+v > 0) l.rate[p.id] = +v; else delete l.rate[p.id]; } }); dataEdit = true; done.push(`updated ${l.name}`); break; }
+        case 'add_product': { const id = uid('p'), l = find(D.lines, a.line) || D.lines[0]; D.products.push({ id, name: String(a.name || 'New product').slice(0, 40), liters: 1, hold: 0.3, margin: posNum(a.margin) ?? 10, cover: 1, color: PALETTE[D.products.length % PALETTE.length] });
+          D.demand[id] = D.weeks.map(() => Math.min(5e6, posNum(a.weekly_demand) ?? 10000)); D.init[id] = 0; l.rate[id] = posNum(a.rate) || 1000; dataEdit = true; done.push(`added product ${a.name}`); break; }
+        case 'remove_product': { const p = find(D.products, a.product); if (!p || D.products.length < 2) break; D.products = D.products.filter(x => x !== p); delete D.demand[p.id]; delete D.init[p.id]; D.lines.forEach(l => delete l.rate[p.id]); D.skus.forEach(s => s.uses = (s.uses || []).filter(x => x !== p.id)); dataEdit = true; done.push(`removed ${p.name}`); break; }
+        case 'add_line': { const rate = {}; Object.entries(a.rates || {}).forEach(([pid, v]) => { const p = find(D.products, pid); if (p && +v > 0) rate[p.id] = +v; }); if (!Object.keys(rate).length) rate[D.products[0].id] = 1000;
+          D.lines.push({ id: uid('L'), name: String(a.name || 'New line').slice(0, 40), hours: Math.min(168, posNum(a.hours) ?? 80), ot: 16, cost: 1200, rate }); dataEdit = true; done.push(`added line ${a.name}`); break; }
+        case 'add_depot': D.dcs.push({ id: uid('d'), name: String(a.name || 'New depot').slice(0, 40), dem: posNum(a.weekly_units) ?? 20000 }); D.sources.forEach(s => D.km[s.id].push(100)); dataEdit = true; done.push(`added depot ${a.name}`); break;
+        case 'add_plant': { const id = uid('s'); D.sources.push({ id, name: String(a.name || 'New plant').slice(0, 40), cap: posNum(a.capacity) ?? 50000 }); D.km[id] = D.dcs.map(() => 100); dataEdit = true; done.push(`added plant ${a.name}`); break; }
+        case 'set_raw_material': if (posNum(a.per_week) != null) { D.milkSupply = D.weeks.map(() => posNum(a.per_week)); dataEdit = true; done.push('updated raw material supply'); } break;
+        case 'set_service_level': { const v = Math.min(99.5, Math.max(85, +a.pct)); if (isFinite(v)) { $('svc').value = v / 100; $('svc').dispatchEvent(new Event('input')); done.push(`service level ${v}%`); } break; }
+        case 'rename_company': if (a.name) { D.company = String(a.name).slice(0, 80); dataEdit = true; done.push(`renamed company to ${D.company}`); } break;
+        case 'blank_company': $('su-blank').click(); $('su-apply').click(); done.push('started a blank company'); break;
+        case 'reset_sample': $('reset').click(); done.push('restored the sample data'); break;
+        case 'export': { const m = { plan: 'x-plan', purchase_orders: 'x-po', dispatch: 'x-disp', company: 'x-co' }[a.what] || 'x-plan'; $(m).click(); done.push(`downloaded ${String(a.what || 'plan').replace('_', ' ')}`); break; }
+        case 'open': openView(a.view); done.push(`opened ${a.view}`); break;
+      }
+    } catch (e) { console.warn('action failed', a, e); }
   }
-  if (!llm) return null;
-  const req = { messages, temperature: 0.2, max_tokens: json ? 200 : 450, extra_body: { enable_thinking: false } };
-  if (json) { req.response_format = { type: 'json_object' }; const r = await llm.chat.completions.create(req); return r.choices[0].message.content; }
-  req.stream = true; let out = '';
-  for await (const ch of await llm.chat.completions.create(req)) { out += ch.choices[0]?.delta?.content || ''; onTok && onTok(out); }
-  return out;
+  if (dataEdit) { dataChanged(); BASE = runAll(BASE_SC); if (!scen) apply(BASE_SC, 'Baseline'); }
+  if (scen) { R = runAll(scen.sc); SC = scen.sc; SCNAME = 'Ask HNTR: ' + scen.label; CUR = R; renderAll(); done.push('showing the scenario in the plan'); }
+  return { R: R || CUR, scen, done };
 }
-const SYS = `If FACTS has no answer to the question, say what you can answer instead. You are HNTR AI, an operations decision assistant for a dairy producer. You never invent numbers: every figure you give must come from the FACTS JSON, which was computed by a mathematical optimization solver. Answer in the user's language (Arabic or English), in at most 8 short sentences or bullets. Lead with the answer, then the 2-4 numbers that matter (with change vs baseline when given), then the concrete actions. Currency is EGP.`;
-
-async function llmIntent(q) {
-  const sys = `Convert the user's operations question into JSON with keys: line_down ("A","B","C" or null), weeks (array of week numbers 1-6), demand_pct (number or null), milk_supply_pct (number or null), fuel_pct (number or null), source_offline ("borg","tenth","sadat" or null), lead_time_pct (number or null). Use null when not mentioned. Reply with JSON only.`;
-  const txt = await llmChat([{ role: 'system', content: sys }, { role: 'user', content: q }], null, true);
-  if (!txt) return null;
-  const j = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
-  const parts = [];
-  if (j.line_down) parts.push(`line ${j.line_down} down` + (j.weeks?.length ? ' weeks ' + j.weeks.join(' and ') : ''));
-  if (j.demand_pct) parts.push(`demand ${j.demand_pct}%` + (j.weeks?.length && !j.line_down ? ' week ' + j.weeks.join(' and ') : ''));
-  if (j.milk_supply_pct) parts.push(`raw milk supply ${j.milk_supply_pct}%`);
-  if (j.fuel_pct) parts.push(`diesel ${j.fuel_pct}%`);
-  if (j.source_offline) parts.push(`${j.source_offline === 'tenth' ? '10th' : j.source_offline} plant offline`);
-  if (j.lead_time_pct) parts.push(`supplier delay ${j.lead_time_pct}%`);
-  return parts.length ? parseIntent(parts.join(', ')) : null;
+function rulePlan(q) {
+  const t = arDigits(q.toLowerCase()).replace(/[٬,](?=\d{3})/g, ''), acts = [];
+  const num = x => +String(x).replace(/k$/, '000');
+  const ex = t.match(/(export|download|excel|csv|تحميل|نزل|نزّل|اكسل|إكسل)/) ? (/(purchase|po\b|order|شراء)/.test(t) ? 'purchase_orders' : /(dispatch|truck|شاحن|توزيع)/.test(t) ? 'dispatch' : /(company|file|ملف الشركة)/.test(t) ? 'company' : 'plan') : null;
+  if (ex) acts.push({ do: 'export', what: ex });
+  const sl = t.match(/service level\D{0,12}(\d{2}(?:\.\d)?)|مستوى الخدمة\D{0,12}(\d{2}(?:\.\d)?)/); if (sl) acts.push({ do: 'set_service_level', pct: +(sl[1] || sl[2]) });
+  if (/(reset|sample data|البيانات التجريبية|ارجع للعينة)/.test(t)) acts.push({ do: 'reset_sample' });
+  if (/(blank company|start (from )?(scratch|blank)|شركة فاضية|شركة فارغة)/.test(t)) acts.push({ do: 'blank_company' });
+  const ap = t.match(/(?:add|create|new)\s+(?:a\s+)?(?:new\s+)?product\s+(?:called\s+|named\s+)?["“]?(.+?)["”]?(?:\s+(?:with|at|selling|demand(?: of)?)\s+([\d.]+k?)\b.*)?$/) || t.match(/(?:ضيف|أضف|اضف|زود)\s+منتج\s+(?:اسمه\s+)?(.+?)(?:\s+(?:ب|بطلب|طلبه)\s*([\d.]+)\b.*)?$/);
+  if (ap) acts.push({ do: 'add_product', name: q.trim().slice(t.indexOf(ap[1]), t.indexOf(ap[1]) + ap[1].length).trim() || ap[1], weekly_demand: ap[2] ? num(ap[2]) : undefined });
+  const ad = t.match(/(?:add|create|new)\s+(?:a\s+)?(?:new\s+)?(depot|warehouse|plant|factory|line)\s+(?:called\s+|named\s+|in\s+)?(.+?)(?:\s+(?:with|of|at)\s+([\d.]+k?)\b.*)?$/);
+  if (ad) { const kind = /depot|warehouse/.test(ad[1]) ? 'add_depot' : /plant|factory/.test(ad[1]) ? 'add_plant' : 'add_line'; const nm = q.trim().slice(t.indexOf(ad[2]), t.indexOf(ad[2]) + ad[2].length).trim();
+    acts.push(kind === 'add_depot' ? { do: kind, name: nm, weekly_units: ad[3] ? num(ad[3]) : undefined } : kind === 'add_plant' ? { do: kind, name: nm, capacity: ad[3] ? num(ad[3]) : undefined } : { do: kind, name: nm, hours: ad[3] ? num(ad[3]) : undefined }); }
+  const rn = t.match(/(?:rename|call) (?:the |my )?company (?:to )?(.+)$/); if (rn) acts.push({ do: 'rename_company', name: q.trim().slice(t.indexOf(rn[1])).trim() });
+  const op = t.match(/^(?:open|show|go to|افتح|وريني)\s+(?:the\s+)?(overview|production|distribution|purchasing|scenarios|what-if|data|setup|about|الإنتاج|التوزيع|المشتريات|البيانات)/);
+  if (op) acts.push({ do: 'open', view: { 'what-if': 'scenarios', 'الإنتاج': 'production', 'التوزيع': 'distribution', 'المشتريات': 'purchasing', 'البيانات': 'data' }[op[1]] || op[1] });
+  if (/(baseline|normal plan|الخطة العادية|الأساس)/.test(t) && !acts.length) acts.push({ do: 'baseline' });
+  const it = acts.some(a => /^(add_|blank|rename|reset)/.test(a.do)) ? { kind: 'info', sc: {}, label: '', topic: 'summary' } : parseIntent(q);
+  return { acts, intent: it };
 }
-
+// ---------- chat ----------
 const chat = $('ai-log');
 function bubble(who, html) { const d = document.createElement('div'); d.className = 'msg ' + who; d.innerHTML = html; chat.append(d); chat.scrollTop = chat.scrollHeight; return d; }
 const linesHTML = ls => ls.map(l => l.startsWith('• ') ? `<li>${esc(l.slice(2))}</li>` : `<p>${esc(l)}</p>`).join('').replace(/(<li>.*?<\/li>)+/g, m => `<ul>${m}</ul>`);
+const textHTML = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').split(/\n+/).map(l => /^\s*[-•*]\s+/.test(l) ? `<li>${l.replace(/^\s*[-•*]\s+/, '')}</li>` : `<p>${l}</p>`).join('').replace(/(<li>.*?<\/li>)+/g, m => `<ul>${m}</ul>`);
+const HIST = [];
 async function ask(q) {
   q = q.trim(); if (!q || llmBusy) return;
-  llmBusy = true; $('ai-send').disabled = true;
+  llmBusy = true; $('ai-send').disabled = true; document.body.classList.add('asking');
   const isAr = AR(q);
-  bubble('me', esc(q)).dir = isAr ? 'rtl' : 'ltr';
-  const out = bubble('ai', `<p class="mute">${T('أحلل السؤال وأشغل المُحسِّن…', 'Reading the question and running the optimizer…', isAr)}</p>`); out.dir = isAr ? 'rtl' : 'ltr';
+  bubble('me', esc(q)).dir = 'auto';
+  const out = bubble('ai', `<p class="mute">${T('أفكر وأشغّل المُحسِّن…', 'Working on it…', isAr)}</p>`); out.dir = isAr ? 'rtl' : 'ltr';
   try {
+    let actions = null, viaModel = false;
+    const planTxt = await llmChat([{ role: 'system', content: PLAN_SYS }, ...HIST.slice(-4), { role: 'user', content: `COMPANY:\n${JSON.stringify(companyBrief())}\n\nUSER: ${q}` }]);
+    if (planTxt) { try { const j = JSON.parse(planTxt.slice(planTxt.indexOf('{'), planTxt.lastIndexOf('}') + 1)); if (Array.isArray(j.actions)) { actions = j.actions; viaModel = true; } } catch (e) {} }
     let intent = parseIntent(q);
-    if (intent.kind === 'info' && (llm || HNTR_AI_ENDPOINT)) { try { const li = await llmIntent(q); if (li && li.kind === 'scenario') intent = li; } catch (e) { /* keep rule-based intent */ } }
-    await new Promise(r => setTimeout(r, 30));
+    if (!actions) { const rp = rulePlan(q); actions = rp.acts; intent = rp.intent; if (intent.kind === 'scenario') { scenFromIntent = intent; } }
+    await new Promise(r => setTimeout(r, 20));
     const t0 = performance.now();
-    const R = intent.kind === 'scenario' ? runAll(intent.sc) : CUR;
-    const ms = performance.now() - t0, f = factsFor(intent, R, isAr);
-    const quiet = intent.kind === 'info' && (intent.topic === 'unknown' || intent.topic === 'setup');
-    const meta = quiet ? '' : `<div class="meta">${intent.kind === 'scenario' ? T(`حُلّ في ${ms.toFixed(0)} م.ث`, `Solved in ${ms.toFixed(0)} ms`, isAr) + ' · ' : ''}${T('الأرقام من المُحسِّن', 'Numbers from the optimizer', isAr)}${llm || HNTR_AI_ENDPOINT ? ' · ' + T('الصياغة بنموذج مفتوح المصدر', 'wording by open-source LLM', isAr) : ''}</div>`;
-    const btn = intent.kind === 'scenario' ? `<button class="chip apply">${T('اعرض في مركز القيادة', 'Open in command center', isAr)}</button>` : '';
-    const base = templateAnswer(intent, R, f, isAr);
-    if (llm || HNTR_AI_ENDPOINT) {
-      out.innerHTML = '<p></p>' + meta;
-      try {
-        const txt = await llmChat([{ role: 'system', content: SYS }, { role: 'user', content: `FACTS:\n${JSON.stringify(f)}\n\nQUESTION: ${q}` }], t => { out.firstChild.innerHTML = esc(t).replace(/\n/g, '<br>'); chat.scrollTop = chat.scrollHeight; });
-        if (!txt || !txt.trim()) throw new Error('empty');
-        out.insertAdjacentHTML('beforeend', `<details><summary>${T('الأرقام الكاملة', 'Solver figures', isAr)}</summary>${linesHTML(base)}</details>` + btn);
-      } catch (e) { out.innerHTML = linesHTML(base) + meta + btn; }
-    } else out.innerHTML = linesHTML(base) + meta + btn;
-    const ab = out.querySelector('.apply'); if (ab) ab.addEventListener('click', () => { apply(intent.sc, 'Ask HNTR: ' + intent.label); document.querySelector('.tabs [data-t=ov]').click(); $('app').scrollIntoView(); });
+    let res;
+    if (!viaModel && intent.kind === 'scenario') { res = execute(actions, isAr); const R = runAll(intent.sc); SC = intent.sc; SCNAME = 'Ask HNTR: ' + intent.label; CUR = R; renderAll(); res = { R, scen: { sc: intent.sc, label: intent.label }, done: [...res.done, 'showing the scenario in the plan'] }; }
+    else res = execute(actions, isAr);
+    const ms = performance.now() - t0;
+    const it2 = res.scen ? { kind: 'scenario', sc: res.scen.sc, label: res.scen.label, topic: intent.topic === 'unknown' ? 'summary' : intent.topic } : (viaModel ? { kind: 'info', sc: {}, label: '', topic: intent.topic === 'unknown' ? 'summary' : intent.topic } : intent);
+    const f = factsFor(it2, res.R, isAr); f.done = res.done;
+    const meta = `<div class="meta">${res.scen ? T(`حُلّ في ${ms.toFixed(0)} م.ث · `, `Solved in ${ms.toFixed(0)} ms · `, isAr) : ''}${T('الأرقام من المُحسِّن', 'Numbers from the optimizer', isAr)}${viaModel ? ' · gpt-oss-120b' : ''}</div>`;
+    let base = templateAnswer(it2, res.R, f, isAr);
+    if (res.done.length && !res.scen && it2.kind !== 'scenario' && it2.topic === 'summary') base = base.slice(0, 4);
+    if (res.done.length && !(it2.kind === 'info' && (it2.topic === 'unknown' || it2.topic === 'setup'))) base.unshift(T('نفّذت: ', 'Done: ', isAr) + (isAr ? res.done.map(trAr).join('، ') : res.done.join(', ')) + '.');
+    else if (res.done.length) base = [T('نفّذت: ', 'Done: ', isAr) + (isAr ? res.done.map(trAr).join('، ') : res.done.join(', ')) + '.'];
+    let txt = viaModel ? await llmChat([{ role: 'system', content: EXPLAIN_SYS }, { role: 'user', content: `FACTS:\n${JSON.stringify(f)}\n\nUSER: ${q}` }]) : null;
+    out.innerHTML = (txt ? textHTML(txt) + `<details><summary>${T('أرقام المُحسِّن', 'Optimizer figures', isAr)}</summary>${linesHTML(base)}</details>` : linesHTML(base)) + meta;
+    HIST.push({ role: 'user', content: q }, { role: 'assistant', content: (txt || base.join('\n')).slice(0, 600) });
   } catch (e) { out.innerHTML = `<p>${T('حدث خطأ، جرّب صياغة أخرى.', 'Something went wrong; try rephrasing.', isAr)}</p>`; console.error(e); }
-  llmBusy = false; $('ai-send').disabled = false; chat.scrollTop = chat.scrollHeight;
+  llmBusy = false; $('ai-send').disabled = false; document.body.classList.remove('asking'); chat.scrollTop = chat.scrollHeight;
 }
-$('ai-form').addEventListener('submit', e => { e.preventDefault(); const v = $('ai-q').value; $('ai-q').value = ''; ask(v); });
-$('ai-sugg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) ask(b.textContent); });
-$('ai-load').addEventListener('click', async () => {
-  const st = $('ai-llm');
-  if (!navigator.gpu) { st.textContent = 'This browser has no WebGPU, so the language model cannot run here. Use Chrome or Edge on a laptop. The optimizer assistant still works.'; return; }
-  try { if (!(await navigator.gpu.requestAdapter())) throw new Error('no GPU'); } catch (e) { st.textContent = 'This device has no usable WebGPU graphics, so the language model cannot run in this browser. The optimizer assistant above still answers in English and Arabic.'; return; }
-  const id = LLM_MODELS[$('ai-size').value];
-  $('ai-load').disabled = true; st.textContent = 'Loading the open-source model library…';
-  try {
-    const webllm = await import(WEBLLM_URL);
-    llm = await webllm.CreateMLCEngine(id, { initProgressCallback: p => { st.textContent = `${p.text}`; $('ai-bar').style.width = Math.round((p.progress || 0) * 100) + '%'; } });
-    st.textContent = `${id.replace('-q4f16_1-MLC', '')} is running on this device. Questions now get free-form understanding and a written explanation; every number still comes from the optimizer.`;
-    $('ai-bar').style.width = '100%'; $('ai-mode').textContent = 'Optimizer + ' + id.replace('-q4f16_1-MLC', '');
-  } catch (e) { llm = null; $('ai-load').disabled = false; st.textContent = /GPU/i.test(String(e.message || e)) ? 'This device has no usable WebGPU graphics, so the language model cannot run in this browser. The optimizer assistant above still answers in English and Arabic.' : 'Could not load the model (' + String(e.message || e).slice(0, 120) + '). The optimizer assistant still works.'; }
-});
-if (HNTR_AI_ENDPOINT) $('ai-mode').textContent = 'Optimizer + gpt-oss-120b';
-bubble('ai', linesHTML(['Ask me about the plan in English or Arabic. I turn your question into a scenario, re-run the optimizer and explain what changes and what to do.']));
-$('nav-ai').addEventListener('click', () => document.querySelector('.tabs [data-t=ai]').click());
+let scenFromIntent = null;
+$('ai-form').addEventListener('submit', e => { e.preventDefault(); const v = $('ai-q').value; if (!v.trim()) return; $('ai-q').value = ''; document.body.classList.add('chatted'); ask(v); });
+$('ai-q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('ai-form').requestSubmit(); } });
+$('ai-sugg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { document.body.classList.add('chatted'); ask(b.textContent); } });
+fetch(HNTR_AI_ENDPOINT).then(r => { llmOK = r.ok; $('ai-mode').textContent = r.ok ? 'gpt-oss-120b · solver' : 'Solver only'; }).catch(() => { llmOK = false; $('ai-mode').textContent = 'Solver only'; });
+bubble('ai', linesHTML(['Tell me what you need, in English or Arabic. I can run what-ifs, change your data, add products, lines, plants or depots, set the service level, open any page and download plans. Every number comes from the solver.']));
+const wide = () => matchMedia('(min-width: 1181px)').matches;
+try { if (localStorage.getItem('hntr-ask-closed') && wide()) document.body.classList.add('ai-closed'); } catch (e) {}
+$('nav-ai').addEventListener('click', () => { const b = document.body;
+  if (wide()) { b.classList.toggle('ai-closed'); try { b.classList.contains('ai-closed') ? localStorage.setItem('hntr-ask-closed', '1') : localStorage.removeItem('hntr-ask-closed'); } catch (e) {} }
+  else { b.classList.remove('ai-closed'); b.classList.toggle('ai-open'); }
+  if (!b.classList.contains('ai-closed') && (wide() || b.classList.contains('ai-open'))) $('ai-q').focus(); });
+$('ai-x').addEventListener('click', () => { const b = document.body; if (wide()) { b.classList.add('ai-closed'); try { localStorage.setItem('hntr-ask-closed', '1'); } catch (e) {} } else b.classList.remove('ai-open'); });
 
 }
 </script>
