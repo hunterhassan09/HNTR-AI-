@@ -22,20 +22,20 @@ const DATA0 = {
   km: { p1:[55,85,230,120,120,400], p2:[230,200,45,200,140,560], p3:[110,85,140,150,70,420] },
   truck: { cap:9000, fixed:1500, perKm:28, handling:0.12 },
   skus: [
-    { id:'PET-1L', name:'PET bottle 1L', annual:8.2e6, cost:1.35, order:4200, lead:2, sd:0.18, stock:310e3 },
-    { id:'CUP-125', name:'Yogurt cup 125g', annual:19e6, cost:0.42, order:3500, lead:3, sd:0.22, stock:1.6e6 },
-    { id:'LID-FOIL', name:'Foil lid', annual:21e6, cost:0.11, order:2800, lead:4, sd:0.20, stock:2.6e6 },
-    { id:'TUB-500', name:'Labneh tub 500g', annual:1.7e6, cost:1.10, order:3000, lead:3, sd:0.25, stock:110e3 },
-    { id:'CTN-200', name:'Carton 200ml', annual:6.4e6, cost:0.65, order:5000, lead:5, sd:0.15, stock:900e3 },
-    { id:'CULT-Y', name:'Yogurt culture (kg)', annual:2600, cost:950, order:6000, lead:6, sd:0.30, stock:520 },
-    { id:'SUG', name:'Sugar (t)', annual:420, cost:38000, order:8000, lead:1, sd:0.25, stock:9 }
+    { uses:['milk'], id:'PET-1L', name:'PET bottle 1L', annual:8.2e6, cost:1.35, order:4200, lead:2, sd:0.18, stock:310e3 },
+    { uses:['yog'], id:'CUP-125', name:'Yogurt cup 125g', annual:19e6, cost:0.42, order:3500, lead:3, sd:0.22, stock:1.6e6 },
+    { uses:['yog','lab'], id:'LID-FOIL', name:'Foil lid', annual:21e6, cost:0.11, order:2800, lead:4, sd:0.20, stock:2.6e6 },
+    { uses:['lab'], id:'TUB-500', name:'Labneh tub 500g', annual:1.7e6, cost:1.10, order:3000, lead:3, sd:0.25, stock:110e3 },
+    { uses:['flav'], id:'CTN-200', name:'Carton 200ml', annual:6.4e6, cost:0.65, order:5000, lead:5, sd:0.15, stock:900e3 },
+    { uses:['yog'], id:'CULT-Y', name:'Yogurt culture (kg)', annual:2600, cost:950, order:6000, lead:6, sd:0.30, stock:520 },
+    { uses:['flav'], id:'SUG', name:'Sugar (t)', annual:420, cost:38000, order:8000, lead:1, sd:0.25, stock:9 }
   ]
 };
 function clone(o){return JSON.parse(JSON.stringify(o));}
 // ---------- production planning LP ----------
 function solveProduction(D, sc) {
   const V = HNTR.Vars(), c = [], rows = [], P = D.products, L = D.lines, T = D.weeks.length;
-  const dem = (p,t) => D.demand[p.id][t] * (sc.demandMult?.[t] ?? 1) * (sc.prodMult?.[p.id] ?? 1);
+  const dem = (p,t) => D.demand[p.id][t] * (sc.demandMult?.[t] ?? 1) * (sc.prodMult?.[p.id] ?? 1) * (sc.prodWeekMult?.[p.id]?.[t] ?? 1);
   const avail = (l,t) => sc.avail?.[l.id]?.[t] ?? 1;
   const set = (k, cost) => { const j = V.add(k); c[j] = cost; return j; };
   P.forEach(p => L.forEach(l => { if (l.rate[p.id]) for (let t=0;t<T;t++) set(`x|${p.id}|${l.id}|${t}`, l.cost / l.rate[p.id]); }));
@@ -111,8 +111,8 @@ function invNorm(p){ // Acklam approximation
   const r=(p-.5)**2, s=p-.5; return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*s/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);
 }
 function solveInventory(D, sc) {
-  const z = invNorm(sc.service ?? 0.97), h = sc.holdRate ?? 0.22, dm = sc.skuDemandMult ?? 1, lm = sc.leadMult ?? 1;
-  return D.skus.map(s => { const A = s.annual*dm, wk = A/52, L = s.lead*lm;
+  const z = invNorm(sc.service ?? 0.97), h = sc.holdRate ?? 0.22, lm = sc.leadMult ?? 1;
+  return D.skus.map(s => { const dm = (sc.skuDemandMult ?? 1) * (sc.skuMult?.[s.id] ?? 1), A = s.annual*dm, wk = A/52, L = s.lead*lm;
     const eoq = Math.sqrt(2*A*s.order/(h*s.cost)), ss = z*s.sd*wk*Math.sqrt(L), rop = wk*L + ss;
     const cost = A/eoq*s.order + (eoq/2+ss)*h*s.cost;
     return { ...s, eoq, ss, rop, cost, avgVal:(eoq/2+ss)*s.cost, reorder: s.stock <= rop, weeksCover: s.stock/wk }; });

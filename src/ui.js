@@ -6,12 +6,28 @@ const n0 = v => nf.format(Math.round(v));
 const k = v => Math.abs(v) >= 1e6 ? (v/1e6).toFixed(2).replace(/\.?0+$/,'') + 'M' : Math.abs(v) >= 1e4 ? Math.round(v/1e3) + 'k' : n0(v);
 const egp = v => 'EGP ' + k(v);
 const pct = v => (v*100).toFixed(1) + '%';
-let D = clone(DATA0), BASE = null, CUR = null, SC = {}, SCNAME = 'Baseline';
+const STORE = 'hntr-ai-company-v1';
+let D = clone(DATA0), BASE = null, CUR = null, SC = {}, SCNAME = 'Baseline', EDITED = false;
+try { const saved = JSON.parse(localStorage.getItem(STORE) || 'null'); if (saved && saved.products && saved.lines && saved.demand) { D = saved; EDITED = true; } } catch (e) {}
+function save() { try { localStorage.setItem(STORE, JSON.stringify(D)); } catch (e) {} }
+function busy(fn) { const st = $('stat'); st.textContent = 'Solving…'; document.body.classList.add('busy'); document.querySelectorAll('#resolve,#s-run,#apply').forEach(b => b.disabled = true);
+  setTimeout(() => { try { fn(); } finally { document.body.classList.remove('busy'); document.querySelectorAll('#resolve,#s-run,#apply').forEach(b => b.disabled = false); } }, 30); }
 
 function runAll(sc) {
   const t0 = performance.now();
-  const prod = solveProduction(D, sc), dist = solveDistribution(D, sc), inv = solveInventory(D, { service: +$('svc').value, holdRate: +$('hr').value, leadMult: +$('lt').value, ...sc });
-  return { prod, dist, inv, ms: performance.now() - t0 };
+  const prod = solveProduction(D, sc), links = linkPlans(prod);
+  const dist = solveDistribution(D, { ...sc, dcMult: links.dcMult }), inv = solveInventory(D, { service: +$('svc').value, holdRate: +$('hr').value, leadMult: +$('lt').value, ...sc, skuMult: links.skuMult });
+  return { prod, dist, inv, links, ms: performance.now() - t0 };
+}
+// The planners feed each other: depots receive what production actually serves, and
+// packaging/ingredient demand follows the planned output of the products that use it.
+function linkPlans(prod) {
+  if (!prod.ok) return { dcMult: 1, skuMult: {} };
+  const T = D.weeks.length, served = id => prod.dem.reduce((a, w, t) => a + w[id] - prod.unmet[t][id], 0);
+  const totServed = D.products.reduce((a, p) => a + served(p.id), 0) / T, dcTot = D.dcs.reduce((a, d) => a + d.dem, 0);
+  const ref = id => DATA0.demand[id] ? DATA0.demand[id].reduce((a, b) => a + b, 0) : 0, skuMult = {};
+  D.skus.forEach(s => { const u = (s.uses || []).filter(id => ref(id) > 0); if (u.length) skuMult[s.id] = u.reduce((a, id) => a + served(id), 0) / u.reduce((a, id) => a + ref(id), 0); });
+  return { dcMult: dcTot ? totServed / dcTot : 1, skuMult };
 }
 function marginals(sc, prod) {
   if (!prod.ok) return [];
@@ -73,7 +89,7 @@ function kpis(R) {
     return `<div><div class="n">${f(v)}</div><div class="l">${label}</div>${d}</div>`; };
   const p = R.prod, d = R.dist, bp = b.prod, bd = b.dist, cash = R.inv.reduce((s, x) => s + x.avgVal, 0), bcash = b.inv.reduce((s, x) => s + x.avgVal, 0);
   $('kpis').innerHTML = (p.ok ? row('Operating cost, 6 weeks', p.opCost, bp.ok ? bp.opCost : null, egp, true) + row('Demand served', p.fill, bp.ok ? bp.fill : null, pct, false, v => (v * 100).toFixed(1) + ' pts') + row('Lost margin', p.lostVal, bp.ok ? bp.lostVal : null, egp, true) + row('Overtime hours', p.otH, bp.ok ? bp.otH : null, v => n0(v) + ' h', true) : '<div><div class="n">Infeasible</div><div class="l">Production plan</div></div>')
-    + (d.ok ? row('Trucks per week', d.trucks, bd.ok ? bd.trucks : null, n0, true) + row('Distribution cost per week', d.cost, bd.ok ? bd.cost : null, egp, true) : '')
+    + (d.ok ? row('Trucks per week', d.trucks, bd.ok ? bd.trucks : null, n0, true) + row('Distribution cost per week', d.cost, bd.ok ? bd.cost : null, egp, true) + (d.shortU > 0.5 || (bd.ok && bd.shortU > 0.5) ? row('Units short at depots', d.shortU, bd.ok ? bd.shortU : null, n0, true) : '') : '')
     + row('Cash in stock', cash, bcash, egp, true);
 }
 function renderOverview(R) {
@@ -132,13 +148,13 @@ function renderPurch(R) {
   $('pu-cash').textContent = egp(R.inv.reduce((s, x) => s + x.avgVal, 0));
   $('utab').innerHTML = '<thead><tr><th>Item</th><th>On hand</th><th>Reorder at</th><th>Safety stock</th><th>Order size</th><th>Action</th></tr></thead><tbody>' + R.inv.map(s => `<tr><td>${esc(s.name)}</td><td>${k(s.stock)}</td><td>${k(s.rop)}</td><td>${k(s.ss)}</td><td>${k(s.eoq)}</td><td class="${s.reorder ? 'bad' : 'ok'}">${s.reorder ? 'Order now' : s.weeksCover.toFixed(1) + ' wks cover'}</td></tr>`).join('') + '</tbody>';
 }
-['svc', 'hr', 'lt'].forEach(id => $(id).addEventListener('input', () => { CUR.inv = solveInventory(D, { service: +$('svc').value, holdRate: +$('hr').value, leadMult: +$('lt').value, ...SC }); if (SC === BASE_SC) BASE.inv = CUR.inv; renderPurch(CUR); kpis(CUR); $('dq').innerHTML = dqHTML(decisions(CUR)); }));
+['svc', 'hr', 'lt'].forEach(id => $(id).addEventListener('input', () => { CUR.inv = solveInventory(D, { service: +$('svc').value, holdRate: +$('hr').value, leadMult: +$('lt').value, ...SC, skuMult: CUR.links?.skuMult }); if (SC === BASE_SC) BASE.inv = CUR.inv; renderPurch(CUR); kpis(CUR); $('dq').innerHTML = dqHTML(decisions(CUR)); }));
 // ---------- scenarios ----------
 const BASE_SC = {};
 const PRESETS = [
   { name: 'Baseline', d: 'Current plan with sample data', sc: BASE_SC },
   { name: 'Line B breakdown', d: 'Cup line out in weeks 3 and 4', sc: { avail: { B: [1, 1, 0, 0, 1, 1] } } },
-  { name: 'Ramadan peak', d: 'Demand +30% in weeks 4 to 6', sc: { demandMult: [1, 1, 1, 1.3, 1.3, 1.3], dcMult: 1.15, skuDemandMult: 1.15 } },
+  { name: 'Ramadan peak', d: 'Demand +30% in weeks 4 to 6', sc: { demandMult: [1, 1, 1, 1.3, 1.3, 1.3] } },
   { name: 'Milk shortage', d: 'Raw milk supply −15%', sc: { milkMult: 0.85 } },
   { name: 'Diesel up 40%', d: 'Trucking cost per km +40%', sc: { fuelMult: 1.4 } },
   { name: 'Borg El Arab offline', d: 'Second plant stops shipping', sc: { srcAvail: { p2: 0 } } },
@@ -146,15 +162,15 @@ const PRESETS = [
 ];
 function setLeadSlider(sc) { $('lt').value = sc.leadMult ?? 1; }
 function renderPresets() { $('presets').innerHTML = PRESETS.map((p, i) => `<button class="preset" data-i="${i}" aria-pressed="${p.name === SCNAME}"><b>${esc(p.name)}</b><span>${esc(p.d)}</span></button>`).join(''); }
-$('presets').addEventListener('click', e => { const b = e.target.closest('.preset'); if (!b) return; const p = PRESETS[+b.dataset.i]; setLeadSlider(p.sc); apply(p.sc, p.name); });
+$('presets').addEventListener('click', e => { const b = e.target.closest('.preset'); if (!b) return; const p = PRESETS[+b.dataset.i]; setLeadSlider(p.sc); busy(() => apply(p.sc, p.name)); });
 D.sources.forEach(s => { const o = document.createElement('option'); o.value = s.id; o.textContent = s.name; $('s-plant').append(o); });
 const lbl = () => { $('s-dem-v').textContent = Math.round(+$('s-dem').value * 100) + '%'; $('s-milk-v').textContent = Math.round(+$('s-milk').value * 100) + '%'; $('s-fuel-v').textContent = Math.round(+$('s-fuel').value * 100) + '%'; const w = +$('s-wk').value; $('s-wk-v').textContent = w === 1 ? 'W3' : 'W3 to W' + Math.min(6, 2 + w); };
 ['s-dem', 's-milk', 's-fuel', 's-wk'].forEach(id => $(id).addEventListener('input', lbl)); lbl();
-$('s-run').addEventListener('click', () => { const sc = {}; const dm = +$('s-dem').value; if (dm !== 1) { sc.demandMult = [1, 1, 1, dm, dm, dm]; sc.dcMult = dm; sc.skuDemandMult = dm; }
+$('s-run').addEventListener('click', () => { const sc = {}; const dm = +$('s-dem').value; if (dm !== 1) { sc.demandMult = [1, 1, 1, dm, dm, dm]; }
   if (+$('s-milk').value !== 1) sc.milkMult = +$('s-milk').value; if (+$('s-fuel').value !== 1) sc.fuelMult = +$('s-fuel').value;
   const ln = $('s-line').value; if (ln) { const w = +$('s-wk').value; sc.avail = { [ln]: D.weeks.map((x, t) => t >= 2 && t < 2 + w ? 0 : 1) }; }
   if ($('s-plant').value) sc.srcAvail = { [$('s-plant').value]: 0 };
-  apply(sc, 'Custom scenario'); });
+  busy(() => apply(sc, 'Custom scenario')); });
 function planChanges(R, b) {
   const ch = [];
   if (R.prod.ok && b.prod.ok) { D.weeks.forEach((w, t) => D.lines.forEach(l => { D.products.forEach(p => { const a = b.prod.hours[t][l.id][p.id] || 0, z = R.prod.hours[t][l.id][p.id] || 0; if (Math.abs(z - a) > 3) ch.push({ m: Math.abs(z - a), tag: z > a ? 'More' : 'Less', cls: z > a ? '' : 't-risk', txt: `${w} ${l.name.split(' · ')[0]}: ${p.name} ${a.toFixed(0)} h → ${z.toFixed(0)} h` }); }); }));
@@ -183,27 +199,64 @@ function renderEditors() {
   $('dem-ed').innerHTML = '<thead><tr><th>Product</th>' + D.weeks.map(w => `<th>${w}</th>`).join('') + '</tr></thead><tbody>' + D.products.map(p => `<tr><td>${esc(p.name)}</td>${D.demand[p.id].map((v, t) => `<td><input type="number" min="0" step="1000" id="dm-${p.id}-${t}" value="${Math.round(v)}" aria-label="${esc(p.name)} ${D.weeks[t]}"></td>`).join('')}</tr>`).join('') + '</tbody>';
   $('line-ed').innerHTML = '<thead><tr><th>Line</th><th>Hours per week</th><th>Max overtime</th><th>Cost per hour</th>' + D.products.map(p => `<th>${esc(p.name.split(' ')[0])} per h</th>`).join('') + '</tr></thead><tbody>' + D.lines.map(l => `<tr><td>${esc(l.name)}</td><td><input type="number" min="0" id="ln-${l.id}-hours" value="${l.hours}"></td><td><input type="number" min="0" id="ln-${l.id}-ot" value="${l.ot}"></td><td><input type="number" min="0" id="ln-${l.id}-cost" value="${l.cost}"></td>${D.products.map(p => `<td><input type="number" min="0" step="100" id="ln-${l.id}-r-${p.id}" value="${l.rate[p.id] || 0}"></td>`).join('')}</tr>`).join('') + '</tbody>';
 }
-const num = (id, fb) => { const v = parseFloat($(id).value); return isFinite(v) && v >= 0 ? v : fb; };
+const LIM = { dm: [0, 5e6], hours: [0, 168], ot: [0, 80], cost: [0, 1e6], r: [0, 1e5] };
+function readNum(id, kind, errs, label) {
+  const el = $(id), v = parseFloat(el.value), [lo, hi] = LIM[kind];
+  const bad = !isFinite(v) || v < lo || v > hi; el.classList.toggle('bad-in', bad);
+  if (bad) errs.push(`${label}: enter a number from ${n0(lo)} to ${n0(hi)}`);
+  return v;
+}
 $('apply').addEventListener('click', () => {
-  D.products.forEach(p => D.demand[p.id] = D.demand[p.id].map((v, t) => num(`dm-${p.id}-${t}`, v)));
-  D.lines.forEach(l => { l.hours = num(`ln-${l.id}-hours`, l.hours); l.ot = num(`ln-${l.id}-ot`, l.ot); l.cost = num(`ln-${l.id}-cost`, l.cost); D.products.forEach(p => { const r = num(`ln-${l.id}-r-${p.id}`, 0); if (r > 0) l.rate[p.id] = r; else delete l.rate[p.id]; }); });
-  rebase(); });
-$('reset').addEventListener('click', () => { D = clone(DATA0); renderEditors(); rebase(); });
+  const errs = [], nd = {}, nl = [];
+  D.products.forEach(p => nd[p.id] = D.demand[p.id].map((v, t) => readNum(`dm-${p.id}-${t}`, 'dm', errs, `${p.name} ${D.weeks[t]}`)));
+  D.lines.forEach(l => { const x = { hours: readNum(`ln-${l.id}-hours`, 'hours', errs, `${l.name} hours`), ot: readNum(`ln-${l.id}-ot`, 'ot', errs, `${l.name} overtime`), cost: readNum(`ln-${l.id}-cost`, 'cost', errs, `${l.name} cost`), rate: {} };
+    D.products.forEach(p => { const r = readNum(`ln-${l.id}-r-${p.id}`, 'r', errs, `${l.name} rate`); if (r > 0) x.rate[p.id] = r; }); nl.push(x); });
+  if (errs.length) { $('apply-msg').textContent = errs.length + ' value' + (errs.length > 1 ? 's need' : ' needs') + ' fixing. ' + errs[0] + '.'; return; }
+  D.products.forEach(p => D.demand[p.id] = nd[p.id]); D.lines.forEach((l, i) => Object.assign(l, nl[i]));
+  EDITED = true; save(); $('apply-msg').textContent = 'Saved on this device and re-optimized.'; busy(rebase); });
+$('reset').addEventListener('click', () => { D = clone(DATA0); EDITED = false; try { localStorage.removeItem(STORE); } catch (e) {} renderEditors(); $('apply-msg').textContent = 'Sample data restored.'; busy(rebase); });
 $('csv-go').addEventListener('click', () => {
   const rows = $('csv').value.trim().split(/\r?\n/).map(r => r.split(/[,\t;]/).map(x => parseFloat(x.replace(/[^0-9.\-]/g, ''))).filter(isFinite));
   if (rows.length < D.products.length || rows.slice(0, D.products.length).some(r => r.length < 6)) { $('csv-msg').textContent = `Need ${D.products.length} rows of 6 numbers; found ${rows.length} rows.`; return; }
-  D.products.forEach((p, i) => D.demand[p.id] = rows[i].slice(0, 6).map(v => Math.max(0, v)));
-  renderEditors(); $('csv-msg').textContent = 'Loaded. Re-optimizing.'; rebase(); });
+  if (rows.slice(0, D.products.length).some(r => r.slice(0, 6).some(v => v < 0 || v > 5e6))) { $('csv-msg').textContent = 'Demand must be between 0 and 5,000,000 units per week.'; return; }
+  D.products.forEach((p, i) => D.demand[p.id] = rows[i].slice(0, 6));
+  EDITED = true; save(); renderEditors(); $('csv-msg').textContent = 'Loaded, saved and re-optimized.'; busy(rebase); });
+// ---------- export / import ----------
+function download(name, text, type) {
+  const blob = new Blob([text], { type }), a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+const csvCell = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+const csv = rows => '\ufeff' + rows.map(r => r.map(csvCell).join(',')).join('\r\n');
+const stamp = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+function poRows(R) { return [['Item', 'On hand', 'Reorder point', 'Safety stock', 'Order quantity', 'Action']].concat(R.inv.map(s => [s.name, Math.round(s.stock), Math.round(s.rop), Math.round(s.ss), Math.round(s.eoq), s.reorder ? 'Order now' : 'OK'])); }
+function dispRows(R) { return R.dist.ok ? [['From', 'To', 'Units', 'Trucks', 'Truck fill %', 'Distance km', 'Cost EGP']].concat(R.dist.flows.map(f => [D.sources.find(s => s.id === f.s).name, D.dcs.find(x => x.id === f.k).name, Math.round(f.q), f.y, Math.round(f.fillPct * 100), f.km, Math.round(f.cost)])) : [['No feasible dispatch plan']]; }
+$('x-plan').addEventListener('click', () => { const R = CUR, p = R.prod, rows = [[`HNTR AI plan`, SCNAME === 'Baseline' && EDITED ? 'Your data' : SCNAME, stamp()], []];
+  if (p.ok) { rows.push(['Production (units)', ...D.weeks, 'Total']);
+    D.lines.forEach(l => D.products.forEach(x => { if (!l.rate[x.id]) return; const v = D.weeks.map((w, t) => Math.round(p.plan[t][l.id + x.id] || 0)); rows.push([`${l.name} / ${x.name}`, ...v, v.reduce((a, b) => a + b, 0)]); }));
+    rows.push(['Overtime hours', ...D.weeks.map((w, t) => D.lines.reduce((a, l) => a + p.ot[t][l.id], 0).toFixed(1))]);
+    rows.push([], ['Closing stock (units)', ...D.weeks]); D.products.forEach(x => rows.push([x.name, ...D.weeks.map((w, t) => Math.round(p.inv[t][x.id]))]));
+    rows.push([], ['Unmet demand (units)', ...D.weeks]); D.products.forEach(x => rows.push([x.name, ...D.weeks.map((w, t) => Math.round(p.unmet[t][x.id]))]));
+    rows.push([], ['Operating cost EGP', Math.round(p.opCost)], ['Demand served %', (p.fill * 100).toFixed(1)], ['Lost margin EGP', Math.round(p.lostVal)]); }
+  rows.push([], ['Weekly dispatch']); dispRows(R).forEach(r => rows.push(r)); rows.push([], ['Purchasing']); poRows(R).forEach(r => rows.push(r));
+  download(`hntr-plan-${stamp()}.csv`, csv(rows), 'text/csv;charset=utf-8'); $('x-msg').textContent = 'Plan downloaded. It opens in Excel.'; });
+$('x-po').addEventListener('click', () => { download(`hntr-purchase-orders-${stamp()}.csv`, csv(poRows(CUR)), 'text/csv;charset=utf-8'); $('x-msg').textContent = 'Purchase orders downloaded.'; });
+$('x-disp').addEventListener('click', () => { download(`hntr-dispatch-${stamp()}.csv`, csv(dispRows(CUR)), 'text/csv;charset=utf-8'); $('x-msg').textContent = 'Dispatch list downloaded.'; });
+$('x-co').addEventListener('click', () => { download(`hntr-company-${stamp()}.json`, JSON.stringify(D, null, 1), 'application/json'); $('apply-msg').textContent = 'Company file downloaded. Import it on any device to continue.'; });
+$('i-co').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return;
+  try { const d = JSON.parse(await f.text()); if (!d.products || !d.lines || !d.demand || !d.sources || !d.dcs || !d.skus) throw new Error('missing sections');
+    D = d; EDITED = true; save(); renderEditors(); $('apply-msg').textContent = 'Company file loaded and saved on this device.'; busy(rebase);
+  } catch (err) { $('apply-msg').textContent = 'That file is not an HNTR company file (' + err.message + ').'; } e.target.value = ''; });
 // ---------- orchestration ----------
 function renderAll() {
   renderOverview(CUR); renderProduction(CUR); renderDist(CUR); renderPurch(CUR); renderPresets(); renderCompare(CUR);
-  const p = CUR.prod; $('stat').textContent = `${SCNAME} · ${(p.vars || 0) + (CUR.dist.vars || 0)} decision variables · solved in ${CUR.ms.toFixed(0)} ms`;
+  const p = CUR.prod, nm = SCNAME === 'Baseline' && EDITED ? 'Your data' : SCNAME; $('stat').textContent = `${nm} · ${(p.vars || 0) + (CUR.dist.vars || 0)} decision variables · solved in ${CUR.ms.toFixed(0)} ms`;
 }
 function apply(sc, name) { SC = sc; SCNAME = name; CUR = sc === BASE_SC ? BASE : runAll(sc); renderAll(); }
 function rebase() { BASE = runAll(BASE_SC); apply(SC, SCNAME); }
-$('resolve').addEventListener('click', rebase);
+$('resolve').addEventListener('click', () => busy(rebase));
 document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
   document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
   document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 'p-' + b.dataset.t)); if (b.dataset.t === 'di') drawNet(); });
-hero('none'); renderEditors(); rebase();
+hero('none'); renderEditors(); rebase(); if (EDITED) $('apply-msg').textContent = 'Showing your saved data from this device.';
 }
