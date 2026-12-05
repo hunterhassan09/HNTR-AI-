@@ -3,7 +3,7 @@
 // running in the visitor's browser via WebLLM (Qwen3.5, Apache-2.0) to understand free-form
 // questions and write the explanation.  Tier 3 (optional): a server endpoint (see /worker)
 // serving gpt-oss-120b, set in HNTR_AI_ENDPOINT.
-const HNTR_AI_ENDPOINT = window.HNTR_AI_ENDPOINT || 'https://hntr-ai-assistant.hassan-abaza-tt.workers.dev';
+const HNTR_AI_ENDPOINT = window.HNTR_AI_ENDPOINT || 'https://hntr-ai-assistant.hntr-ai.workers.dev';
 let llmBusy = false, llmOK = true;
 const AR = s => /[؀-ۿ]/.test(s);
 const T = (ar, en, isAr) => isAr ? ar : en;
