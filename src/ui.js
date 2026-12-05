@@ -25,7 +25,7 @@ function linkPlans(prod) {
   if (!prod.ok) return { dcMult: 1, skuMult: {} };
   const T = D.weeks.length, served = id => prod.dem.reduce((a, w, t) => a + w[id] - prod.unmet[t][id], 0);
   const totServed = D.products.reduce((a, p) => a + served(p.id), 0) / T, dcTot = D.dcs.reduce((a, d) => a + d.dem, 0);
-  const ref = id => DATA0.demand[id] ? DATA0.demand[id].reduce((a, b) => a + b, 0) : 0, skuMult = {};
+  const ref = id => D.demand[id] ? D.demand[id].reduce((a, b) => a + b, 0) : 0, skuMult = {};
   D.skus.forEach(s => { const u = (s.uses || []).filter(id => ref(id) > 0); if (u.length) skuMult[s.id] = u.reduce((a, id) => a + served(id), 0) / u.reduce((a, id) => a + ref(id), 0); });
   return { dcMult: dcTot ? totServed / dcTot : 1, skuMult };
 }
@@ -125,7 +125,7 @@ function drawNet() {
   const W = net.clientWidth, H = net.clientHeight; if (!W) return;
   if (!d.ok) { net.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle">No feasible dispatch plan</text>`; return; }
   const narrow = W < 520, xs = narrow ? 96 : W * .26, xd = W - (narrow ? 92 : W * .26);
-  const S = D.sources, K = D.dcs, ys = i => 40 + i * (H - 80) / (S.length - 1), yd = i => 26 + i * (H - 52) / (K.length - 1);
+  const S = D.sources, K = D.dcs, ys = i => S.length > 1 ? 40 + i * (H - 80) / (S.length - 1) : H / 2, yd = i => K.length > 1 ? 26 + i * (H - 52) / (K.length - 1) : H / 2;
   const mx = Math.max(...d.flows.map(f => f.q));
   let s = d.flows.map(f => { const i = S.findIndex(x => x.id === f.s), j = K.findIndex(x => x.id === f.k), y1 = ys(i), y2 = yd(j), mxp = (xs + xd) / 2;
     return `<path d="M${xs},${y1} C${mxp},${y1} ${mxp},${y2} ${xd},${y2}" fill="none" stroke="var(--g2)" stroke-opacity=".55" stroke-width="${2 + f.q / mx * 16}"><title>${f.y} trucks, ${n0(f.q)} units</title></path>`; }).join('');
@@ -163,7 +163,8 @@ const PRESETS = [
 function setLeadSlider(sc) { $('lt').value = sc.leadMult ?? 1; }
 function renderPresets() { $('presets').innerHTML = PRESETS.map((p, i) => `<button class="preset" data-i="${i}" aria-pressed="${p.name === SCNAME}"><b>${esc(p.name)}</b><span>${esc(p.d)}</span></button>`).join(''); }
 $('presets').addEventListener('click', e => { const b = e.target.closest('.preset'); if (!b) return; const p = PRESETS[+b.dataset.i]; setLeadSlider(p.sc); busy(() => apply(p.sc, p.name)); });
-D.sources.forEach(s => { const o = document.createElement('option'); o.value = s.id; o.textContent = s.name; $('s-plant').append(o); });
+function renderSourceOptions() { $('s-plant').innerHTML = '<option value="">None</option>'; D.sources.forEach(s => { const o = document.createElement('option'); o.value = s.id; o.textContent = s.name; $('s-plant').append(o); }); }
+renderSourceOptions();
 const lbl = () => { $('s-dem-v').textContent = Math.round(+$('s-dem').value * 100) + '%'; $('s-milk-v').textContent = Math.round(+$('s-milk').value * 100) + '%'; $('s-fuel-v').textContent = Math.round(+$('s-fuel').value * 100) + '%'; const w = +$('s-wk').value; $('s-wk-v').textContent = w === 1 ? 'W3' : 'W3 to W' + Math.min(6, 2 + w); };
 ['s-dem', 's-milk', 's-fuel', 's-wk'].forEach(id => $(id).addEventListener('input', lbl)); lbl();
 $('s-run').addEventListener('click', () => { const sc = {}; const dm = +$('s-dem').value; if (dm !== 1) { sc.demandMult = [1, 1, 1, dm, dm, dm]; }
@@ -214,13 +215,80 @@ $('apply').addEventListener('click', () => {
   if (errs.length) { $('apply-msg').textContent = errs.length + ' value' + (errs.length > 1 ? 's need' : ' needs') + ' fixing. ' + errs[0] + '.'; return; }
   D.products.forEach(p => D.demand[p.id] = nd[p.id]); D.lines.forEach((l, i) => Object.assign(l, nl[i]));
   EDITED = true; save(); $('apply-msg').textContent = 'Saved on this device and re-optimized.'; busy(rebase); });
-$('reset').addEventListener('click', () => { D = clone(DATA0); EDITED = false; try { localStorage.removeItem(STORE); } catch (e) {} renderEditors(); $('apply-msg').textContent = 'Sample data restored.'; busy(rebase); });
+$('reset').addEventListener('click', () => { D = clone(DATA0); EDITED = false; try { localStorage.removeItem(STORE); } catch (e) {} renderEditors(); renderSetup(); coLine(); renderSourceOptions(); $('apply-msg').textContent = 'Sample data restored.'; busy(rebase); });
 $('csv-go').addEventListener('click', () => {
   const rows = $('csv').value.trim().split(/\r?\n/).map(r => r.split(/[,\t;]/).map(x => parseFloat(x.replace(/[^0-9.\-]/g, ''))).filter(isFinite));
   if (rows.length < D.products.length || rows.slice(0, D.products.length).some(r => r.length < 6)) { $('csv-msg').textContent = `Need ${D.products.length} rows of 6 numbers; found ${rows.length} rows.`; return; }
   if (rows.slice(0, D.products.length).some(r => r.slice(0, 6).some(v => v < 0 || v > 5e6))) { $('csv-msg').textContent = 'Demand must be between 0 and 5,000,000 units per week.'; return; }
   D.products.forEach((p, i) => D.demand[p.id] = rows[i].slice(0, 6));
   EDITED = true; save(); renderEditors(); $('csv-msg').textContent = 'Loaded, saved and re-optimized.'; busy(rebase); });
+// ---------- company setup ----------
+const PALETTE = ['#00463c', '#3f8f6f', '#9cc97a', '#c9a86a', '#2f6f8f', '#b5654a', '#7a6fb0', '#5b8c2a', '#a0526b', '#4a7f9e'];
+let DS = null;
+const uid = p => p + Math.random().toString(36).slice(2, 7);
+function setupTables() {
+  const W = DS.weeks.length;
+  const inp = (path, v, type = 'number', extra = '') => `<input type="${type}" data-p="${path}" value="${esc(v)}" ${type === 'number' ? 'min="0" step="any"' : ''} ${extra}>`;
+  const rm = (kind, i) => `<button class="rm" data-rm="${kind}" data-i="${i}" aria-label="Remove">×</button>`;
+  const tbl = (head, rows) => `<div class="scroll"><table><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+  $('su-tables').innerHTML = '<div class="su">'
+    + '<h4>Products</h4>' + tbl(['Name', 'Raw material per unit', 'Holding cost per unit-week', 'Margin per unit', 'Max stock (weeks of next demand)', ''], DS.products.map((p, i) => `<tr><td>${inp(`products.${i}.name`, p.name, 'text')}</td><td>${inp(`products.${i}.liters`, p.liters)}</td><td>${inp(`products.${i}.hold`, p.hold)}</td><td>${inp(`products.${i}.margin`, p.margin)}</td><td>${inp(`products.${i}.cover`, p.cover)}</td><td>${rm('products', i)}</td></tr>`)) + '<button class="btn ghost add" data-add="products">Add product</button>'
+    + '<h4>Production lines</h4>' + tbl(['Name', 'Hours per week', 'Max overtime', 'Cost per hour', ...DS.products.map(p => esc(p.name) + ' per hour'), ''], DS.lines.map((l, i) => `<tr><td>${inp(`lines.${i}.name`, l.name, 'text')}</td><td>${inp(`lines.${i}.hours`, l.hours)}</td><td>${inp(`lines.${i}.ot`, l.ot)}</td><td>${inp(`lines.${i}.cost`, l.cost)}</td>${DS.products.map(p => `<td>${inp(`lines.${i}.rate.${p.id}`, l.rate[p.id] || 0)}</td>`).join('')}<td>${rm('lines', i)}</td></tr>`)) + '<button class="btn ghost add" data-add="lines">Add line</button>'
+    + '<h4>Plants and warehouses that ship</h4>' + tbl(['Name', 'Weekly capacity (units)', ...DS.dcs.map(d => 'km to ' + esc(d.name)), ''], DS.sources.map((s, i) => `<tr><td>${inp(`sources.${i}.name`, s.name, 'text')}</td><td>${inp(`sources.${i}.cap`, s.cap)}</td>${DS.dcs.map((d, j) => `<td>${inp(`km.${s.id}.${j}`, DS.km[s.id][j])}</td>`).join('')}<td>${rm('sources', i)}</td></tr>`)) + '<button class="btn ghost add" data-add="sources">Add plant</button>'
+    + '<h4>Depots and customers</h4>' + tbl(['Name', 'Weekly demand share (units)', ''], DS.dcs.map((d, i) => `<tr><td>${inp(`dcs.${i}.name`, d.name, 'text')}</td><td>${inp(`dcs.${i}.dem`, d.dem)}</td><td>${rm('dcs', i)}</td></tr>`)) + '<button class="btn ghost add" data-add="dcs">Add depot</button>'
+    + '<h4>Purchased materials</h4>' + tbl(['Name', 'Yearly use', 'Unit cost', 'Cost per order', 'Lead time (weeks)', 'Demand variability (0 to 1)', 'On hand', 'Used by', ''], DS.skus.map((s, i) => `<tr><td>${inp(`skus.${i}.name`, s.name, 'text')}</td><td>${inp(`skus.${i}.annual`, s.annual)}</td><td>${inp(`skus.${i}.cost`, s.cost)}</td><td>${inp(`skus.${i}.order`, s.order)}</td><td>${inp(`skus.${i}.lead`, s.lead)}</td><td>${inp(`skus.${i}.sd`, s.sd)}</td><td>${inp(`skus.${i}.stock`, s.stock)}</td><td><select data-p="skus.${i}.uses" aria-label="Used by">${['', ...DS.products.map(p => p.id)].map(id => `<option value="${esc(id)}" ${(s.uses || [])[0] === id ? 'selected' : ''}>${id ? esc(DS.products.find(p => p.id === id).name) : 'Not linked'}</option>`).join('')}</select></td><td>${rm('skus', i)}</td></tr>`)) + '<button class="btn ghost add" data-add="skus">Add material</button>'
+    + '</div>';
+}
+function renderSetup() {
+  DS = clone(D);
+  $('co-name').value = DS.company || 'Sahel Foods (sample)'; $('co-mat').value = Math.round(DS.milkSupply[0]); $('co-store').value = DS.storage; $('co-truck').value = DS.truck.cap;
+  setupTables();
+}
+function coLine() { $('co-line').textContent = `${D.company || 'Sahel Foods, a sample dairy producer'}: ${D.lines.length} lines, ${D.products.length} products, ${D.sources.length} sources, ${D.dcs.length} depots, ${D.weeks.length}-week horizon.`; }
+$('su-tables').addEventListener('input', e => { const el = e.target, path = el.dataset.p; if (!path) return;
+  const ks = path.split('.'); let o = DS; for (let i = 0; i < ks.length - 1; i++) { o = o[ks[i]] ?? (o[ks[i]] = {}); }
+  const key = ks[ks.length - 1];
+  if (key === 'uses') o.uses = el.value ? [el.value] : []; else if (el.type === 'number') { const v = parseFloat(el.value); el.classList.toggle('bad-in', !(v >= 0)); o[key] = v; } else o[key] = el.value;
+  if (el.tagName === 'SELECT' || (el.type === 'text' && /products|dcs/.test(ks[0]))) {} });
+$('su-tables').addEventListener('change', e => { if (e.target.type === 'text' && /^(products|dcs)\./.test(e.target.dataset.p || '')) setupTables(); });
+$('su-tables').addEventListener('click', e => {
+  const add = e.target.closest('[data-add]'), rmb = e.target.closest('[data-rm]'), W = DS.weeks.length;
+  if (add) { const k = add.dataset.add;
+    if (k === 'products') { const id = uid('p'); DS.products.push({ id, name: 'New product', liters: 1, hold: 0.3, margin: 10, cover: 1, color: PALETTE[DS.products.length % PALETTE.length] }); DS.demand[id] = Array(W).fill(10000); DS.init[id] = 0; }
+    if (k === 'lines') DS.lines.push({ id: uid('L'), name: 'New line', hours: 80, ot: 16, cost: 1200, rate: {} });
+    if (k === 'sources') { const id = uid('s'); DS.sources.push({ id, name: 'New plant', cap: 50000 }); DS.km[id] = DS.dcs.map(() => 100); }
+    if (k === 'dcs') { DS.dcs.push({ id: uid('d'), name: 'New depot', dem: 20000 }); DS.sources.forEach(s => DS.km[s.id].push(100)); }
+    if (k === 'skus') DS.skus.push({ id: uid('m'), name: 'New material', annual: 100000, cost: 1, order: 2000, lead: 2, sd: 0.2, stock: 10000, uses: [] });
+    setupTables(); }
+  if (rmb) { const k = rmb.dataset.rm, i = +rmb.dataset.i;
+    if (DS[k].length <= 1) { $('su-msg').textContent = 'Keep at least one in each list.'; return; }
+    const [gone] = DS[k].splice(i, 1);
+    if (k === 'products') { delete DS.demand[gone.id]; delete DS.init[gone.id]; DS.lines.forEach(l => delete l.rate[gone.id]); DS.skus.forEach(s => s.uses = (s.uses || []).filter(x => x !== gone.id)); }
+    if (k === 'sources') delete DS.km[gone.id];
+    if (k === 'dcs') DS.sources.forEach(s => DS.km[s.id].splice(i, 1));
+    setupTables(); }
+});
+$('su-apply').addEventListener('click', () => {
+  const nums = ['co-mat', 'co-store', 'co-truck'].map(id => parseFloat($(id).value));
+  const bad = [...$('su-tables').querySelectorAll('input[type=number]')].filter(el => !(parseFloat(el.value) >= 0));
+  bad.forEach(el => el.classList.add('bad-in'));
+  if (bad.length || nums.some(v => !(v >= 0)) || !(nums[2] > 0)) { $('su-msg').textContent = 'Some numbers are missing or negative; fix the red boxes.'; return; }
+  if (!DS.lines.some(l => DS.products.some(p => l.rate[p.id] > 0))) { $('su-msg').textContent = 'Give at least one line a production rate for a product.'; return; }
+  DS.company = $('co-name').value.trim().slice(0, 80) || 'My company';
+  DS.milkSupply = DS.weeks.map(() => nums[0]); DS.storage = nums[1]; DS.truck.cap = nums[2];
+  DS.lines.forEach(l => Object.keys(l.rate).forEach(id => { if (!(l.rate[id] > 0)) delete l.rate[id]; }));
+  D = DS; EDITED = true; save(); renderEditors(); renderSetup(); coLine(); renderSourceOptions();
+  $('su-msg').textContent = 'Company setup saved on this device and re-optimized.'; busy(rebase);
+});
+$('su-blank').addEventListener('click', () => {
+  const W = DATA0.weeks.length, pid = uid('p');
+  DS = { company: 'My company', weeks: DATA0.weeks.slice(), products: [{ id: pid, name: 'Product 1', liters: 1, hold: 0.3, margin: 10, cover: 1, color: PALETTE[0] }],
+    lines: [{ id: uid('L'), name: 'Line 1', hours: 80, ot: 16, cost: 1200, rate: { [pid]: 1000 } }], demand: { [pid]: Array(W).fill(50000) }, init: { [pid]: 0 },
+    milkSupply: Array(W).fill(1e6), storage: 100000, sources: [{ id: 's1', name: 'Plant 1', cap: 100000 }], dcs: [{ id: 'd1', name: 'Depot 1', dem: 50000 }], km: { s1: [100] },
+    truck: clone(DATA0.truck), skus: [{ id: uid('m'), name: 'Packaging', annual: 2.6e6, cost: 0.5, order: 3000, lead: 2, sd: 0.2, stock: 100000, uses: [pid] }] };
+  $('co-name').value = DS.company; $('co-mat').value = DS.milkSupply[0]; $('co-store').value = DS.storage; $('co-truck').value = DS.truck.cap; setupTables();
+  $('su-msg').textContent = 'Blank company ready. Fill it in, then press Apply company setup.';
+});
 // ---------- export / import ----------
 function download(name, text, type) {
   const blob = new Blob([text], { type }), a = document.createElement('a');
@@ -245,7 +313,7 @@ $('x-disp').addEventListener('click', () => { download(`hntr-dispatch-${stamp()}
 $('x-co').addEventListener('click', () => { download(`hntr-company-${stamp()}.json`, JSON.stringify(D, null, 1), 'application/json'); $('apply-msg').textContent = 'Company file downloaded. Import it on any device to continue.'; });
 $('i-co').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return;
   try { const d = JSON.parse(await f.text()); if (!d.products || !d.lines || !d.demand || !d.sources || !d.dcs || !d.skus) throw new Error('missing sections');
-    D = d; EDITED = true; save(); renderEditors(); $('apply-msg').textContent = 'Company file loaded and saved on this device.'; busy(rebase);
+    D = d; EDITED = true; save(); renderEditors(); renderSetup(); coLine(); renderSourceOptions(); $('apply-msg').textContent = 'Company file loaded and saved on this device.'; busy(rebase);
   } catch (err) { $('apply-msg').textContent = 'That file is not an HNTR company file (' + err.message + ').'; } e.target.value = ''; });
 // ---------- orchestration ----------
 function renderAll() {
@@ -258,5 +326,5 @@ $('resolve').addEventListener('click', () => busy(rebase));
 document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
   document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
   document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 'p-' + b.dataset.t)); if (b.dataset.t === 'di') drawNet(); });
-hero('none'); renderEditors(); rebase(); if (EDITED) $('apply-msg').textContent = 'Showing your saved data from this device.';
+hero('none'); renderEditors(); renderSetup(); coLine(); rebase(); if (EDITED) $('apply-msg').textContent = 'Showing your saved data from this device.';
 }

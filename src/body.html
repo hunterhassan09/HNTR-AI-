@@ -71,7 +71,7 @@
 
 <section class="band app" id="app" style="border-top:1px solid var(--line)"><div class="wrap">
   <div class="apphead">
-    <div><h2>Command center</h2><p class="mute" style="margin-top:8px">Sahel Foods, a sample dairy producer: 3 lines, 4 products, 3 sources, 6 regional depots, 6-week horizon.</p></div>
+    <div><h2>Command center</h2><p class="mute" style="margin-top:8px" id="co-line">Sahel Foods, a sample dairy producer: 3 lines, 4 products, 3 sources, 6 regional depots, 6-week horizon.</p></div>
     <div style="display:grid;gap:6px;justify-items:end"><button class="btn solid" id="resolve">Re-optimize all</button><div class="status" id="stat"></div></div>
   </div>
   <div class="tabs" role="tablist">
@@ -169,8 +169,19 @@
   </div>
 
   <div class="pane" id="p-da">
-    <div class="card"><h3>Weekly demand (units)</h3><div class="scroll"><table id="dem-ed"></table></div>
-      <details style="margin-top:14px"><summary>Paste demand from a spreadsheet</summary><p class="note">Four rows in the order shown above, six numbers each, separated by commas or tabs.</p><textarea id="csv"></textarea><button class="btn solid" id="csv-go" style="margin-top:8px">Load demand</button> <span class="status" id="csv-msg"></span></details>
+    <div class="card" id="setup"><h3>Company setup</h3>
+      <p class="mute" style="font-size:15px;margin-bottom:12px">Describe your own operation. Add or remove products, lines, plants, depots and purchased items, then apply. Everything is saved on this device; use Export company file to move it.</p>
+      <div class="ctrl" style="grid-template-columns:repeat(auto-fit,minmax(14em,1fr));display:grid;gap:12px;margin-bottom:14px">
+        <label for="co-name">Company name<input id="co-name" class="txt"></label>
+        <label for="co-mat">Main raw material per week (litres or kg)<input type="number" id="co-mat" min="0"></label>
+        <label for="co-store">Finished-goods storage (units)<input type="number" id="co-store" min="0"></label>
+        <label for="co-truck">Truck capacity (units)<input type="number" id="co-truck" min="1"></label>
+      </div>
+      <div id="su-tables"></div>
+      <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn solid" id="su-apply">Apply company setup</button><button class="btn ghost" id="su-blank">Start a blank company</button><span class="status" id="su-msg" role="status"></span></div>
+    </div>
+    <div class="card" style="margin-top:22px"><h3>Weekly demand (units)</h3><div class="scroll"><table id="dem-ed"></table></div>
+      <details style="margin-top:14px"><summary>Paste demand from a spreadsheet</summary><p class="note">One row per product in the order shown above, six weekly numbers each, separated by commas or tabs. Copy straight from Excel.</p><textarea id="csv"></textarea><button class="btn solid" id="csv-go" style="margin-top:8px">Load demand</button> <span class="status" id="csv-msg"></span></details>
     </div>
     <div class="card" style="margin-top:22px"><h3>Lines</h3><div class="scroll"><table id="line-ed"></table></div></div>
     <div class="card" style="margin-top:22px"><h3>Connections</h3><div class="conn">

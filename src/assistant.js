@@ -31,7 +31,7 @@ function parseIntent(raw) {
   }
   if (/(ramadan|رمضان|eid|عيد)/.test(q) && pct === null) pct = 30;
   const PW = { yog: /(yog|زبادي|زبادى|روب)/, lab: /(labn|لبنة|لبنه)/, flav: /(flavou?r|choc|strawberr|نكه|شوكولات|فراول|فليفر)/, milk: /(fresh milk|milk demand|demand for milk|لبن طازج|حليب طازج|طلب (على |ع )?(ال)?(لبن|حليب))/ };
-  let prods = D.products.filter(p => PW[p.id] && PW[p.id].test(q)).map(p => p.id);
+  let prods = D.products.filter(p => (PW[p.id] && PW[p.id].test(q)) || (!PW[p.id] && (q.includes(p.name.toLowerCase()) || (p.name.split(' ')[0].length > 2 && q.includes(p.name.split(' ')[0].toLowerCase()))))).map(p => p.id);
   if (prods.includes('flav') && prods.includes('milk') && !/(fresh milk|لبن طازج|حليب طازج)/.test(q)) prods = prods.filter(x => x !== 'milk');
   if (/(demand|sales|orders|ramadan|peak|طلب|مبيعات|رمضان|عيد|اوردر|يزيد|زاد|زيادة)/.test(q) && pct !== null && !/(milk supply|raw milk|diesel|fuel|سولار|بنزين|وقود|توريد|خام)/.test(q)) {
     const m = 1 + pct / 100, w = wk.length ? wk : [3, 4, 5], wl = w.map(t => D.weeks[t]);
