@@ -1,0 +1,205 @@
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf = new Intl.NumberFormat('en-US');
+const n0 = v => nf.format(Math.round(v));
+const k = v => Math.abs(v) >= 1e6 ? (v/1e6).toFixed(2).replace(/\.?0+$/,'') + 'M' : Math.abs(v) >= 1e4 ? Math.round(v/1e3) + 'k' : n0(v);
+const egp = v => 'EGP ' + k(v);
+const pct = v => (v*100).toFixed(1) + '%';
+let D = clone(DATA0), BASE = null, CUR = null, SC = {}, SCNAME = 'Baseline';
+
+function runAll(sc) {
+  const t0 = performance.now();
+  const prod = solveProduction(D, sc), dist = solveDistribution(D, sc), inv = solveInventory(D, { service: +$('svc').value, holdRate: +$('hr').value, leadMult: +$('lt').value, ...sc });
+  return { prod, dist, inv, ms: performance.now() - t0 };
+}
+function marginals(sc, prod) {
+  if (!prod.ok) return [];
+  const out = [];
+  D.lines.forEach(l => { const d2 = clone(D); d2.lines.find(x => x.id === l.id).hours += 8;
+    const r = solveProduction(d2, sc); if (r.ok) out.push({ name: l.name.split(' · ')[0] + ' hour', v: (prod.cost - r.cost) / (8 * D.weeks.length) }); });
+  const d3 = clone(D); d3.milkSupply = d3.milkSupply.map(v => v + 1000);
+  const r3 = solveProduction(d3, sc); if (r3.ok) out.push({ name: 'Litre of raw milk', v: (prod.cost - r3.cost) / (1000 * D.weeks.length) });
+  const d4 = clone(D); d4.storage += 1000; const r4 = solveProduction(d4, sc); if (r4.ok) out.push({ name: 'Cold-room slot', v: (prod.cost - r4.cost) / 1000 });
+  return out;
+}
+function heat(el, prod, dark) {
+  if (!prod.ok) { el.innerHTML = '<p>No feasible plan for these inputs.</p>'; return; }
+  const head = '<div class="r"><div></div>' + D.weeks.map(w => `<div class="wk">${w}</div>`).join('') + '</div>';
+  el.innerHTML = head + D.lines.map((l, i) => '<div class="r"><div class="lab">' + esc(dark ? l.name.split(' · ')[0] : l.name) + '</div>' + prod.util[i].map(u => {
+    if (!u.avail) return `<div class="c" style="background:${dark ? '#24463f' : 'var(--line)'};color:${dark ? '#b9d4cb' : 'var(--mute)'}"><b>Down</b><small>0 h</small></div>`;
+    const r = u.used / u.cap, ot = u.used > u.cap + 0.5;
+    const bg = ot ? 'var(--coral)' : `color-mix(in srgb, var(--lime) ${Math.round(20 + r * 80)}%, ${dark ? '#003a32' : 'var(--bg)'})`;
+    const fg = ot || r > .45 || !dark ? '#0f1f1b' : '#e6f5c8';
+    return `<div class="c" style="background:${bg};color:${fg}"><b>${Math.round(r * 100)}%</b><small>${Math.round(u.used)} h${ot ? ' incl. OT' : ''}</small></div>`;
+  }).join('') + '</div>').join('');
+}
+// ---------- hero ----------
+const HERO = { none: {}, brk: { avail: { B: [1, 1, 0, 0, 1, 1] } }, peak: { demandMult: [1, 1, 1, 1.3, 1.3, 1.3] } };
+let heroBase = null;
+function hero(key) {
+  ['none', 'brk', 'peak'].forEach(x => $('h-' + x).setAttribute('aria-pressed', x === key));
+  const r = solveProduction(DATA0, HERO[key]); if (!heroBase) heroBase = r;
+  heat($('h-heat'), r, true);
+  $('h-cost').textContent = egp(r.opCost); $('h-fill').textContent = pct(r.fill); $('h-ot').textContent = n0(r.otH) + ' h';
+  const d = (a, b, inv, f) => { const x = a - b; if (Math.abs(x) < 1e-6) return ''; const bad = inv ? x < 0 : x > 0; return `<span class="${bad ? 'up' : 'dn'}">${x > 0 ? '+' : '−'}${f(Math.abs(x))} vs normal</span>`; };
+  $('h-dc').innerHTML = d(r.opCost, heroBase.opCost, false, egp); $('h-df').innerHTML = d(r.fill, heroBase.fill, true, v => (v * 100).toFixed(1) + ' pts'); $('h-do').innerHTML = d(r.otH, heroBase.otH, false, v => n0(v) + ' h');
+  const notes = { none: 'Line hours used against capacity, solved live in your browser on sample dairy plant data.',
+    brk: `Line B is out for two weeks. The solver pre-builds cups in weeks 1 and 2, shifts yogurt and labneh onto Line C and adds overtime. Re-solved in ${r.ms.toFixed(0)} ms.`,
+    peak: `Demand jumps 30% for three weeks. Every line runs into overtime and raw milk becomes the limit, so the solver keeps the highest-margin products whole. Re-solved in ${r.ms.toFixed(0)} ms.` };
+  $('h-note').textContent = notes[key];
+}
+['none', 'brk', 'peak'].forEach(x => $('h-' + x).addEventListener('click', () => hero(x)));
+// ---------- decisions ----------
+function decisions(R) {
+  const out = [], P = D.products, { prod, dist, inv } = R;
+  if (prod.ok) {
+    D.weeks.forEach((w, t) => P.forEach(p => { if (prod.unmet[t][p.id] > 50) out.push({ tag: 'Risk', cls: 't-risk', w: 0 + t, txt: `${w}: ${n0(prod.unmet[t][p.id])} units of ${p.name} cannot be supplied`, why: `Short on ${prod.util.some(r => r[t].used > r[t].cap + 0.5) ? 'line hours and ' : ''}raw milk; lost margin ${egp(prod.unmet[t][p.id] * p.margin)}` }); }));
+    D.weeks.forEach((w, t) => D.lines.forEach(l => { const o = prod.ot[t][l.id]; if (o > 0.5) out.push({ tag: 'Overtime', cls: '', w: 10 + t, txt: `Approve ${o.toFixed(1)} h overtime on ${l.name.split(' · ')[0]} in ${w}`, why: `Costs ${egp(o * l.cost * 1.5)}; cheaper than losing sales` }); }));
+    D.weeks.forEach((w, t) => P.forEach(p => { const i = prod.inv[t][p.id]; if (t < D.weeks.length - 1 && i > 4000 && prod.dem[t + 1][p.id] > prod.dem[t][p.id] * 1.02) out.push({ tag: 'Pre-build', cls: '', w: 20 + t, txt: `Build ${n0(i)} extra ${p.name} in ${w} for the ${D.weeks[t + 1]} peak`, why: `Holding cost ${egp(i * p.hold)} for one week` }); }));
+    const t = 0; D.lines.forEach(l => { const h = Object.entries(prod.hours[t][l.id]).filter(e => e[1] > 0.5); if (h.length) out.push({ tag: 'Schedule', cls: '', w: 30, txt: `${D.weeks[0]} on ${l.name.split(' · ')[0]}: ` + h.map(([pid, v]) => `${P.find(p => p.id === pid).name} ${v.toFixed(1)} h`).join(', '), why: '' }); });
+  }
+  if (dist.ok) { dist.short.forEach(s => out.push({ tag: 'Risk', cls: 't-risk', w: 1, txt: `${D.dcs.find(d => d.id === s.k).name} depot short ${n0(s.u)} units this week`, why: 'Not enough source capacity' }));
+    dist.flows.slice().sort((a, b) => b.y - a.y).slice(0, 4).forEach(f => out.push({ tag: 'Dispatch', cls: 't-ship', w: 40, txt: `Send ${f.y} truck${f.y > 1 ? 's' : ''} ${D.sources.find(s => s.id === f.s).name} to ${D.dcs.find(d => d.id === f.k).name}`, why: `${n0(f.q)} units, trucks ${Math.round(f.fillPct * 100)}% full` })); }
+  inv.filter(s => s.reorder).forEach(s => out.push({ tag: 'Buy', cls: 't-buy', w: 5, txt: `Raise a purchase order for ${n0(s.eoq)} ${s.name}`, why: `Stock ${n0(s.stock)} is below reorder point ${n0(s.rop)}` }));
+  return out.sort((a, b) => a.w - b.w).slice(0, 12);
+}
+function dqHTML(list) { return list.length ? list.map(d => `<li><span class="tag ${d.cls}">${esc(d.tag)}</span><span>${esc(d.txt)}</span>${d.why ? `<small>${esc(d.why)}</small>` : ''}</li>`).join('') : '<li><span></span><span class="mute">Nothing to act on.</span></li>'; }
+// ---------- overview ----------
+function kpis(R) {
+  const b = BASE, sameBase = R === BASE;
+  const row = (label, v, bv, f, lowerBetter, fd) => { let d = '';
+    if (!sameBase && bv != null && Math.abs(v - bv) > 1e-6) { const x = v - bv, bad = lowerBetter ? x > 0 : x < 0; d = `<div class="delta ${bad ? 'up' : 'dn'}">${x > 0 ? '+' : '−'}${(fd || f)(Math.abs(x))} vs baseline</div>`; }
+    return `<div><div class="n">${f(v)}</div><div class="l">${label}</div>${d}</div>`; };
+  const p = R.prod, d = R.dist, bp = b.prod, bd = b.dist, cash = R.inv.reduce((s, x) => s + x.avgVal, 0), bcash = b.inv.reduce((s, x) => s + x.avgVal, 0);
+  $('kpis').innerHTML = (p.ok ? row('Operating cost, 6 weeks', p.opCost, bp.ok ? bp.opCost : null, egp, true) + row('Demand served', p.fill, bp.ok ? bp.fill : null, pct, false, v => (v * 100).toFixed(1) + ' pts') + row('Lost margin', p.lostVal, bp.ok ? bp.lostVal : null, egp, true) + row('Overtime hours', p.otH, bp.ok ? bp.otH : null, v => n0(v) + ' h', true) : '<div><div class="n">Infeasible</div><div class="l">Production plan</div></div>')
+    + (d.ok ? row('Trucks per week', d.trucks, bd.ok ? bd.trucks : null, n0, true) + row('Distribution cost per week', d.cost, bd.ok ? bd.cost : null, egp, true) : '')
+    + row('Cash in stock', cash, bcash, egp, true);
+}
+function renderOverview(R) {
+  kpis(R); $('dq').innerHTML = dqHTML(decisions(R));
+  const mv = marginals(SC, R.prod), mx = Math.max(1e-9, ...mv.map(m => m.v));
+  $('mv').innerHTML = mv.map(m => `<div class="bar" style="grid-template-columns:minmax(7em,9em) minmax(0,1fr) 5.5em"><span>${esc(m.name)}</span><span class="t"><i style="width:${Math.max(0, m.v / mx * 100)}%;background:${m.v > 0.01 ? 'var(--g2)' : 'var(--line)'}"></i></span><span class="v">${m.v > 0.005 ? 'EGP ' + (m.v >= 100 ? n0(m.v) : m.v.toFixed(2)) : 'not binding'}</span></div>`).join('');
+  heat($('o-heat'), R.prod, false);
+}
+// ---------- production ----------
+function renderProduction(R) {
+  const p = R.prod, P = D.products;
+  heat($('p-heat'), p, false);
+  if (!p.ok) { ['pbars', 'ptab', 'itab'].forEach(i => $(i).innerHTML = ''); return; }
+  const tot = D.weeks.map((w, t) => P.map(x => D.lines.reduce((s, l) => s + (p.plan[t][l.id + x.id] || 0), 0)));
+  const dem = D.weeks.map((w, t) => P.reduce((s, x) => s + p.dem[t][x.id], 0));
+  const mx = Math.max(...tot.map(a => a.reduce((s, v) => s + v, 0)), ...dem) * 1.05;
+  $('pbars').innerHTML = D.weeks.map((w, t) => { const sum = tot[t].reduce((s, v) => s + v, 0);
+    return `<div class="bar"><span>${w}</span><span class="t">${tot[t].map((v, i) => `<i style="width:${v / mx * 100}%;background:${P[i].color}" title="${esc(P[i].name)}: ${n0(v)}"></i>`).join('')}<span class="dm" style="left:${dem[t] / mx * 100}%" title="Demand"></span></span><span class="v">${k(sum)}</span></div>`; }).join('');
+  $('plg').innerHTML = P.map(x => `<span><i style="background:${x.color}"></i>${esc(x.name)}</span>`).join('') + '<span><i style="background:var(--ink);width:3px"></i>Demand</span>';
+  let h = '<thead><tr><th>Line and product</th>' + D.weeks.map(w => `<th>${w}</th>`).join('') + '<th>Total</th></tr></thead><tbody>';
+  D.lines.forEach(l => P.forEach(x => { if (!l.rate[x.id]) return; const v = D.weeks.map((w, t) => p.plan[t][l.id + x.id] || 0);
+    h += `<tr><td>${esc(l.name.split(' · ')[0])} · ${esc(x.name)}</td>${v.map(a => `<td>${a > 0.5 ? n0(a) : '–'}</td>`).join('')}<td><b>${n0(v.reduce((s, a) => s + a, 0))}</b></td></tr>`; }));
+  h += '<tr><td>Overtime hours</td>' + D.weeks.map((w, t) => { const o = D.lines.reduce((s, l) => s + p.ot[t][l.id], 0); return `<td class="${o > 0.5 ? 'bad' : ''}">${o > 0.5 ? o.toFixed(1) : '–'}</td>`; }).join('') + `<td><b>${p.otH.toFixed(1)}</b></td></tr>`;
+  h += '<tr><td>Raw milk used (L)</td>' + p.milkUse.map(v => `<td>${k(v)}</td>`).join('') + `<td><b>${k(p.milkUse.reduce((s, v) => s + v, 0))}</b></td></tr></tbody>`;
+  $('ptab').innerHTML = h;
+  $('itab').innerHTML = '<thead><tr><th>Product</th>' + D.weeks.map(w => `<th>${w}</th>`).join('') + '</tr></thead><tbody>' + P.map(x => `<tr><td>${esc(x.name)}</td>${D.weeks.map((w, t) => { const u = p.unmet[t][x.id], i = p.inv[t][x.id]; return u > 50 ? `<td class="bad">short ${k(u)}</td>` : `<td>${i > 50 ? k(i) : '–'}</td>`; }).join('')}</tr>`).join('') + '</tbody>';
+}
+// ---------- distribution ----------
+let netR = null;
+const net = $('net');
+function drawNet() {
+  const d = netR; if (!d) return;
+  const W = net.clientWidth, H = net.clientHeight; if (!W) return;
+  if (!d.ok) { net.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle">No feasible dispatch plan</text>`; return; }
+  const narrow = W < 520, xs = narrow ? 96 : W * .26, xd = W - (narrow ? 92 : W * .26);
+  const S = D.sources, K = D.dcs, ys = i => 40 + i * (H - 80) / (S.length - 1), yd = i => 26 + i * (H - 52) / (K.length - 1);
+  const mx = Math.max(...d.flows.map(f => f.q));
+  let s = d.flows.map(f => { const i = S.findIndex(x => x.id === f.s), j = K.findIndex(x => x.id === f.k), y1 = ys(i), y2 = yd(j), mxp = (xs + xd) / 2;
+    return `<path d="M${xs},${y1} C${mxp},${y1} ${mxp},${y2} ${xd},${y2}" fill="none" stroke="var(--g2)" stroke-opacity=".55" stroke-width="${2 + f.q / mx * 16}"><title>${f.y} trucks, ${n0(f.q)} units</title></path>`; }).join('');
+  const used = id => d.flows.filter(f => f.s === id).reduce((a, f) => a + f.q, 0), recv = id => d.flows.filter(f => f.k === id).reduce((a, f) => a + f.q, 0);
+  s += S.map((x, i) => { const off = (SC.srcAvail?.[x.id] ?? 1) === 0; return `<circle cx="${xs}" cy="${ys(i)}" r="9" fill="${off ? 'var(--coral)' : 'var(--g)'}"/><text x="${xs - 14}" y="${ys(i) - 4}" text-anchor="end">${esc(narrow ? x.name.split(' ')[0] + (x.name.includes('Ramadan') ? ' Ramadan' : '') : x.name)}</text><text x="${xs - 14}" y="${ys(i) + 14}" text-anchor="end" style="fill:var(--mute)">${off ? 'offline' : k(used(x.id)) + ' of ' + k(x.cap)}</text>`; }).join('');
+  s += K.map((x, j) => { const sh = d.short.find(q => q.k === x.id); return `<rect x="${xd - 7}" y="${yd(j) - 7}" width="14" height="14" rx="3" fill="${sh ? 'var(--coral)' : 'var(--g)'}"/><text x="${xd + 14}" y="${yd(j) + 1}">${esc(x.name)}</text><text x="${xd + 14}" y="${yd(j) + 17}" style="fill:var(--mute)">${k(recv(x.id))}${sh ? ' short' : ''}</text>`; }).join('');
+  net.innerHTML = s;
+}
+const netObs = new ResizeObserver(drawNet); netObs.observe(net);
+function renderDist(R) {
+  const d = R.dist; netR = d; drawNet();
+  if (!d.ok) { $('dtab').innerHTML = ''; return; }
+  $('dtitle').textContent = `${d.trucks} trucks a week, ${egp(d.cost)}`;
+  $('dtab').innerHTML = '<thead><tr><th>Lane</th><th>Units</th><th>Trucks</th><th>Fill</th><th>Cost</th></tr></thead><tbody>' + d.flows.slice().sort((a, b) => b.q - a.q).map(f => `<tr><td>${esc(D.sources.find(s => s.id === f.s).name.replace(' plant', '').replace(' hub', ''))} → ${esc(D.dcs.find(x => x.id === f.k).name)}</td><td>${k(f.q)}</td><td>${f.y}</td><td>${Math.round(f.fillPct * 100)}%</td><td>${egp(f.cost)}</td></tr>`).join('') + '</tbody>';
+  $('dnote').textContent = `Mixed-integer model: whole refrigerated trucks of ${n0(D.truck.cap)} units, ${d.vars} variables, ${d.cons} constraints, ${d.nodes} branch-and-bound nodes in ${d.ms.toFixed(0)} ms. ` + (d.gap > 1e-4 ? `Within ${(d.gap * 100).toFixed(1)}% of the proven lower bound.` : 'Proven optimal.');
+}
+// ---------- purchasing ----------
+function renderPurch(R) {
+  $('svc-v').textContent = (+$('svc').value * 100).toFixed(1) + '%'; $('hr-v').textContent = Math.round(+$('hr').value * 100) + '% of value'; $('lt-v').textContent = '×' + (+$('lt').value).toFixed(2);
+  $('pu-cash').textContent = egp(R.inv.reduce((s, x) => s + x.avgVal, 0));
+  $('utab').innerHTML = '<thead><tr><th>Item</th><th>On hand</th><th>Reorder at</th><th>Safety stock</th><th>Order size</th><th>Action</th></tr></thead><tbody>' + R.inv.map(s => `<tr><td>${esc(s.name)}</td><td>${k(s.stock)}</td><td>${k(s.rop)}</td><td>${k(s.ss)}</td><td>${k(s.eoq)}</td><td class="${s.reorder ? 'bad' : 'ok'}">${s.reorder ? 'Order now' : s.weeksCover.toFixed(1) + ' wks cover'}</td></tr>`).join('') + '</tbody>';
+}
+['svc', 'hr', 'lt'].forEach(id => $(id).addEventListener('input', () => { CUR.inv = solveInventory(D, { service: +$('svc').value, holdRate: +$('hr').value, leadMult: +$('lt').value, ...SC }); if (SC === BASE_SC) BASE.inv = CUR.inv; renderPurch(CUR); kpis(CUR); $('dq').innerHTML = dqHTML(decisions(CUR)); }));
+// ---------- scenarios ----------
+const BASE_SC = {};
+const PRESETS = [
+  { name: 'Baseline', d: 'Current plan with sample data', sc: BASE_SC },
+  { name: 'Line B breakdown', d: 'Cup line out in weeks 3 and 4', sc: { avail: { B: [1, 1, 0, 0, 1, 1] } } },
+  { name: 'Ramadan peak', d: 'Demand +30% in weeks 4 to 6', sc: { demandMult: [1, 1, 1, 1.3, 1.3, 1.3], dcMult: 1.15, skuDemandMult: 1.15 } },
+  { name: 'Milk shortage', d: 'Raw milk supply −15%', sc: { milkMult: 0.85 } },
+  { name: 'Diesel up 40%', d: 'Trucking cost per km +40%', sc: { fuelMult: 1.4 } },
+  { name: 'Borg El Arab offline', d: 'Second plant stops shipping', sc: { srcAvail: { p2: 0 } } },
+  { name: 'Supplier delays', d: 'Packaging lead times ×1.6', sc: { leadMult: 1.6 } }
+];
+function setLeadSlider(sc) { $('lt').value = sc.leadMult ?? 1; }
+function renderPresets() { $('presets').innerHTML = PRESETS.map((p, i) => `<button class="preset" data-i="${i}" aria-pressed="${p.name === SCNAME}"><b>${esc(p.name)}</b><span>${esc(p.d)}</span></button>`).join(''); }
+$('presets').addEventListener('click', e => { const b = e.target.closest('.preset'); if (!b) return; const p = PRESETS[+b.dataset.i]; setLeadSlider(p.sc); apply(p.sc, p.name); });
+D.sources.forEach(s => { const o = document.createElement('option'); o.value = s.id; o.textContent = s.name; $('s-plant').append(o); });
+const lbl = () => { $('s-dem-v').textContent = Math.round(+$('s-dem').value * 100) + '%'; $('s-milk-v').textContent = Math.round(+$('s-milk').value * 100) + '%'; $('s-fuel-v').textContent = Math.round(+$('s-fuel').value * 100) + '%'; const w = +$('s-wk').value; $('s-wk-v').textContent = w === 1 ? 'W3' : 'W3 to W' + Math.min(6, 2 + w); };
+['s-dem', 's-milk', 's-fuel', 's-wk'].forEach(id => $(id).addEventListener('input', lbl)); lbl();
+$('s-run').addEventListener('click', () => { const sc = {}; const dm = +$('s-dem').value; if (dm !== 1) { sc.demandMult = [1, 1, 1, dm, dm, dm]; sc.dcMult = dm; sc.skuDemandMult = dm; }
+  if (+$('s-milk').value !== 1) sc.milkMult = +$('s-milk').value; if (+$('s-fuel').value !== 1) sc.fuelMult = +$('s-fuel').value;
+  const ln = $('s-line').value; if (ln) { const w = +$('s-wk').value; sc.avail = { [ln]: D.weeks.map((x, t) => t >= 2 && t < 2 + w ? 0 : 1) }; }
+  if ($('s-plant').value) sc.srcAvail = { [$('s-plant').value]: 0 };
+  apply(sc, 'Custom scenario'); });
+function renderCompare(R) {
+  $('cmp-t').textContent = SCNAME === 'Baseline' ? 'Pick a scenario to compare with the baseline' : `${SCNAME} against baseline`;
+  const b = BASE, M = [
+    ['Operating cost', x => x.prod.ok ? x.prod.opCost : NaN, egp, true], ['Lost margin', x => x.prod.ok ? x.prod.lostVal : NaN, egp, true],
+    ['Demand served', x => x.prod.ok ? x.prod.fill : NaN, pct, false], ['Overtime hours', x => x.prod.ok ? x.prod.otH : NaN, v => n0(v) + ' h', true],
+    ['Distribution per week', x => x.dist.ok ? x.dist.cost : NaN, egp, true], ['Cash in stock', x => x.inv.reduce((s, i) => s + i.avgVal, 0), egp, true]];
+  $('cmp').innerHTML = M.map(([name, f, fm, lower]) => { const bv = f(b), sv = f(R); if (isNaN(sv)) return `<div class="r"><span>${name}</span><span class="trk"></span><span class="bad">infeasible</span></div>`;
+    const mx = Math.max(bv, sv, 1e-9) * 1.1, mn = name === 'Demand served' ? Math.min(bv, sv) * 0.95 : 0, X = v => (v - mn) / (mx - mn) * 100;
+    const worse = lower ? sv > bv + 1e-9 : sv < bv - 1e-9, same = Math.abs(sv - bv) < 1e-6 * Math.max(1, bv), col = same ? 'var(--mute)' : worse ? 'var(--coral)' : 'var(--g2)';
+    return `<div class="r"><span>${name}</span><span class="trk"><span class="seg" style="left:${Math.min(X(bv), X(sv))}%;width:${Math.abs(X(sv) - X(bv))}%"></span><span class="p" style="left:${X(bv)}%;background:var(--mute)"></span><span class="p" style="left:${X(sv)}%;background:${col}"></span></span><span style="text-align:right;white-space:nowrap"><b>${fm(sv)}</b></span></div>`; }).join('');
+  const ch = [];
+  if (R.prod.ok && b.prod.ok) { D.weeks.forEach((w, t) => D.lines.forEach(l => { D.products.forEach(p => { const a = b.prod.hours[t][l.id][p.id] || 0, z = R.prod.hours[t][l.id][p.id] || 0; if (Math.abs(z - a) > 3) ch.push({ m: Math.abs(z - a), tag: z > a ? 'More' : 'Less', cls: z > a ? '' : 't-risk', txt: `${w} ${l.name.split(' · ')[0]}: ${p.name} ${a.toFixed(0)} h → ${z.toFixed(0)} h` }); }); }));
+    D.weeks.forEach((w, t) => D.lines.forEach(l => { const a = b.prod.ot[t][l.id], z = R.prod.ot[t][l.id]; if (Math.abs(z - a) > 1) ch.push({ m: 100 + Math.abs(z - a), tag: 'Overtime', cls: 't-buy', txt: `${w} ${l.name.split(' · ')[0]}: overtime ${a.toFixed(0)} h → ${z.toFixed(0)} h` }); })); }
+  if (R.dist.ok && b.dist.ok) { const key = f => f.s + f.k, bm = Object.fromEntries(b.dist.flows.map(f => [key(f), f.y])), sm = Object.fromEntries(R.dist.flows.map(f => [key(f), f.y]));
+    new Set([...Object.keys(bm), ...Object.keys(sm)]).forEach(kk => { const a = bm[kk] || 0, z = sm[kk] || 0; if (a !== z) { const f = (R.dist.flows.find(x => key(x) === kk) || b.dist.flows.find(x => key(x) === kk)); ch.push({ m: 50 + Math.abs(z - a) * 5, tag: 'Trucks', cls: 't-ship', txt: `${D.sources.find(s => s.id === f.s).name.replace(' plant', '')} → ${D.dcs.find(x => x.id === f.k).name}: ${a} → ${z} trucks` }); } }); }
+  R.inv.forEach((s, i) => { if (s.reorder !== b.inv[i].reorder) ch.push({ m: 40, tag: 'Buy', cls: 't-buy', txt: `${s.name}: ${s.reorder ? 'now needs a purchase order' : 'no longer needs an order'}` }); });
+  ch.sort((x, y) => y.m - x.m);
+  $('chg').innerHTML = SCNAME === 'Baseline' ? '<li><span></span><span class="mute">The baseline is the reference plan.</span></li>' : ch.length ? ch.slice(0, 12).map(c => `<li><span class="tag ${c.cls}">${esc(c.tag)}</span><span>${esc(c.txt)}</span></li>`).join('') + (ch.length > 12 ? `<li><span></span><span class="mute">and ${ch.length - 12} smaller changes</span></li>` : '') : '<li><span></span><span class="mute">The optimal plan did not need to change.</span></li>';
+}
+// ---------- data editors ----------
+function renderEditors() {
+  $('dem-ed').innerHTML = '<thead><tr><th>Product</th>' + D.weeks.map(w => `<th>${w}</th>`).join('') + '</tr></thead><tbody>' + D.products.map(p => `<tr><td>${esc(p.name)}</td>${D.demand[p.id].map((v, t) => `<td><input type="number" min="0" step="1000" id="dm-${p.id}-${t}" value="${Math.round(v)}" aria-label="${esc(p.name)} ${D.weeks[t]}"></td>`).join('')}</tr>`).join('') + '</tbody>';
+  $('line-ed').innerHTML = '<thead><tr><th>Line</th><th>Hours per week</th><th>Max overtime</th><th>Cost per hour</th>' + D.products.map(p => `<th>${esc(p.name.split(' ')[0])} per h</th>`).join('') + '</tr></thead><tbody>' + D.lines.map(l => `<tr><td>${esc(l.name)}</td><td><input type="number" min="0" id="ln-${l.id}-hours" value="${l.hours}"></td><td><input type="number" min="0" id="ln-${l.id}-ot" value="${l.ot}"></td><td><input type="number" min="0" id="ln-${l.id}-cost" value="${l.cost}"></td>${D.products.map(p => `<td><input type="number" min="0" step="100" id="ln-${l.id}-r-${p.id}" value="${l.rate[p.id] || 0}"></td>`).join('')}</tr>`).join('') + '</tbody>';
+}
+const num = (id, fb) => { const v = parseFloat($(id).value); return isFinite(v) && v >= 0 ? v : fb; };
+$('apply').addEventListener('click', () => {
+  D.products.forEach(p => D.demand[p.id] = D.demand[p.id].map((v, t) => num(`dm-${p.id}-${t}`, v)));
+  D.lines.forEach(l => { l.hours = num(`ln-${l.id}-hours`, l.hours); l.ot = num(`ln-${l.id}-ot`, l.ot); l.cost = num(`ln-${l.id}-cost`, l.cost); D.products.forEach(p => { const r = num(`ln-${l.id}-r-${p.id}`, 0); if (r > 0) l.rate[p.id] = r; else delete l.rate[p.id]; }); });
+  rebase(); });
+$('reset').addEventListener('click', () => { D = clone(DATA0); renderEditors(); rebase(); });
+$('csv-go').addEventListener('click', () => {
+  const rows = $('csv').value.trim().split(/\r?\n/).map(r => r.split(/[,\t;]/).map(x => parseFloat(x.replace(/[^0-9.\-]/g, ''))).filter(isFinite));
+  if (rows.length < D.products.length || rows.slice(0, D.products.length).some(r => r.length < 6)) { $('csv-msg').textContent = `Need ${D.products.length} rows of 6 numbers; found ${rows.length} rows.`; return; }
+  D.products.forEach((p, i) => D.demand[p.id] = rows[i].slice(0, 6).map(v => Math.max(0, v)));
+  renderEditors(); $('csv-msg').textContent = 'Loaded. Re-optimizing.'; rebase(); });
+// ---------- orchestration ----------
+function renderAll() {
+  renderOverview(CUR); renderProduction(CUR); renderDist(CUR); renderPurch(CUR); renderPresets(); renderCompare(CUR);
+  const p = CUR.prod; $('stat').textContent = `${SCNAME} · ${(p.vars || 0) + (CUR.dist.vars || 0)} decision variables · solved in ${CUR.ms.toFixed(0)} ms`;
+}
+function apply(sc, name) { SC = sc; SCNAME = name; CUR = sc === BASE_SC ? BASE : runAll(sc); renderAll(); }
+function rebase() { BASE = runAll(BASE_SC); apply(SC, SCNAME); }
+$('resolve').addEventListener('click', rebase);
+document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
+  document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 'p-' + b.dataset.t)); if (b.dataset.t === 'di') drawNet(); });
+hero('none'); renderEditors(); rebase();
+}
